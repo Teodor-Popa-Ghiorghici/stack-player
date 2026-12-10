@@ -10,6 +10,7 @@
  * @property {() => number} clock
  * @property {() => {marks: Record<string, number>, commands: {id: string, ms: number}[]}} perf
  * @property {{start: (opts?: {seconds?: number}) => Promise<void>, stop: () => Promise<{sampleRate: number, channels: Float32Array[]}>}} tap
+ * @property {() => string[]} [commandIds]   registered command ids, sorted (observe tour, B03)
  */
 
 /**
@@ -40,6 +41,7 @@ export function createTestHook({ ready, commands, engine, state }) {
         }),
       ),
     run: (id, args) => commands.run(id, args),
+    commandIds: () => commands.list().map((c) => c.id),
     clock: () => engine.clock(),
     perf() {
       /** @type {Record<string, number>} */
