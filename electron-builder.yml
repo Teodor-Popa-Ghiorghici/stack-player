@@ -1,0 +1,51 @@
+# Packaging for The Stack. `npm run pack` (unpacked, fast) or `npm run dist`.
+#
+# FROZEN (docs/decisions/001-app-identity.md): appId and productName decide where
+# settings and the library live and how the OS recognises an upgrade.
+appId: com.thestack.player
+productName: The Stack
+
+directories:
+  output: dist
+  buildResources: build
+
+# Allowlist: only what runs. Tests, tools, docs and fixtures are never packaged.
+files:
+  - package.json
+  - electron/**
+  - src/**
+  - locales/**
+  - themes/**
+  - "!**/*.test.js"
+  - "!**/README.md"
+
+asar: true
+compression: normal
+artifactName: The-Stack-${version}-${os}-${arch}.${ext}
+
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  # unsigned for now; signing can be added later without moving userData
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  # NEVER wipe the user's settings and library on uninstall or upgrade
+  deleteAppDataOnUninstall: false
+
+linux:
+  target:
+    - target: deb
+      arch: [x64]
+    - target: AppImage
+      arch: [x64]
+  category: AudioVideo
+  executableName: the-stack
+  synopsis: Offline music player
+  description: The Stack - an offline, customizable music player for local files.
+  maintainer: Teodor Popa-Ghiorghici <noreply@users.noreply.github.com>

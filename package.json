@@ -1,0 +1,40 @@
+{
+  "name": "stack-player",
+  "productName": "The Stack",
+  "version": "0.1.0",
+  "description": "The Stack: a standalone offline music player for Windows and Linux",
+  "main": "electron/main.js",
+  "type": "module",
+  "private": true,
+  "author": "Teodor Popa-Ghiorghici",
+  "license": "UNLICENSED",
+  "desktopName": "the-stack.desktop",
+  "engines": {
+    "node": ">=22.5"
+  },
+  "scripts": {
+    "start": "electron .",
+    "verify": "npm run typecheck && npm run check:rules && npm test",
+    "typecheck": "tsc -p jsconfig.json",
+    "check:rules": "node tools/rules/check-rules.mjs",
+    "test": "node --test \"src/**/*.test.js\" \"tools/**/*.test.mjs\" \"electron/**/*.test.js\"",
+    "e2e": "node --test --test-concurrency=1 \"tests/e2e/*.e2e.mjs\"",
+    "observe": "node tools/observe/run.mjs",
+    "listen": "node tools/listen/run.mjs",
+    "perf": "node tools/perf/run.mjs",
+    "fixtures": "node tools/fixtures/make.mjs",
+    "format": "prettier --write .",
+    "pack": "electron-builder --dir --publish never",
+    "dist": "electron-builder --publish never",
+    "dist:win": "electron-builder --win --publish never",
+    "dist:linux": "electron-builder --linux --publish never"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "electron": "^44.12.2",
+    "electron-builder": "^26.18.0",
+    "playwright": "^1.66.0",
+    "prettier": "^3.10.2",
+    "typescript": "^7.0.2"
+  }
+}

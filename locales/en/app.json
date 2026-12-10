@@ -1,0 +1,7 @@
+{
+  "title": "The Stack",
+  "tagline": "Version {version}. Offline, always.",
+  "cmd": {
+    "quit": "Quit"
+  }
+}
