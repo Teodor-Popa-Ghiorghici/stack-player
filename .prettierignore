@@ -1,0 +1,6 @@
+docs/roadmap.md
+docs/build-playbook.md
+node_modules/
+dist/
+artifacts/
+fixtures/

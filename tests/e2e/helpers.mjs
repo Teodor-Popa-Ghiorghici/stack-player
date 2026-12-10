@@ -1,0 +1,56 @@
+/* Launches the real app for e2e specs: a throwaway profile, the test hook on, logs
+   to a file the spec can read. STACK_EXE=<packaged binary> runs the same specs
+   against a built app. On Linux as root or in CI the Chromium sandbox is disabled
+   for the test run only (containers cannot set up its namespaces). */
+import { _electron as electron } from 'playwright';
+import { mkdtempSync, readFileSync, existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const EXE = process.env.STACK_EXE;
+const noSandbox = process.platform === 'linux' && (process.getuid?.() === 0 || !!process.env.CI);
+
+export function newProfile() {
+  return mkdtempSync(join(tmpdir(), 'stack-e2e-'));
+}
+
+/**
+ * @param {{profile?: string, args?: string[], env?: Record<string, string>}} [o]
+ */
+export async function launch(o = {}) {
+  const profile = o.profile || newProfile();
+  const logFile = join(profile, 'e2e.log');
+  const app = await electron.launch({
+    ...(EXE ? { executablePath: EXE } : {}),
+    args: [...(EXE ? [] : [ROOT]), ...(noSandbox ? ['--no-sandbox'] : []), ...(o.args || [])],
+    env: {
+      ...process.env,
+      STACK_USER_DATA: profile,
+      STACK_TEST: '1',
+      STACK_LOG_FILE: logFile,
+      STACK_LOG: 'debug',
+      ...o.env,
+    },
+  });
+  const page = await app.firstWindow();
+  /** @type {string[]} */
+  const consoleErrors = [];
+  page.on('console', (m) => {
+    if (m.type() === 'error' || m.type() === 'warning') consoleErrors.push(m.text());
+  });
+  page.on('pageerror', (e) => consoleErrors.push(e.message));
+  await page.waitForFunction(() => /** @type {any} */ (window).__stack, null, { timeout: 30000 });
+  await page.evaluate(() => /** @type {any} */ (window).__stack.ready);
+  return { app, page, profile, logFile, consoleErrors };
+}
+
+/** @param {string} file @returns {any[]} */
+export function readLog(file) {
+  if (!existsSync(file)) return [];
+  return readFileSync(file, 'utf8')
+    .split('\n')
+    .filter(Boolean)
+    .map((l) => JSON.parse(l));
+}

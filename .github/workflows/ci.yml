@@ -1,0 +1,66 @@
+name: ci
+
+# Unit, rules, types and e2e on both supported systems, then the same e2e against the
+# packaged app. Target: under 10 minutes per system.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: windows
+            os: windows-latest
+            exe: dist/win-unpacked/The Stack.exe
+          - name: linux
+            os: ubuntu-latest
+            exe: dist/linux-unpacked/the-stack
+    defaults:
+      run:
+        shell: bash
+    env:
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Linux display and runtime libraries
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb ffmpeg
+      - name: Command prefix for GUI steps
+        run: |
+          if [ "$RUNNER_OS" = "Linux" ]; then echo 'XV=xvfb-run -a -s "-screen 0 1920x1080x24"' >> "$GITHUB_ENV"; else echo 'XV=' >> "$GITHUB_ENV"; fi
+
+      - name: Verify (types, rules, unit tests)
+        run: npm run verify
+      - name: End to end (source tree)
+        run: eval $XV npm run e2e
+      - name: Pack (unpacked app)
+        run: npm run pack
+      - name: End to end (packaged app)
+        run: STACK_EXE="$PWD/${{ matrix.exe }}" eval $XV npm run e2e
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: artifacts-${{ matrix.name }}
+          path: artifacts/
+          if-no-files-found: ignore

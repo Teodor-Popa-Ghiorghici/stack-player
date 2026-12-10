@@ -1,0 +1,51 @@
+name: nightly
+
+# The slow suites: full listen and observe runs on both systems, with fixtures.
+on:
+  schedule:
+    - cron: '30 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  suites:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    defaults:
+      run:
+        shell: bash
+    env:
+      CI: 'true'
+      STACK_AUDIO_SINK: none
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Linux display, ffmpeg
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb ffmpeg
+      - name: ffmpeg (Windows)
+        if: runner.os == 'Windows'
+        run: choco install ffmpeg -y --no-progress
+      - name: Command prefix for GUI steps
+        run: |
+          if [ "$RUNNER_OS" = "Linux" ]; then echo 'XV=xvfb-run -a -s "-screen 0 1920x1080x24"' >> "$GITHUB_ENV"; else echo 'XV=' >> "$GITHUB_ENV"; fi
+      - run: npm run fixtures
+      - run: eval $XV npm run listen
+      - run: eval $XV npm run observe
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nightly-${{ matrix.os }}
+          path: artifacts/
+          if-no-files-found: ignore
