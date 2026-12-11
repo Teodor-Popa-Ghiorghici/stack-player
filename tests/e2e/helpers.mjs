@@ -54,3 +54,9 @@ export function readLog(file) {
     .filter(Boolean)
     .map((l) => JSON.parse(l));
 }
+
+/* B01: a second app process outside Playwright (single-instance specs) */
+export const SANDBOX_ARGS = noSandbox ? ['--no-sandbox'] : [];
+export const APP_EXE = EXE;
+/** Folder where a "portable" marker is looked for: beside the packaged exe, or the repo root. */
+export const PORTABLE_BASE = EXE ? dirname(EXE) : ROOT;

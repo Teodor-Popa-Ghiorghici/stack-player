@@ -67,3 +67,6 @@ if (bridge.testMode) {
     state: () => ({ lang: i18n.lang(), title: document.title }),
   });
 }
+
+import { mountShell } from './shell/index.js';
+ready.then(() => mountShell(ctx)).catch((e) => bridge.log('error', `shell: ${e?.stack || e}`));

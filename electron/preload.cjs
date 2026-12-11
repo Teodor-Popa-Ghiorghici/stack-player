@@ -17,5 +17,15 @@ contextBridge.exposeInMainWorld(
       load: () => ipcRenderer.invoke('stack:settings:load'),
       save: (all) => ipcRenderer.invoke('stack:settings:save', all),
     }),
+    /* B01: open requests, tray/media-key actions, session flush, window controls */
+    shell: Object.freeze({
+      listen: () => ipcRenderer.invoke('stack:shell:listen'),
+      onOpen: (fn) => void ipcRenderer.on('stack:shell:open', (_e, p) => fn(p)),
+      onAction: (fn) => void ipcRenderer.on('stack:shell:action', (_e, a) => fn(String(a))),
+      onFlush: (fn) => void ipcRenderer.on('stack:shell:flush', () => fn()),
+      flushed: () => ipcRenderer.send('stack:shell:flushed'),
+      prefs: (p, labels) => ipcRenderer.send('stack:shell:prefs', p, labels),
+      window: (what) => ipcRenderer.send('stack:shell:window', String(what)),
+    }),
   }),
 );

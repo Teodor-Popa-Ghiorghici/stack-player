@@ -9,6 +9,17 @@
  * @property {() => void} quit
  * @property {(lvl: 'debug' | 'info' | 'warn' | 'error', msg: string, data?: Record<string, unknown>) => void} log
  * @property {import('../contracts/settings.js').SettingsBackend} settings
+ * @property {ShellBridge} [shell]  B01; absent outside Electron
+ */
+/**
+ * @typedef {object} ShellBridge
+ * @property {() => Promise<any[]>} listen   open requests queued before the renderer listened
+ * @property {(fn: (p: any) => void) => void} onOpen
+ * @property {(fn: (action: string) => void) => void} onAction   tray items, global media keys
+ * @property {(fn: () => void) => void} onFlush   main is about to close the window
+ * @property {() => void} flushed
+ * @property {(prefs: Record<string, unknown>, labels: Record<string, string>) => void} prefs
+ * @property {(what: 'minimize' | 'maximize' | 'close') => void} window
  */
 
 /** @type {Bridge} */

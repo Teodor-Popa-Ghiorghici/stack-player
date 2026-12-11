@@ -1,0 +1,28 @@
+/* Frameless title bar (B01). Themes (B18) override the custom properties. */
+.shell-titlebar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: var(--shell-titlebar-h, 30px);
+  display: flex;
+  justify-content: flex-end;
+  z-index: 1000;
+  -webkit-app-region: drag;
+  user-select: none;
+}
+.shell-titlebar button {
+  -webkit-app-region: no-drag;
+  width: 46px;
+  border: 0;
+  background: transparent;
+  color: var(--fg, #e8e2d4);
+  font: inherit;
+  cursor: default;
+}
+.shell-titlebar button:hover,
+.shell-titlebar button:focus-visible {
+  background: rgb(255 255 255 / 0.1);
+}
+.shell-titlebar button[data-command='shell.close']:hover {
+  background: #c42b1c;
+  color: #fff;
+}

@@ -8,14 +8,28 @@ import { applyOfflineSwitches, lockDownSession } from './offline.js';
 import { loadWindowState, trackWindowState, MIN_W, MIN_H } from './window-state.js';
 import { ORIGIN, ENTRY } from './resolve.js';
 import { registerIpc } from './ipc/index.js';
+import { parseArgs } from './args.js';
+import { requestOpen } from './open.js';
+import { initShell, attachWindow, showWindow, prefs } from './shell.js';
 
 setupPaths();
 initLog(logDir());
 applyOfflineSwitches(app);
 registerScheme();
 
-/* tests run many instances side by side, each with its own STACK_USER_DATA */
-const gotLock = process.env.STACK_USER_DATA ? true : app.requestSingleInstanceLock();
+initShell();
+
+/* what this launch asks to open; a second instance hands it to the first through
+   the lock's additionalData (argv alone gets mangled by Chromium on Windows) */
+const launchReq = parseArgs(process.argv, {
+  cwd: process.cwd(),
+  appRoot: app.isPackaged ? undefined : ROOT,
+});
+
+/* the lock is per userData folder. Tests run many instances side by side, each with
+   its own STACK_USER_DATA, and skip it unless a spec opts in (STACK_SINGLE_INSTANCE=1). */
+const useLock = !process.env.STACK_USER_DATA || process.env.STACK_SINGLE_INSTANCE === '1';
+const gotLock = useLock ? app.requestSingleInstanceLock(launchReq) : true;
 if (!gotLock) app.quit();
 
 process.on('uncaughtException', (e) =>
@@ -26,12 +40,13 @@ process.on('unhandledRejection', (e) =>
 );
 
 function createWindow() {
-  const st = loadWindowState(windowFile());
+  const { st, place } = loadWindowState(windowFile());
   const win = new BrowserWindow({
-    width: st.width || 1280,
-    height: st.height || 800,
-    x: st.x,
-    y: st.y,
+    width: place.width,
+    height: place.height,
+    ...(Number.isFinite(place.x) ? { x: place.x, y: place.y } : { center: true }),
+    frame: prefs.frame !== 'frameless',
+    icon: `${ROOT}/electron/assets/icon.png`,
     minWidth: MIN_W,
     minHeight: MIN_H,
     backgroundColor: '#101010',
@@ -50,10 +65,12 @@ function createWindow() {
       devTools: !app.isPackaged || process.env.STACK_TEST === '1',
     },
   });
-  trackWindowState(win, windowFile());
+  trackWindowState(win, windowFile(), st);
+  attachWindow(win);
   win.once('ready-to-show', () => {
+    if (place.maximized) win.maximize();
     win.show();
-    if (st.fullscreen) win.setFullScreen(true);
+    if (place.fullscreen) win.setFullScreen(true);
   });
 
   const wc = win.webContents;
@@ -91,19 +108,27 @@ app.whenReady().then(() => {
   registerIpc();
   handleScheme(ROOT);
   createWindow();
+  requestOpen(launchReq, 'play');
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });
 });
 
-app.on('second-instance', () => {
-  const [w] = BrowserWindow.getAllWindows();
-  if (w) {
-    if (w.isMinimized()) w.restore();
-    w.focus();
-  }
+app.on('second-instance', (_e, argv, cwd, data) => {
+  /** @type {any} */
+  const d = data;
+  const req =
+    d && Array.isArray(d.paths) && typeof d.mode === 'string'
+      ? {
+          paths: d.paths.map(String),
+          mode: ['play', 'enqueue'].includes(d.mode) ? d.mode : 'default',
+        }
+      : parseArgs(argv, { cwd, appRoot: app.isPackaged ? undefined : ROOT });
+  log('info', 'main', 'second instance', { paths: req.paths.length, mode: req.mode });
+  showWindow();
+  requestOpen(req, prefs.openWhileRunning);
 });
 
 app.on('window-all-closed', () => {
-  if (process.platform !== 'darwin') app.quit();
+  app.quit();
 });
