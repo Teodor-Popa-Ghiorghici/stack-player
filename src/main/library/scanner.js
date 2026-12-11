@@ -15,9 +15,9 @@ import { sniffImage } from '../../shared/tags/apev2.js';
 /** @typedef {import('./read-file.js').ReadResult} ReadResult */
 /** @typedef {import('../../shared/library-model/moves.js').Known} Known */
 /** @typedef {{done: number, total: number, phase: 'walk' | 'read' | 'finish'}} Progress */
-/** @typedef {{added: number, updated: number, moved: number, removed: number, unchanged: number, failed: number, ms: number}} ScanSummary */
+/** @typedef {{added: number, updated: number, moved: number, removed: number, unchanged: number, failed: number, ms: number, walkMs: number, writeMs: number}} ScanSummary */
 
-export const BATCH = 64;
+export const BATCH = 128;
 
 /**
  * @param {{db: Db, pool: ReturnType<typeof import('./pool.js').createPool>, coverDir: string,
@@ -33,6 +33,7 @@ export async function scan(o) {
   const seen = [];
   /** @type {Map<string, string>} */
   const images = new Map();
+  const tWalk = Date.now();
   for (const r of o.roots) {
     const found = await walk(r, { shouldStop: o.shouldStop });
     seen.push(...found.files);
@@ -43,6 +44,8 @@ export async function scan(o) {
     o.roots.some((r) => isUnder(k.path, r)),
   );
   const plan = planScan(known, seen);
+  const walkMs = Date.now() - tWalk;
+  let writeMs = 0;
   const knownPaths = new Set(known.map((k) => k.path));
   let missing = plan.missing;
   const sum = { added: 0, updated: 0, moved: 0, removed: 0, unchanged: plan.unchanged.length, failed: 0, ms: 0 };
@@ -85,6 +88,7 @@ export async function scan(o) {
     const covers = [];
     for (const r of results) covers.push(r.record ? (r.cover?.id ?? (await folderCover(r.record.folder))) : null);
     const now = Date.now();
+    const tW = Date.now();
     tx(db, () => {
       const fresh = [];
       results.forEach((r, k) => {
@@ -99,11 +103,12 @@ export async function scan(o) {
       const moved = new Set(m.moves.map((x) => x.id));
       missing = missing.filter((x) => !moved.has(x.id));
     });
+    writeMs += Date.now() - tW;
     done += results.length;
     o.onProgress?.({ done, total, phase: 'read' });
     o.onBatch?.();
   }
-  if (o.shouldStop?.()) return { ...sum, ms: Date.now() - t0 };
+  if (o.shouldStop?.()) return { ...sum, ms: Date.now() - t0, walkMs, writeMs };
   tx(db, () => {
     for (const m of missing) w.remove(m.id), sum.removed++;
     rebuildAggregates(db, o.allRoots);
@@ -111,5 +116,5 @@ export async function scan(o) {
     db.prepare('UPDATE roots SET scanned = ? WHERE path IN (' + o.roots.map(() => '?').join(',') + ')').run(Date.now(), ...o.roots);
   });
   o.onProgress?.({ done, total, phase: 'finish' });
-  return { ...sum, ms: Date.now() - t0 };
+  return { ...sum, ms: Date.now() - t0, walkMs, writeMs };
 }

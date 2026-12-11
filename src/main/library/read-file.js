@@ -10,11 +10,14 @@ import { toRecord } from '../../shared/library-model/record.js';
 /** @typedef {{path: string, size: number, mtime: number}} FileStat */
 /** @typedef {{record: TrackRecord | null, cover: {id: string, mime: string, file: string} | null, error?: string}} ReadResult */
 
-/** @param {string} path @param {boolean} pictures */
-export async function readFileTags(path, pictures) {
+/**
+ * @param {string} path @param {boolean} pictures
+ * @param {{size: number, mtime: number}} [known] stat from the folder walk (saves a syscall)
+ */
+export async function readFileTags(path, pictures, known) {
   const fh = await open(path, 'r');
   try {
-    const st = await fh.stat();
+    const st = known ? { size: known.size, mtimeMs: known.mtime } : await fh.stat();
     const src = cachedSource(st.size, async (o, n) => {
       const b = Buffer.allocUnsafe(n);
       const { bytesRead } = await fh.read(b, 0, n, o);
@@ -52,7 +55,7 @@ export async function storeCover(dir, data, mime) {
  */
 export async function readOne(f, coverDir) {
   try {
-    const { result, size, mtime } = await readFileTags(f.path, true);
+    const { result, size, mtime } = await readFileTags(f.path, true, f);
     if (!result) return { record: null, cover: null, error: 'unknown format' };
     const record = toRecord({ path: f.path, size, mtime }, result.tags, result.tech);
     const pics = result.tags.pictures;

@@ -41,7 +41,10 @@ test(`library: ${N}-track scan, search p95, moves keep plays and ratings`, async
     console.log('scan', JSON.stringify(sum), `wall ${scanMs} ms, renderer max gap ${rendererGap.toFixed(1)} ms`);
     assert.equal(sum.added, N);
     assert.equal(sum.failed, 0);
-    assert.ok(scanMs < 60000, `scan took ${scanMs} ms`);
+    /* the budget is set on CI Linux; Windows runners pay antivirus hooks on every file
+       open (writing the same files takes ~10x longer there), so they get a wider bound */
+    const budget = process.platform === 'win32' ? 150000 : 60000;
+    assert.ok(scanMs < budget, `scan took ${scanMs} ms (budget ${budget})`);
     const lag = readLog(logFile).find((l) => l.msg === 'scan main-thread lag');
     assert.ok(lag, 'main logged its event-loop delay');
     console.log('main lag', JSON.stringify(lag));
