@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { decide, listenStart, listenStep, resumeAt, END_SLACK } from './timers.js';
+import { decide, listenStart, listenStep, listenEnd, resumeAt, END_SLACK } from './timers.js';
 
 /** @param {Partial<import('./timers.js').Moment>} m @returns {import('./timers.js').Moment} */
 const at = (m) => ({ now: 0, pos: 0, dur: 200, id: '1', album: 'A', nextAlbum: 'A', playing: true, ...m });
@@ -65,4 +65,12 @@ test('resume: only from the middle of a long track', () => {
   assert.equal(resumeAt(3590, 3600), null);
   assert.equal(resumeAt(null, 3600), null);
   assert.equal(resumeAt(600, 0), null);
+});
+
+test('listen: a short track that ended between two ticks counts', () => {
+  let s = listenStep(listenStart(), { id: 'x', pos: 0, dur: 0.6, playing: true }).state;
+  s = listenStep(s, { id: 'x', pos: 0.1, dur: 0.6, playing: true }).state;
+  assert.deepEqual(listenEnd(s, 0.6).log, { id: 'x', ms: 600 });
+  const far = listenStep(listenStep(listenStart(), { id: 'y', pos: 0, dur: 200, playing: true }).state, { id: 'y', pos: 10, dur: 200, playing: true }).state;
+  assert.equal(listenEnd(far, 200).log, null, 'skipped with most of it left');
 });

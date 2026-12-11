@@ -68,6 +68,14 @@ export function listenStep(s, m) {
   return { state: now, log: null };
 }
 
+/** The engine moved to another track. If this one was left within a tick of its end it
+ * played out (a short track can end between two ticks): the rest counts as heard.
+ * @param {Listen} s @param {number} dur the track's length @returns {{state: Listen, log: {id: string, ms: number} | null}} */
+export function listenEnd(s, dur) {
+  if (!s.id || s.logged || !(dur > 0) || dur - s.last > MAX_STEP) return { state: s, log: null };
+  return listenStep(s, { id: s.id, pos: Math.max(s.last, dur), dur, playing: true });
+}
+
 /**
  * Where a long track picks up again: only past the first 10 seconds and before the last
  * 30, so a finished audiobook chapter starts over and a barely started one starts clean.
