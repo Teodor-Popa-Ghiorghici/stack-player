@@ -77,7 +77,7 @@ export function registerMoreFaceCommands(reg, X) {
     icon: 'eq',
     run: () => {
       for (let i = 0; i < EQ_BANDS.length; i++) S.eq[i] = 0;
-      X.say('EQ FLAT.');
+      X.say('face:note.eqFlat');
     },
   });
   /* the EQ is saved with the disc in the face's settings (the gift kept it in browser storage) */
@@ -88,7 +88,7 @@ export function registerMoreFaceCommands(reg, X) {
       const t = S.list[S.ix];
       if (!t) return;
       X.settings.set('face.discEq', { ...X.settings.get('face.discEq'), [t.id]: S.eq.slice() });
-      X.say('EQ SAVED WITH ' + t.name);
+      X.say('face:note.eqSaved', { name: t.name });
     },
   });
 
@@ -110,7 +110,7 @@ export function registerMoreFaceCommands(reg, X) {
     id: 'face.search',
     icon: 'search',
     keys: ['/'],
-    run: () => (X.startSearch(), X.say('TYPE TO SEARCH — ESC CLEARS')),
+    run: () => (X.startSearch(), X.say('face:note.search')),
   });
   reg({
     id: 'face.sort',
@@ -118,7 +118,7 @@ export function registerMoreFaceCommands(reg, X) {
     run: () => {
       S.sort = (S.sort + 1) % 4;
       S.userScrolled = false;
-      X.say('ORDER BY ' + X.list.SORTS[S.sort]);
+      X.say('face:note.sort', { order: X.list.SORTS[S.sort] });
     },
   });
   /* args: rows to scroll the list by (the wheel) */

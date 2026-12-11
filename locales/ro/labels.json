@@ -1,0 +1,26 @@
+{
+  "cmd": {
+    "language": "Limba…",
+    "reset-all": "Resetează toate etichetele redenumite"
+  },
+  "lang": {
+    "en": "Limba: English",
+    "ro": "Limba: Română"
+  },
+  "menu": {
+    "rename": "REDENUMEȘTE…",
+    "reset": "ÎNAPOI LA ORIGINAL",
+    "resetAll": "RESETEAZĂ TOATE ETICHETELE REDENUMITE",
+    "language": "LIMBA…"
+  },
+  "rename": {
+    "title": "REDENUMEȘTE ETICHETA",
+    "field": "Numele nou",
+    "original": "Original: {text}",
+    "ok": "REDENUMEȘTE",
+    "cancel": "RENUNȚĂ"
+  },
+  "language": {
+    "title": "LIMBA"
+  }
+}

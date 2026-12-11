@@ -46,3 +46,28 @@ test('personal label overlay wins', async () => {
   assert.equal(i.t('app:title'), 'My Rack');
   assert.ok(i.has('app:title'));
 });
+
+test('B14: ICU messages, pseudo-locale, direction, original words, tracker', async () => {
+  const files = {
+    'en:app': { n: '{n, plural, =0 {none} one {# disc} other {# discs}}', title: 'The Stack', only: 'Only English' },
+    'ro:app': { n: '{n, plural, =0 {niciunul} one {# disc} few {# discuri} other {# de discuri}}', title: 'The Stack' },
+  };
+  const i = createI18n({ load: async (l, ns) => files[`${l}:${ns}`] || null });
+  await i.load(['app']);
+  assert.equal(i.t('app:n', { n: 0 }), 'none');
+  await i.setLang('ro');
+  assert.equal(i.t('app:n', { n: 25 }), '25 de discuri');
+  assert.equal(i.t('app:only'), 'Only English');
+  await i.setLang('en-XA');
+  assert.match(i.t('app:title'), /^\[Ţĥé Šţáçķ ~+\]$/);
+  assert.equal(i.dir?.(), 'ltr');
+  i.setOverlay({ 'app:title': 'My Rack' });
+  assert.equal(i.t('app:title'), 'My Rack', 'the user\'s own words are never pseudo-transformed');
+  assert.match(i.original?.('app:title') || '', /Šţáçķ/);
+  const seen = [];
+  i.setTracker?.((k, p, text) => seen.push([k, text]));
+  i.t('app:title');
+  assert.deepEqual(seen, [['app:title', 'My Rack']]);
+  await i.setLang('ar-XB');
+  assert.equal(i.dir?.(), 'rtl');
+});

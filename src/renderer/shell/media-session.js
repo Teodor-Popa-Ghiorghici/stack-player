@@ -80,7 +80,7 @@ function silentWav(seconds) {
   const b = new DataView(new ArrayBuffer(44 + data));
   const str = (/** @type {number} */ o, /** @type {string} */ s) =>
     [...s].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0)));
-  str(0, 'RIFF');
+  str(0, 'RIFF'); // i18n-ok: a WAV header, not a word
   b.setUint32(4, 36 + data, true);
   str(8, 'WAVEfmt ');
   b.setUint32(16, 16, true);

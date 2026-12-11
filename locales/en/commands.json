@@ -101,6 +101,9 @@
   "setting": {
     "keys": {
       "global": "Global hotkeys"
+    },
+    "labels": {
+      "pseudo": "Show test languages in the language picker"
     }
   },
   "key": {
@@ -117,6 +120,14 @@
     "MediaPlayPause": "Media play/pause",
     "MediaTrackNext": "Media next",
     "MediaTrackPrevious": "Media previous",
-    "MediaStop": "Media stop"
+    "MediaStop": "Media stop",
+    "Tab": "Tab",
+    "Enter": "Enter",
+    "Backspace": "Backspace",
+    "Delete": "Delete",
+    "Home": "Home",
+    "End": "End",
+    "PageUp": "Page Up",
+    "PageDown": "Page Down"
   }
 }

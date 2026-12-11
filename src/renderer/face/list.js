@@ -36,7 +36,7 @@ export function createList(X) {
     });
     return out;
   }
-  const SORTS = ['SHELF', 'TITLE', 'ARTIST', 'LENGTH'];
+  const SORTS = ['shelf', 'title', 'artist', 'length'].map(s => ({ k: 'face:sort.' + s }));
   function drawList(x, y, w, h) {
     bevel(x, y, w, h, P.black, P.case_, P.panelHi);
     const v = view();
@@ -44,16 +44,18 @@ export function createList(X) {
     const sy = y + 3;
     bevel(x + 3, sy, w - 42, 11, P.lcd, P.black, P.panelHi);
     X.slot = { x: x + 3, y: sy, w: w - 42, h: 11 };
-    if (!S.searching) { const q = S.filter || ''; TXT(q ? fitText(q, w - 52, 7) : 'SEARCH', x + 7, sy + 9, q ? P.lcdOn : P.lcdDim, 7); }
+    if (!S.searching) { const q = S.filter || ''; TXT(q ? fitText(q, w - 52, 7) : { k: 'face:list.search' }, x + 7, sy + 9, q ? P.lcdOn : P.lcdDim, 7, 'left', { x: x + 3, y: sy, w: w - 42, h: 11, max: w - 52 }); }
     hits.push({ k: 'btn', id: 'search', x: x + 3, y: sy, w: w - 42, h: 11 });
     button('sort', x + w - 37, sy, 34, 11, SORTS[S.sort], S.sort > 0);
 
     const dl = dirs();
-    const head = S.filter ? v.length + '/' + S.list.length : S.folder ? S.folder : 'SHELF  ' + S.list.length;
+    const head = S.filter ? v.length + '/' + S.list.length : S.folder ? S.folder : { k: 'face:list.shelf', p: { n: S.list.length } };
     TXT(head, x + 5, y + 24, P.brushHi, 7);
+    /* the right of the head line gets what the left leaves */
+    const hw = Math.min(MEAS(head, 7), w / 2), rbox = { x: x + hw + 10, y: y + 16, w: w - hw - 15, h: 10, max: w - hw - 15 };
     if (S.loading) TXT('...' + S.loading, x + w - 5, y + 24, P.amber, 7, 'right');
-    else if (S.drag && S.drag.k === 'row') TXT('DRAG TO REORDER', x + w - 5, y + 24, P.amber, 7, 'right');
-    else TXT('TAB = LIBRARY', x + w - 5, y + 24, P.screw, 7, 'right');
+    else if (S.drag && S.drag.k === 'row') TXT({ k: 'face:list.dragHint' }, x + w - 5, y + 24, P.amber, 7, 'right', rbox);
+    else TXT({ k: 'face:list.tabHint' }, x + w - 5, y + 24, P.screw, 7, 'right', rbox);
 
     /* the rows: [back] or the folders, then the discs */
     const entries = [];
@@ -70,7 +72,7 @@ export function createList(X) {
     for (let i = 0; i < rows && S.scroll + i < entries.length; i++) {
       const e = entries[S.scroll + i], yy = top + i * 11;
       if (e.back) {
-        TXT('\u25C4 .. BACK TO SHELF', x + 5, yy + 8, P.amber, 7);
+        TXT({ k: 'face:list.back' }, x + 5, yy + 8, P.amber, 7, 'left', { x: x + 2, y: yy, w: w - 4, h: 10, max: w - 10 });
         hits.push({ k: 'back', id: 0, x: x + 2, y: yy, w: w - 4, h: 10 });
         continue;
       }
@@ -101,8 +103,8 @@ export function createList(X) {
       R(x + w - 3, top, 2, tr, P.case_);
       R(x + w - 3, top + (tr - th) * (S.scroll / Math.max(1, maxScroll)), 2, th, P.brush);
     }
-    if (!S.list.length) TXT('TRAY EMPTY', x + w / 2, y + h / 2, P.brush, 7, 'center');
-    else if (!entries.length) TXT('NOTHING MATCHES', x + w / 2, y + h / 2 + 8, P.brush, 7, 'center');
+    if (!S.list.length) TXT({ k: 'face:list.empty' }, x + w / 2, y + h / 2, P.brush, 7, 'center', { x: x + 2, y: y + h / 2 - 8, w: w - 4, h: 10, max: w - 8 });
+    else if (!entries.length) TXT({ k: 'face:list.noMatch' }, x + w / 2, y + h / 2 + 8, P.brush, 7, 'center', { x: x + 2, y: y + h / 2, w: w - 4, h: 10, max: w - 8 });
   }
   return { view, dirs, drawList, SORTS };
 }

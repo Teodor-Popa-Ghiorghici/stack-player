@@ -59,6 +59,11 @@ contextBridge.exposeInMainWorld(
       open: (id, req) => ipcRenderer.send('stack:decode:open', String(id), req),
       peaks: (req, buckets) => ipcRenderer.invoke('stack:decode:peaks', req, buckets),
     }),
+    /* B14: labels.json, the personal label overlay */
+    labels: Object.freeze({
+      load: () => ipcRenderer.invoke('stack:labels:load'),
+      save: (all) => ipcRenderer.invoke('stack:labels:save', all),
+    }),
   }),
 );
 ipcRenderer.on('stack:decode:port', (e, msg) => {

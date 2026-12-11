@@ -27,12 +27,13 @@ test('imports stay inside the repo', () => {
 });
 
 test('renderer warnings: hard-coded text and fat handlers', () => {
+  /* B14 (G4): the string rule is an error now */
   assert.deepEqual(rules('src/renderer/x.js', "el.textContent = 'Play now'"), [
-    'no-hardcoded-strings:warn',
+    'no-hardcoded-strings:error',
   ]);
   assert.deepEqual(rules('src/renderer/x.js', "el.textContent = t('player:play')"), []);
   assert.deepEqual(rules('src/renderer/x.js', "b.setAttribute('aria-label', 'Next')"), [
-    'no-hardcoded-strings:warn',
+    'no-hardcoded-strings:error',
   ]);
   assert.deepEqual(
     rules(
@@ -70,4 +71,19 @@ test('B11: handlers in face/, keys/, palette/ are errors; one-liners, bookkeepin
     rules('src/renderer/face/x.js', "cv.addEventListener('drop', (e) => {\n  const c = 1;\n  S.y = c;\n  commands.run('a.b');\n});"),
     ['handlers-call-commands:error'],
   );
+});
+
+test('B14: the string rule is an error across src/renderer/: DOM, canvas, notes, caps words', () => {
+  const r = (/** @type {string} */ src) => rules('src/renderer/library/x.js', src);
+  assert.deepEqual(r("b.textContent = 'Play';"), ['no-hardcoded-strings:error']);
+  assert.deepEqual(r("TXT('NO DISC', x, y, c, 7);"), ['no-hardcoded-strings:error']);
+  assert.deepEqual(r("g.fillText('Hello', 0, 0);"), ['no-hardcoded-strings:error']);
+  assert.deepEqual(r("say('EQ FLAT.');"), ['no-hardcoded-strings:error']);
+  assert.deepEqual(r("const SORTS = ['SHELF', 'TITLE'];"), ['no-hardcoded-strings:error']);
+  assert.deepEqual(r("sel.appendChild(new Option('Artist', 'artist'));"), ['no-hardcoded-strings:error']);
+  assert.deepEqual(r("say('face:note.eqFlat');"), [], 'a key is fine');
+  assert.deepEqual(r("b.textContent = t('face:chin.load');"), []);
+  assert.deepEqual(r("if (a.tagName === 'INPUT') return;"), [], 'tag names are not words');
+  assert.deepEqual(r("str(0, 'RIFF'); // i18n-ok: a header"), []);
+  assert.deepEqual(rules('src/renderer/engine/legacy/x.js', "const ROOMS = ['DRY', 'HALL'];"), [], 'the engine draws nothing');
 });

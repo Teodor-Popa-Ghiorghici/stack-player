@@ -22,3 +22,6 @@ handlers and strings onto commands and `t()`.
   the keymap (`src/renderer/keys/`). `BUTTONS` maps a face button to its command. Test mode
   only: `legacy.load-fake-library` (FakeLibrary data).
 - Settings: `face.*` in `src/shared/settings/schema/face.js`.
+- Words (B14): every word is a `face:` key in `locales/<lang>/face.json`. Draw a label as
+  `{k: 'face:...', p}` (button, knob, unit, TXT): it is condensed to fit its place and
+  recorded in `F.labels` for right-click Rename and the pseudo-locale check. `say(key, params)`.

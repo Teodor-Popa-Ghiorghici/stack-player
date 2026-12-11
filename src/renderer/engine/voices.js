@@ -26,6 +26,8 @@ export function createVoices(o) {
   let nextId = null;
   let preloadSeq = 0;
   let seekSeq = 0;
+  /** @type {Promise<any>} */
+  let opening = Promise.resolve();
   let base = { id: '', played: 0, at: 0 };
   /** @type {number | null} the clock while paused, seeking or stopped */
   let frozen = 0;
@@ -110,7 +112,9 @@ export function createVoices(o) {
       preloadSeq++;
       seekSeq++;
       frozen = start;
-      const r = await attach(track, start, { rate: ensure, front: true });
+      const p = attach(track, start, { rate: ensure, front: true });
+      opening = p.catch(() => null);
+      const r = await p;
       if (r.id) {
         for (const k of meta.keys()) if (k !== r.id) meta.delete(k);
         curId = r.id;
@@ -120,9 +124,11 @@ export function createVoices(o) {
     },
     /** @param {Track} track @param {number} to */
     async seek(track, to) {
-      if (!o.output()) return;
-      frozen = to;
       const my = ++seekSeq;
+      /* a seek right after a load (session restore) lands once that track is open */
+      await opening;
+      if (my !== seekSeq || !o.output()) return;
+      frozen = to;
       const r = await attach(track, to, { rate: rateNow(), front: true, keepNext: true, stale: () => my !== seekSeq });
       if (r.id) {
         if (curId) meta.delete(curId);
@@ -203,7 +209,8 @@ export function createVoices(o) {
         }
         if (d.id !== curId) return;
         base = { id: d.id, played: 0, at: d.at };
-        frozen = o.playing() ? null : m.offset;
+        /* paused, the clock already holds where open or seek put it (a seek may be on its way) */
+        if (o.playing()) frozen = null;
       } else if (d.ev === 'pos') {
         if (d.id === curId) base = { id: d.id, played: d.played, at: d.at };
       } else if (d.ev === 'ended') {

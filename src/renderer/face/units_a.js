@@ -82,8 +82,8 @@ export function createUnitsA(X) {
     R(x + 2, y + 2, (w - 4) * open, h - 4, P.case_);
     if (open > 0.05) { R(x + 3, y + 4, (w - 6) * open, 2, P.brush);
       R(x + 3, y + h - 6, (w - 6) * open, 2, P.screw); }
-    TXT(open > 0.5 ? 'DROP A FILE OR LOAD DISC' : 'DISC TRAY', x + w / 2, y + h / 2 + 3,
-        open > 0.5 ? P.amber : P.brush, 7, 'center');
+    TXT({ k: open > 0.5 ? 'face:tray.open' : 'face:tray.closed' }, x + w / 2, y + h / 2 + 3,
+        open > 0.5 ? P.amber : P.brush, 7, 'center', { x, y, w, h, max: w - 6 });
     hits.push({ k: 'btn', id: 'tray', x: x, y: y, w: w, h: h });
   }
 
@@ -101,7 +101,7 @@ export function createUnitsA(X) {
       R(cx + Math.cos(a) * rad - 1, cy + Math.sin(a) * rad - 1, 2, 2, hot ? '#c03020' : '#3a3630');
       if (i % 5 === 0) R(cx + Math.cos(a) * (rad - 4) - 1, cy + Math.sin(a) * (rad - 4) - 1, 2, 2, hot ? '#c03020' : '#3a3630');
     }
-    TXT('VU', cx, y + h - 16, '#3a3630', 7, 'center');
+    TXT({ k: 'face:meter.vu' }, cx, y + h - 16, '#3a3630', 7, 'center', { x: cx - 16, y: y + h - 24, w: 32, h: 10, max: 32 });
     TXT(label, x + 4, y + 9, '#3a3630', 7);
     const a = Math.PI * (1.20 + Math.max(0, Math.min(1, val)) * 0.60);
     for (let r = 3; r < rad - 1; r++) R(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 1, 1, '#201c18');
@@ -113,7 +113,7 @@ export function createUnitsA(X) {
 
   function drawCorr(x, y, w, h) {
     bevel(x, y, w, h, P.black, P.case_, P.panelHi);
-    TXT('PHASE', x + 4, y + 9, P.brushHi, 7);
+    TXT({ k: 'face:meter.phase' }, x + 4, y + 9, P.brushHi, 7, 'left', { x: x + 4, y: y + 1, w: w - 8, h: 10, max: w - 8 });
     const bx = x + 4, bw = w - 8, by = y + 13, bh = 6;
     R(bx, by, bw, bh, P.case_);
     for (let i = 0; i <= 4; i++) R(bx + (bw - 1) * (i / 4), by - 2, 1, 2, P.brush);

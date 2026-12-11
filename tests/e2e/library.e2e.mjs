@@ -124,6 +124,7 @@ test(`library: ${N}-track scan, search p95, moves keep plays and ratings`, async
     );
   } finally {
     await app.close();
-    rmSync(profile, { recursive: true, force: true });
+    /* Windows: the library's utility process can hold library.db a moment after close */
+    rmSync(profile, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
   }
 });

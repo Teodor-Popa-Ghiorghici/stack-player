@@ -6,6 +6,7 @@ import { ROOMS } from '../engine/chain/chain.js';
 export function createPress(X) {
   const { S, hits } = X.F;
   const T = X.transport, say = X.say;
+  const onOff = (/** @type {boolean} */ on) => ({ state: on ? 'on' : 'off' });
   const at = ev => {
     const r = X.cv.getBoundingClientRect();
     return { x: (ev.clientX - r.left) / r.width * 480, y: (ev.clientY - r.top) / r.height * 386 };
@@ -20,21 +21,21 @@ export function createPress(X) {
       case 'stop': T.stop(); break;
       case 'prev': if (S.pos > 3) T.seek(0); else T.skip(-1); break;
       case 'next': T.skip(1); break;
-      case 'shuffle': S.shuffle = !S.shuffle; say('SHUFFLE ' + (S.shuffle ? 'ON' : 'OFF')); X.persist(); break;
-      case 'fade': S.fade = !S.fade; say('FADE BETWEEN DISCS ' + (S.fade ? 'ON' : 'OFF')); X.persist(); break;
-      case 'auto': S.auto = !S.auto; say('AUTOPLAY ' + (S.auto ? 'ON' : 'OFF')); X.persist(); break;
-      case 'repeat': S.repeat = (S.repeat + 1) % 3; say(['REPEAT OFF', 'REPEAT ALL', 'REPEAT ONE'][S.repeat]); X.persist(); break;
+      case 'shuffle': S.shuffle = !S.shuffle; say('face:note.shuffle', onOff(S.shuffle)); X.persist(); break;
+      case 'fade': S.fade = !S.fade; say('face:note.fade', onOff(S.fade)); X.persist(); break;
+      case 'auto': S.auto = !S.auto; say('face:note.autoplay', onOff(S.auto)); X.persist(); break;
+      case 'repeat': S.repeat = (S.repeat + 1) % 3; say('face:note.repeat', { mode: ['off', 'all', 'one'][S.repeat] }); X.persist(); break;
       case 'tray': X.pick.click(); break;
-      case 'eqon': S.eqOn = !S.eqOn; say(S.eqOn ? 'EQUALISER IN CIRCUIT' : 'EQUALISER BYPASSED'); break;
-      case 'loud': S.loud = !S.loud; say('LOUDNESS ' + (S.loud ? 'ON' : 'OFF')); break;
-      case 'bass': S.bassBoost = !S.bassBoost; say('BASS BOOST ' + (S.bassBoost ? 'ON' : 'OFF')); break;
-      case 'mono': S.mono = !S.mono; say(S.mono ? 'MONO SUM' : 'STEREO'); break;
+      case 'eqon': S.eqOn = !S.eqOn; say('face:note.eq', onOff(S.eqOn)); break;
+      case 'loud': S.loud = !S.loud; say('face:note.loudness', onOff(S.loud)); break;
+      case 'bass': S.bassBoost = !S.bassBoost; say('face:note.bass', onOff(S.bassBoost)); break;
+      case 'mono': S.mono = !S.mono; say('face:note.mono', onOff(S.mono)); break;
       case 'scan': S.scan = !S.scan; break;
       case 'style': S.style = (S.style + 1) % 3; break;
       case 'tex': S.texture = S.texture === 'off' ? 'crackle' : S.texture === 'crackle' ? 'hiss' : 'off';
-                  say('SURFACE NOISE: ' + S.texture.toUpperCase()); break;
+                  say('face:note.noise', { noise: { k: 'face:noise.' + S.texture } }); break;
       case 'roomsel': S.roomIx = (S.roomIx + 1) % ROOMS.length;
-                      say('ROOM: ' + ROOMS[S.roomIx]); break;
+                      say('face:note.room', { room: { k: 'face:room.' + ROOMS[S.roomIx].toLowerCase() } }); break;
     }
   }
   return { at, hitAt, press };

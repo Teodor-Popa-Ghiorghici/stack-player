@@ -5,7 +5,6 @@ import { mix } from '../../shared/palette/palette.js';
 import { HFP } from '../../shared/palette/inks.js';
 
 export const MODES = ['fill', 'fit', 'stretch'];
-export const MODE_NAME = { fill: 'CROP', fit: 'FIT', stretch: 'STRETCH' };
 export const nextMode = m => MODES[(MODES.indexOf(m) + 1) % MODES.length];
 
 /* paint a label on a disc centred at the origin of `g` (the caller has translated and rotated), leaving the hub clear */
