@@ -27,8 +27,14 @@ export async function mountShell(ctx) {
   const { engine, settings, i18n, bridge } = ctx;
   await i18n.load(['shell']);
   let volume = 1;
+  /* the legacy engine (B02) exposes its own volume, which the face's VOL knob sets;
+     read it so the session saves what the user hears */
+  const engineVol = () => {
+    const v = typeof engine.params === 'function' ? engine.params()?.vol : undefined;
+    return typeof v === 'number' ? v : volume;
+  };
   const vol = {
-    getVolume: () => volume,
+    getVolume: engineVol,
     /** @param {number} v */
     setVolume: (v) => {
       volume = Math.max(0, Math.min(1, v));
@@ -92,7 +98,7 @@ export async function mountShell(ctx) {
       index: engine.queue.index(),
       state: engine.state(),
       pos: engine.clock(),
-      volume,
+      volume: engineVol(),
       opened: structuredClone(opened),
     });
   }

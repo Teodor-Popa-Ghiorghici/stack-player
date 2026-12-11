@@ -4,9 +4,13 @@ import { bridge } from './bridge.js';
 import { createCommands } from '../contracts/commands.js';
 import { createI18n } from '../contracts/i18n.js';
 import { createSettings } from '../contracts/settings.js';
-import { createNullEngine } from '../contracts/engine.js';
 import { createTestHook } from '../contracts/testhook.js';
 import { SCHEMAS } from '../shared/settings/schema/index.js';
+import { createFakeLibrary } from '../contracts/library.js';
+import { createLegacyEngine } from './engine/legacy/engine.js';
+import { createImports } from './legacy/imports.js';
+import { mountStack } from './legacy/stack.js';
+import { registerFaceCommands } from './legacy/commands.js';
 
 performance.mark('stack:boot');
 
@@ -25,7 +29,14 @@ const i18n = createI18n({
     return res.ok ? res.json() : null;
   },
 });
-const engine = createNullEngine();
+/* B02: the gift's decodeAudioData playback behind the engine contract (B09 replaces it).
+   Files imported by hand are read from memory; the fake library's tracks play as silence. */
+const imports = createImports();
+const engine = createLegacyEngine({ source: (t) => imports.bytes(t), log: bridge.log });
+/* the app's library: empty until B05; tests hand it a FakeLibrary (legacy.load-fake-library) */
+const lib = { current: createFakeLibrary({ tracks: [] }) };
+/** @type {ReturnType<typeof mountStack> | null} */
+let stack = null;
 
 /** Everything areas need. Passed to each area's mount(ctx). */
 export const ctx = { bridge, commands, settings, i18n, engine };
@@ -40,8 +51,9 @@ commands.register({
 async function boot() {
   await settings.ready();
   await i18n.setLang(settings.get('app.lang'));
-  await i18n.load(['app']);
+  await i18n.load(['app', 'face']);
   render();
+  await stack?.reload();
   performance.mark('stack:ready');
   bridge.log('info', 'ready', { ms: Math.round(performance.now()) });
 }
@@ -49,10 +61,11 @@ async function boot() {
 function render() {
   const root = /** @type {HTMLElement} */ (document.getElementById('app'));
   const h1 = document.createElement('h1');
+  h1.className = 'sr-only';
   h1.textContent = i18n.t('app:title');
-  const p = document.createElement('p');
-  p.textContent = i18n.t('app:tagline', { version: bridge.version });
-  root.replaceChildren(h1, p);
+  root.replaceChildren(h1);
+  stack = mountStack({ root, engine, settings, imports, library: () => lib.current, t: i18n.t });
+  registerFaceCommands({ commands, engine, stack, lib, testMode: bridge.testMode });
   root.setAttribute('aria-busy', 'false');
   document.title = i18n.t('app:title');
 }
@@ -64,9 +77,26 @@ if (bridge.testMode) {
     ready,
     commands,
     engine,
-    state: () => ({ lang: i18n.lang(), title: document.title }),
+    state: () => ({
+      lang: i18n.lang(),
+      title: document.title,
+      face: stack && {
+        discs: stack.face.S.list.length,
+        folder: stack.face.S.folder,
+        current: engine.current()?.id ?? null,
+        queue: engine.queue.list().length,
+        index: engine.queue.index(),
+        eq: [.../** @type {any} */ (engine).params().eq],
+        eqOn: /** @type {any} */ (engine).params().eqOn,
+        tab: stack.face.S.tab,
+      },
+    }),
   });
+  /* B02: the master's analyser, so a spec can tell sound from silence until B04's tap */
+  /** @type {any} */ (globalThis).__stack.debugAnalyser = () => engine.analysers.anL;
 }
+import { installTap } from './engine/tap/tap.js';
+if (bridge.testMode) installTap(/** @type {any} */ (globalThis).__stack);
 
 import { mountShell } from './shell/index.js';
 ready.then(() => mountShell(ctx)).catch((e) => bridge.log('error', `shell: ${e?.stack || e}`));

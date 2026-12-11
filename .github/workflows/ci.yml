@@ -65,6 +65,18 @@ jobs:
           path: artifacts/
           if-no-files-found: ignore
 
+      - name: Fixtures (Linux, timed; budget 2 minutes)
+        if: runner.os == 'Linux'
+        run: time npm run fixtures
+      - name: Listen suites (Linux)
+        if: runner.os == 'Linux'
+        run: STACK_AUDIO_SINK=none eval $XV npm run listen
+      - uses: actions/upload-artifact@v4
+        if: always() && runner.os == 'Linux'
+        with:
+          name: listen-${{ matrix.name }}
+          path: artifacts/listen/
+          if-no-files-found: ignore
       # B01: real installers (Windows NSIS + portable, Linux AppImage + deb); the deb is
       # installed and its desktop entry checked
       - name: Installers

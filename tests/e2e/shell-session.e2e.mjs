@@ -79,8 +79,14 @@ test('portable mode keeps everything in ./data and nothing in the OS profile', a
     }
     assert.ok(existsSync(join(data, 'settings.json')), 'settings written beside the exe');
     assert.ok(existsSync(join(data, 'logs', 'stack.log')), 'log written beside the exe');
+    /* the OS sound server may keep its own client files there (~/.config/pulse);
+       none of ours, under any app name, may appear */
     const leaked = existsSync(appData) ? readdirSync(appData) : [];
-    assert.deepEqual(leaked, [], 'nothing in the OS app-data folder');
+    assert.deepEqual(
+      leaked.filter((n) => n !== 'pulse'),
+      [],
+      'nothing of ours in the OS app-data folder',
+    );
     if (!osBefore) assert.ok(!existsSync(osDir), `${osDir} was not created`);
   } finally {
     rmSync(marker, { force: true });

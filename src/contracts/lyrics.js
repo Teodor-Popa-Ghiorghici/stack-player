@@ -12,13 +12,25 @@
  * @property {LyricWord[]} [words]  enhanced LRC word timing
  * @property {string} [tr]        translation
  * @property {string} [voice]     singer, for duets ('v1', 'v2' ...)
+ * @property {number} [end]       end of the last word, seconds (enhanced LRC closing tag)
  */
 /**
  * @typedef {object} LyricDoc
  * @property {'synced' | 'unsynced'} kind
  * @property {LyricLine[]} lines   sorted by t when synced
- * @property {number} [offset]    seconds added to every t (LRC [offset:] in ms / 1000)
- * @property {{title?: string, artist?: string, album?: string, lang?: string, source?: string}} meta
+ * @property {number} [offset]    LRC [offset:] in ms / 1000. LRC convention: positive shows
+ *   lyrics sooner, so a line is due when audio position + offset >= t (B06 picker).
+ * @property {LyricMeta} meta
+ */
+/**
+ * @typedef {object} LyricMeta
+ * @property {string} [title]
+ * @property {string} [artist]
+ * @property {string} [album]
+ * @property {string} [lang]
+ * @property {string} [source]   where the lyrics came from (URL or note)
+ * @property {number} [length]   song length the lyrics were made for, seconds ([length:])
+ * @property {Record<string, string>} [other]  other LRC tags ([by:], [re:] ...), kept for round trips
  */
 
 /** @returns {LyricDoc} */
