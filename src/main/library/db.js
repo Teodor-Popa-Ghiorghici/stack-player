@@ -9,6 +9,9 @@ import { MIGRATIONS } from './schema.js';
 export function openDb(file) {
   const db = new DatabaseSync(file);
   db.exec('PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA foreign_keys = ON; PRAGMA temp_store = MEMORY;');
+  /* a 64 MB page cache and rarer checkpoints keep a big scan's index pages in memory
+     instead of rewriting them to disk batch after batch (slow on Windows) */
+  db.exec('PRAGMA cache_size = -65536; PRAGMA wal_autocheckpoint = 8000;');
   migrate(db);
   return db;
 }
