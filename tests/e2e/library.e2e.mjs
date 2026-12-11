@@ -20,7 +20,10 @@ test(`library: ${N}-track scan, search p95, moves keep plays and ratings`, async
   const { app, page, logFile, consoleErrors } = await launch({ profile });
   try {
     const call = (/** @type {string} */ m, /** @type {any[]} */ ...a) =>
-      page.evaluate(([m, a]) => /** @type {any} */ (window).stack.library.call(m, ...a), /** @type {[string, any[]]} */ ([m, a]));
+      page.evaluate(
+        ([m, a]) => /** @type {any} */ (window).stack.library.call(m, ...a),
+        /** @type {[string, any[]]} */ ([m, a]),
+      );
 
     await call('addRoot', music);
     /* renderer responsiveness: largest gap between 10 ms timer ticks during the scan */
@@ -37,8 +40,14 @@ test(`library: ${N}-track scan, search p95, moves keep plays and ratings`, async
     const t0 = Date.now();
     const sum = await call('scan');
     const scanMs = Date.now() - t0;
-    const rendererGap = await page.evaluate(() => (clearInterval(/** @type {any} */ (window).__tick), /** @type {any} */ (window).__gap));
-    console.log('scan', JSON.stringify(sum), `wall ${scanMs} ms, renderer max gap ${rendererGap.toFixed(1)} ms`);
+    const rendererGap = await page.evaluate(
+      () => (clearInterval(/** @type {any} */ (window).__tick), /** @type {any} */ (window).__gap),
+    );
+    console.log(
+      'scan',
+      JSON.stringify(sum),
+      `wall ${scanMs} ms, renderer max gap ${rendererGap.toFixed(1)} ms`,
+    );
     assert.equal(sum.added, N);
     assert.equal(sum.failed, 0);
     /* the budget is set on CI Linux; Windows runners pay antivirus hooks on every file
@@ -53,13 +62,25 @@ test(`library: ${N}-track scan, search p95, moves keep plays and ratings`, async
 
     const p95 = await page.evaluate(async () => {
       const lib = /** @type {any} */ (window).stack.library;
-      const qs = ['night', 'cafe', 'さくら', '사랑', 'blue echo', 'vol 12', 'zolw', 'glass 19', 'st', 'mirror drift'];
+      const qs = [
+        'night',
+        'cafe',
+        'さくら',
+        '사랑',
+        'blue echo',
+        'vol 12',
+        'zolw',
+        'glass 19',
+        'st',
+        'mirror drift',
+      ];
       const ts = [];
       for (let i = 0; i < 100; i++) {
         const a = performance.now();
         const r = await lib.call('search', qs[i % qs.length], 50);
         ts.push(performance.now() - a);
-        if (i < qs.length && !r.tracks.length && !r.albums.length) throw new Error(`no hits for ${qs[i]}`);
+        if (i < qs.length && !r.tracks.length && !r.albums.length)
+          throw new Error(`no hits for ${qs[i]}`);
       }
       ts.sort((x, y) => x - y);
       return ts[94];
@@ -69,11 +90,18 @@ test(`library: ${N}-track scan, search p95, moves keep plays and ratings`, async
 
     const page1 = await call('tracks', { limit: 3, sort: 'title' });
     assert.equal(page1.total, N);
-    const album = (await call('albums', { limit: 50 })).items.find((/** @type {any} */ a) => a.coverId);
-    const bytes = await page.evaluate((id) => /** @type {any} */ (window).stack.library.cover(id, 128), album.coverId);
+    const album = (await call('albums', { limit: 50 })).items.find(
+      (/** @type {any} */ a) => a.coverId,
+    );
+    const bytes = await page.evaluate(
+      (id) => /** @type {any} */ (window).stack.library.cover(id, 128),
+      album.coverId,
+    );
     assert.ok(bytes && bytes.length > 50, 'cover thumbnail made');
 
-    const t = (await call('tracks', { folder: join(music, 'Artist 0').replace(/\\/g, '/'), limit: 1 })).items[0];
+    const t = (
+      await call('tracks', { folder: join(music, 'Artist 0').replace(/\\/g, '/'), limit: 1 })
+    ).items[0];
     await call('rate', t.id, 4);
     await call('played', t.id, 1234);
     renameSync(join(music, 'Artist 0'), join(music, 'Artist 0 (moved)'));
@@ -86,7 +114,10 @@ test(`library: ${N}-track scan, search p95, moves keep plays and ratings`, async
     assert.equal(moved.rating, 4);
     assert.equal((await call('stats', t.id)).plays, 1);
     assert.deepEqual(consoleErrors, []);
-    assert.deepEqual(readLog(logFile).filter((l) => l.lvl === 'error'), []);
+    assert.deepEqual(
+      readLog(logFile).filter((l) => l.lvl === 'error'),
+      [],
+    );
   } finally {
     await app.close();
     rmSync(profile, { recursive: true, force: true });
