@@ -19,9 +19,11 @@ const ORDER = /** @type {Record<string, string>} */ ({
   year: 't.year, t.sort_artist, t.sort_album, t.disc_no, t.track_no',
   added: 't.added, t.id',
   duration: 't.duration, t.id',
+  /* B10: most played first when desc */
+  plays: '(SELECT COUNT(*) FROM plays p WHERE p.track_id = t.id), t.id',
 });
 
-const TRACK_COLS = `t.id, t.path, t.title, t.artist, t.album, t.album_artist, t.track_no, t.disc_no,
+const TRACK_COLS = `t.id, t.album_key, t.path, t.title, t.artist, t.album, t.album_artist, t.track_no, t.disc_no,
   t.year, t.genre, t.duration, t.codec, t.sample_rate, t.bit_depth, t.channels, t.cover_id,
   r.stars, g.track_gain, g.track_peak, g.album_gain, g.album_peak`;
 const TRACK_FROM = `tracks t LEFT JOIN ratings r ON r.track_id = t.id LEFT JOIN replaygain g ON g.track_id = t.id`;
@@ -31,6 +33,8 @@ export function toTrack(r) {
   /** @type {Track} */
   const t = { id: String(r.id), path: r.path, title: r.title, artist: r.artist, album: r.album, duration: r.duration };
   if (r.album_artist && r.album_artist !== r.artist) t.albumArtist = r.album_artist;
+  /* B10: the album a track is in, for the album editor */
+  if (r.album_key) t.albumId = r.album_key;
   if (r.track_no != null) t.trackNo = r.track_no;
   if (r.disc_no != null) t.discNo = r.disc_no;
   if (r.year != null) t.year = r.year;
@@ -85,6 +89,12 @@ export function reader(db) {
       if (q.artistId) where.push('t.artist_key = ?'), args.push(q.artistId);
       if (q.folder)
         where.push('(t.folder = ? OR (t.folder >= ? AND t.folder < ?))'), args.push(q.folder, q.folder + '/', q.folder + '0');
+      /* B10: the genre, year, composer and label views, favourites */
+      if (q.genre != null) where.push('t.genre = ?'), args.push(q.genre);
+      if (q.year != null) where.push('t.year = ?'), args.push(Number(q.year));
+      if (q.composer != null) where.push("json_extract(t.extra, '$.composer') = ?"), args.push(q.composer);
+      if (q.label != null) where.push('t.id IN (SELECT track_id FROM labels WHERE label = ?)'), args.push(q.label);
+      if (q.minRating != null) where.push('t.id IN (SELECT track_id FROM ratings WHERE stars >= ?)'), args.push(Number(q.minRating));
       const w = where.length ? `WHERE ${where.join(' AND ')}` : '';
       const order = `${ORDER[q.sort || 'artist'] || ORDER.artist}`.split(', ').map((c) => `${c}${q.desc ? ' DESC' : ''}`).join(', ');
       const items = all(`SELECT ${TRACK_COLS} FROM ${TRACK_FROM} ${w} ORDER BY ${order} LIMIT ? OFFSET ?`, ...args, limit, offset).map(toTrack);

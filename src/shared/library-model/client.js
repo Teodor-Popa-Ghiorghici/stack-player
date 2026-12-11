@@ -17,7 +17,11 @@ import { createFakeLibrary } from '../../contracts/library.js';
  *   stopScan: () => Promise<void>, watch: (on: boolean) => Promise<void>,
  *   rate: (id: string, stars: number) => Promise<void>, played: (id: string, ms: number) => Promise<void>,
  *   stats: (id: string) => Promise<{plays: number, lastPlayed: number | null, rating: number | null}>,
- *   dispose: () => void}} DbLibrary
+ *   dispose: () => void,
+ *   edit: (ids: string[], fields: Record<string, unknown>) => Promise<any[]>, unedit: (undo: any[]) => Promise<void>,
+ *   label: (ids: string[], name: string, on: boolean) => Promise<string[]>, labelsOf: (id: string) => Promise<string[]>,
+ *   info: (id: string) => Promise<Record<string, any> | null>,
+ *   moveFiles: (moves: {id: string, from: string, to: string}[]) => Promise<{done: {id: string, from: string, to: string}[], failed: {id: string, error: string}[]}>}} DbLibrary
  */
 
 /** @param {LibraryBridge} b @returns {DbLibrary} */
@@ -45,6 +49,14 @@ export function createIpcLibrary(b) {
     rate: fwd('rate'),
     played: fwd('played'),
     stats: fwd('stats'),
+    /* B10: edits, labels, facets, file moves */
+    edit: fwd('edit'),
+    unedit: fwd('unedit'),
+    label: fwd('label'),
+    facets: fwd('facets'),
+    labelsOf: fwd('labelsOf'),
+    info: fwd('info'),
+    moveFiles: fwd('moveFiles'),
     /* blob URLs are made once per cover and size and kept for the session */
     cover(id, size) {
       const key = `${id}@${size <= 128 ? 128 : 512}`;

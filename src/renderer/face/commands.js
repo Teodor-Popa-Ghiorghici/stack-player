@@ -22,7 +22,7 @@ export function registerFaceCommands({ commands, engine, stack, lib, testMode })
   const front = () => S.tab === 'player' && !S.searching;
   /** @param {Omit<CommandSpec, 'labelKey'> & {labelKey?: string}} spec */
   const reg = (spec) =>
-    commands.register({ labelKey: `commands:${spec.id}`, when: front, ...spec });
+    commands.register({ labelKey: `commands:${spec.id}`, when: front, scope: 'face', ...spec });
   const playing = () => engine.state() === 'playing';
   const touch = () => {
     S.touched = true;

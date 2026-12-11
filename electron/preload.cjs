@@ -48,6 +48,10 @@ contextBridge.exposeInMainWorld(
       prefs: (p, labels) => ipcRenderer.send('stack:shell:prefs', p, labels),
       window: (what) => ipcRenderer.send('stack:shell:window', String(what)),
     }),
+    /* B10: the system folder picker */
+    dialog: Object.freeze({
+      folder: () => ipcRenderer.invoke('stack:dialog:folder'),
+    }),
     /* B09: decode service. open() answers with a MessagePort posted to the page
        ({stackDecodePort: id}), since a port cannot cross contextBridge as a return value */
     decode: Object.freeze({
