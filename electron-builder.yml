@@ -32,6 +32,11 @@ win:
     - target: portable
       arch: [x64]
   # unsigned for now; signing can be added later without moving userData
+  # B09: the bundled decoder (vendor/ffmpeg/fetch.mjs, docs/decisions/009)
+  extraResources:
+    - from: vendor/ffmpeg/win32-x64
+      to: ffmpeg
+      filter: [ffmpeg.exe, COPYING.LGPLv2.1]
 
 nsis:
   oneClick: false
@@ -59,6 +64,11 @@ linux:
   desktop:
     entry:
       StartupWMClass: the-stack
+  # B09: the bundled decoder (vendor/ffmpeg/fetch.mjs, docs/decisions/009)
+  extraResources:
+    - from: vendor/ffmpeg/linux-x64
+      to: ffmpeg
+      filter: [ffmpeg, COPYING.LGPLv2.1]
 
 portable:
   artifactName: The-Stack-${version}-portable.${ext}

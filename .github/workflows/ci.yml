@@ -16,7 +16,35 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # B09: the bundled decoder, built from pinned source for both systems on Linux (the
+  # Windows one with mingw-w64) and cached by its scripts' hash; about 1.5 min when cold
+  decoder:
+    name: decoder
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        id: cache
+        with:
+          path: |
+            vendor/ffmpeg/linux-x64
+            vendor/ffmpeg/win32-x64
+          key: ffmpeg-${{ hashFiles('vendor/ffmpeg/build.sh', 'vendor/ffmpeg/fetch.mjs') }}
+      - name: Build
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq nasm gcc-mingw-w64-x86-64
+          node vendor/ffmpeg/fetch.mjs --target linux-x64
+          node vendor/ffmpeg/fetch.mjs --target win32-x64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ffmpeg
+          path: vendor/ffmpeg/*-x64/
+          if-no-files-found: error
+
   test:
+    needs: decoder
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
@@ -42,6 +70,12 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: ffmpeg
+          path: vendor/ffmpeg
+      - name: Decoder is executable
+        run: chmod +x vendor/ffmpeg/*/ffmpeg* && ls -l vendor/ffmpeg/*/
       - name: Linux display and runtime libraries
         if: runner.os == 'Linux'
         run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb ffmpeg
