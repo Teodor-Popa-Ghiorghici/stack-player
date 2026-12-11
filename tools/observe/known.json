@@ -1,0 +1,6 @@
+[
+  {
+    "pattern": "ResizeObserver loop completed with undelivered notifications",
+    "reason": "Chromium reports a layout that settles over two frames (B02 face layout on resize); the spec defines it as benign and nothing is lost"
+  }
+]

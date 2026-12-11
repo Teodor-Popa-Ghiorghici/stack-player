@@ -18,5 +18,6 @@ test('hook runs commands and reports state', async () => {
   assert.equal(await hook.run('app.ping'), 'pong');
   assert.deepEqual(hook.state(), { engine: 'idle', pos: 0, commands: 1, lang: 'en' });
   assert.equal(hook.perf().commands[0].id, 'app.ping');
+  assert.deepEqual(hook.commandIds?.(), ['app.ping']);
   await assert.rejects(hook.tap.start(), /B04/);
 });
