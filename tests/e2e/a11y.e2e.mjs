@@ -118,6 +118,17 @@ test('keyboard only: choose the folder, find an album, play, turn the EQ, read t
       if (i === 3) throw new Error(`search never showed Mirror: field "${await page.evaluate(() => /** @type {HTMLInputElement} */ (document.activeElement).value)}", head "${await page.locator('.lb-head h2').textContent()}"`);
       await page.keyboard.press('Control+KeyF');
     }
+    /* results arrive while typing: let the search place settle (same count for 600 ms) before
+       moving in it, or a late refresh resets the row the arrows reached (seen on Linux CI) */
+    await page.evaluate(async () => {
+      let last = '', same = 0;
+      for (let i = 0; i < 100 && same < 12; i++) {
+        const now = (document.querySelector('.lb-head')?.textContent || '') + document.querySelectorAll('.lb-scroll [data-i]').length;
+        same = now === last ? same + 1 : 0;
+        last = now;
+        await new Promise((r) => setTimeout(r, 50));
+      }
+    });
     const list = await tabTo(page, (f) => f.cls.includes('lb-scroll'));
     assert.equal(list.role, 'group');
     await page.keyboard.press('Home');
@@ -134,7 +145,7 @@ test('keyboard only: choose the folder, find an album, play, turn the EQ, read t
     }
     assert.ok(album && album.role === 'option' && album.text?.includes('Mirror'), `the focused row is read as the album: ${JSON.stringify(album)}`);
     await page.keyboard.press('Enter');
-    await page.waitForSelector('.lb-head.page');
+    await page.waitForSelector('.lb-head.page', { timeout: 15000 });
     await page.keyboard.press('Home');
     await page.keyboard.press('Enter');
     await page.waitForFunction(() => /** @type {any} */ (window).__stack.state().engine === 'playing', null, { timeout: 20000 });
