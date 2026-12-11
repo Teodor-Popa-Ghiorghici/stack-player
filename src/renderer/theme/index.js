@@ -63,27 +63,32 @@ export async function mountTheme(o) {
     const l = catalog.list(), i = l.findIndex((e) => e.id === last.id);
     return choose(l[(i + 1) % l.length].id);
   } });
-  reg({ id: 'theme.import', labelKey: 'theme:cmd.import', icon: 'palette', run: async () => installed((await bridge.theme?.importDialog()) ?? null) });
+  reg({ id: 'theme.import', labelKey: 'theme:cmd.import', icon: 'palette', run: async () => installed((await bridge.theme?.importDialog(i18n.t('theme:file'))) ?? null) });
   reg({ id: 'theme.export', labelKey: 'theme:cmd.export', icon: 'palette', run: async () => {
+    await editor.flush();
     const e = current();
     if (!e || !bridge.theme) return null;
-    const path = await bridge.theme.exportTheme({ id: e.id, json: e.json, images: e.images });
+    const path = await bridge.theme.exportTheme({ id: e.id, json: e.json, images: e.images, label: i18n.t('theme:file') });
     if (path) notes.show(i18n.t('theme:export.done', { name: e.theme.name, path }), 'ok');
     return path;
   } });
   /* args: File[] from a drop, or paths from Open with */
   reg({ id: 'theme.install-files', labelKey: 'theme:cmd.import', hidden: true, run: async (files) => {
-    for (const f of /** @type {File[]} */ (files || [])) await installed((await bridge.theme?.install(new Uint8Array(await f.arrayBuffer()))) ?? null, f.name);
+    for (const f of /** @type {File[]} */ (files || []))
+      await installed((await bridge.theme?.install(new Uint8Array(await f.arrayBuffer())).catch(unreadable)) ?? null, f.name);
   } });
   reg({ id: 'theme.install-paths', labelKey: 'theme:cmd.import', hidden: true, run: async (paths) => {
-    for (const p of /** @type {string[]} */ (paths || [])) await installed((await bridge.theme?.installPath(p)) ?? null, p.split(/[\\/]/).pop());
+    for (const p of /** @type {string[]} */ (paths || []))
+      await installed((await bridge.theme?.installPath(p).catch(unreadable)) ?? null, p.split(/[\\/]/).pop());
   } });
 
   /* a .stacktheme dropped anywhere is a theme, not music: take it before the face does */
-  /** @param {DragEvent} ev */
+  /* a file that vanished or cannot be read is one refused theme, never a stop */
+  const unreadable = () => ({ ok: false, errors: [{ code: 'unreadable', path: '' }] });
+  /** Themes in a drop; a drop of themes only is taken whole, music beside them goes on to the face. @param {DragEvent} ev */
   const themesIn = (ev) => {
-    const files = [...(ev.dataTransfer?.files || [])].filter((f) => /\.stacktheme$/i.test(f.name));
-    if (files.length) { ev.preventDefault(); ev.stopPropagation(); }
+    const all = [...(ev.dataTransfer?.files || [])], files = all.filter((f) => /\.stacktheme$/i.test(f.name));
+    if (files.length && files.length === all.length) { ev.preventDefault(); ev.stopPropagation(); }
     return files.length ? files : null;
   };
   window.addEventListener('drop', (ev) => {
@@ -91,8 +96,7 @@ export async function mountTheme(o) {
     if (files) commands.run('theme.install-files', files);
   }, true);
   shellEvents.on('themes', (e) => commands.run('theme.install-paths', e.paths));
-  if (opened.themes.length) await commands.run('theme.install-paths', opened.themes.splice(0));
-
   await wear(settings.get('theme.id'));
+  if (opened.themes.length) await commands.run('theme.install-paths', opened.themes.splice(0)).catch((e) => bridge.log('error', `theme open: ${e}`));
   return { catalog, wear, choose, current, last, editor, faceInks: () => ({ ...(o.face()?.P || {}) }) };
 }

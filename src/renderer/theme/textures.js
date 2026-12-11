@@ -2,6 +2,7 @@
    pictures become small canvases once and are kept (a theme switched back to costs
    nothing); the page gets a data: URL of the same tile, the face a canvas pattern. */
 import { generateTexture, gradientCss, TILE } from '../../shared/theme/generate.js';
+import { crc32 } from '../../shared/theme/zip.js';
 
 /** @typedef {import('../../shared/theme/schema.js').Texture} Texture */
 
@@ -26,15 +27,18 @@ function toCanvas(px) {
  * @returns {Promise<{canvas: HTMLCanvasElement, url: string} | null>}
  */
 export async function tileOf(t, images, owner) {
-  const key = (t.kind === 'image' ? owner + ':' : '') + keyOf(t);
+  /* a picture is known by its bytes, so a re-imported theme with a new picture shows it */
+  const bytes = t.kind === 'image' ? images[t.src] : null;
+  const key = (bytes ? `${owner}:${bytes.length}:${crc32(bytes)}:` : '') + keyOf(t);
   const hit = CACHE.get(key);
   if (hit) return hit;
   let canvas;
   if (t.kind === 'pattern') canvas = toCanvas(generateTexture(/** @type {any} */ (t), TILE));
   else if (t.kind === 'image') {
-    const bytes = images[t.src];
     if (!bytes) return null;
-    const bmp = await createImageBitmap(new Blob([/** @type {BlobPart} */ (bytes)]));
+    /* a picture whose header passed but whose data does not decode: that surface goes plain */
+    const bmp = await createImageBitmap(new Blob([/** @type {BlobPart} */ (bytes)])).catch(() => null);
+    if (!bmp) return null;
     canvas = document.createElement('canvas');
     canvas.width = bmp.width; canvas.height = bmp.height;
     const g = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d'));

@@ -25,8 +25,10 @@ export const LIMITS = { json: 64 * 1024, text: 80, stops: 8, depth: 6 };
 const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 const HEX6 = /^#[0-9a-f]{6}$/i;
 const ID = /^[a-z0-9][a-z0-9-]{0,39}$/;
-/* family names, commas, quotes, spaces and hyphens: nothing a stylesheet could run */
-const FONT = /^[A-Za-z0-9 ,"'_-]{1,200}$/;
+/* family names, commas, quotes, spaces and hyphens: nothing a stylesheet could run; each
+   family bare or wholly quoted, so a stray quote cannot swallow the declarations after it */
+const FAMILY = /^\s*(?:"[A-Za-z0-9 _-]+"|'[A-Za-z0-9 _-]+'|[A-Za-z0-9_-][A-Za-z0-9 _-]*)\s*$/;
+const FONT = { test: (/** @type {string} */ v) => v.length <= 200 && v.split(',').every((f) => FAMILY.test(f)) };
 export const IMAGE = /^images\/[a-z0-9_-]{1,40}\.(png|jpe?g|webp)$/;
 const SCRIPT = /<\s*\/?\s*(script|iframe|object|embed|svg|img|style|link)\b|javascript\s*:|vbscript\s*:|\bon[a-z]+\s*=|\beval\s*\(|=>|\bfunction\s*\(/i;
 const URL = /\b[a-z][a-z0-9+.-]*:\/\/|\burl\s*\(|\b(?:data|blob|file|mailto)\s*:|@import|\\\\|^\/\/|\bwww\./i;

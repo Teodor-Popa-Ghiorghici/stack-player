@@ -85,6 +85,14 @@ test('themes: switch fast with no reload, round-trip, refuse scripts and URLs, e
     }, [...dropped]);
     await page.waitForFunction(() => document.documentElement.dataset.theme === 'e2e-drop');
 
+    /* a picture that passes its header check but does not decode: worn without that texture */
+    const broken = join(profile, 'broken.stacktheme');
+    writeFileSync(broken, packTheme(enc.encode(serializeTheme({ ...mine, id: 'e2e-broken', name: 'Broken' })), { 'images/felt.png': new Uint8Array(PNG.subarray(0, 20)) }));
+    await page.evaluate((p) => /** @type {any} */ (window).__stack.run('theme.install-paths', [p, p.replace('broken', 'gone')]), broken);
+    assert.equal(await worn(page), 'e2e-broken');
+    assert.match(await note(page), /could not be read/);
+    await page.evaluate(() => /** @type {any} */ (window).__stack.run('theme.set', 'e2e-drop'));
+
     /* refused: an address, a script inside theme.json, a script file in the zip */
     /** @type {Array<[any, RegExp]>} */
     const bad = [
@@ -102,7 +110,7 @@ test('themes: switch fast with no reload, round-trip, refuse scripts and URLs, e
     writeFileSync(withJs, writeZip([{ name: 'theme.json', bytes: json }, { name: 'images/felt.png', bytes: new Uint8Array(PNG) }, { name: 'run.js', bytes: enc.encode('alert(1)') }]));
     await page.evaluate((p) => /** @type {any} */ (window).__stack.run('theme.install-paths', [p]), withJs);
     assert.match(await note(page), /run\.js is a script or program/);
-    assert.deepEqual(readdirSync(join(profile, 'themes')).sort(), ['e2e-drop.stacktheme', 'e2e-felt.stacktheme']);
+    assert.deepEqual(readdirSync(join(profile, 'themes')).sort(), ['e2e-broken.stacktheme', 'e2e-drop.stacktheme', 'e2e-felt.stacktheme']);
 
     /* the editor: a starter is copied on the first edit; undo; the copy is saved */
     await page.evaluate(() => /** @type {any} */ (window).__stack.run('theme.set', 'studio-dark'));

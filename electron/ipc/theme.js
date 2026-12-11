@@ -56,6 +56,8 @@ function fromApp(e) {
   return BrowserWindow.fromWebContents(e.sender);
 }
 
+/* the dialog's file-type name comes from the page, in the user's language */
+const wordsOf = (/** @type {unknown} */ s) => String(s || '').slice(0, 80) || '.stacktheme';
 /** @param {unknown} b */
 const toBytes = (b) => (b instanceof Uint8Array ? b : b instanceof ArrayBuffer ? new Uint8Array(b) : null);
 /** @param {any} p  {json: string, images?: Record<string, Uint8Array>} */
@@ -96,16 +98,16 @@ export function registerThemeIpc() {
     const win = fromApp(e);
     const bytes = packOf(p);
     if (!unpack(bytes).ok) throw new Error('refusing to export an invalid theme');
-    const opts = { defaultPath: `${String(p?.id || 'theme')}.stacktheme`, filters: [{ name: 'The Stack theme', extensions: ['stacktheme'] }] };
+    const opts = { defaultPath: `${String(p?.id || 'theme')}.stacktheme`, filters: [{ name: wordsOf(p?.label), extensions: ['stacktheme'] }] };
     const r = win ? await dialog.showSaveDialog(win, opts) : await dialog.showSaveDialog(opts);
     if (r.canceled || !r.filePath) return null;
     writeFileSync(r.filePath, bytes);
     log('info', 'ipc:theme', 'exported', { id: p?.id, bytes: bytes.length });
     return r.filePath;
   });
-  ipcMain.handle('stack:theme:import-dialog', async (e) => {
+  ipcMain.handle('stack:theme:import-dialog', async (e, label) => {
     const win = fromApp(e);
-    const opts = /** @type {Electron.OpenDialogOptions} */ ({ properties: ['openFile'], filters: [{ name: 'The Stack theme', extensions: ['stacktheme'] }] });
+    const opts = /** @type {Electron.OpenDialogOptions} */ ({ properties: ['openFile'], filters: [{ name: wordsOf(label), extensions: ['stacktheme'] }] });
     const r = win ? await dialog.showOpenDialog(win, opts) : await dialog.showOpenDialog(opts);
     if (r.canceled || !r.filePaths[0]) return null;
     const b = readTheme(r.filePaths[0]);

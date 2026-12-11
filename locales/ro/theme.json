@@ -47,7 +47,8 @@
     "zip-corrupt": "{path} este deteriorat.",
     "zip-bad-name": "Un nume de fișier din interior nu poate fi citit.",
     "other": "Problema {code} la {path}.",
-    "more": "Și {n, plural, one {încă # problemă} few {încă # probleme} other {încă # de probleme}}."
+    "more": "Și {n, plural, one {încă # problemă} few {încă # probleme} other {încă # de probleme}}.",
+    "unreadable": "Fișierul nu a putut fi citit."
   },
   "editor": {
     "title": "Teme",
@@ -59,7 +60,8 @@
     "close": "Închide",
     "starterHint": "O temă de pornire: prima modificare face o copie pe care o poți păstra și exporta.",
     "copyName": "{name} (copie)",
-    "deleted": "Tema „{name}” a fost ștearsă."
+    "deleted": "Tema „{name}” a fost ștearsă.",
+    "notSaved": "Nesalvat:"
   },
   "field": {
     "name": "Nume",
@@ -131,5 +133,6 @@
     "phosphor-terminal": "Terminal cu fosfor",
     "sixteen-colours": "Șaisprezece culori",
     "high-contrast": "Contrast înalt"
-  }
+  },
+  "file": "Temă The Stack"
 }

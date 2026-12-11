@@ -47,7 +47,8 @@
     "zip-corrupt": "{path} is damaged.",
     "zip-bad-name": "A file name inside is not readable.",
     "other": "Problem {code} at {path}.",
-    "more": "And {n, plural, one {# more problem} other {# more problems}}."
+    "more": "And {n, plural, one {# more problem} other {# more problems}}.",
+    "unreadable": "The file could not be read."
   },
   "editor": {
     "title": "Themes",
@@ -59,7 +60,8 @@
     "close": "Close",
     "starterHint": "A starter theme: your first change makes a copy you can keep and export.",
     "copyName": "{name} (copy)",
-    "deleted": "Theme “{name}” deleted."
+    "deleted": "Theme “{name}” deleted.",
+    "notSaved": "Not saved:"
   },
   "field": {
     "name": "Name",
@@ -131,5 +133,6 @@
     "phosphor-terminal": "Phosphor Terminal",
     "sixteen-colours": "Sixteen Colours",
     "high-contrast": "High Contrast"
-  }
+  },
+  "file": "The Stack theme"
 }

@@ -6,7 +6,7 @@ export const MIN_TEXT = 4.5;
 
 /** [text token, background token]: the pairs the app actually paints */
 export const PAIRS = [
-  ['ui.fg', 'ui.bg'], ['ui.text', 'ui.surface'], ['ui.textDim', 'ui.surface'], ['ui.textBright', 'ui.chrome'],
+  ['ui.fg', 'ui.bg'], ['ui.text', 'ui.surface'], ['ui.text', 'face.case'], ['ui.textDim', 'face.case'], ['ui.textBright', 'ui.chrome'],
   ['ui.text', 'ui.chrome'], ['ui.onAccent', 'ui.accent'], ['ui.overlayFg', 'ui.overlayBg'],
   ['ui.overlayDim', 'ui.overlayBg'], ['ui.warn', 'ui.overlayBg'], ['ui.menuFg', 'ui.menuBg'], ['ui.menuHead', 'ui.menuBg'],
   ['ui.textBright', 'ui.selection'], ['face.lcdOn', 'face.lcd'], ['face.brushHi', 'face.panel'], ['face.amber', 'face.panel'],

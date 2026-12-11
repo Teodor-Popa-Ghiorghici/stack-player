@@ -65,7 +65,7 @@ contextBridge.exposeInMainWorld(
       save: (p) => ipcRenderer.invoke('stack:theme:save', p),
       remove: (id) => ipcRenderer.invoke('stack:theme:remove', String(id)),
       exportTheme: (p) => ipcRenderer.invoke('stack:theme:export', p),
-      importDialog: () => ipcRenderer.invoke('stack:theme:import-dialog'),
+      importDialog: (label) => ipcRenderer.invoke('stack:theme:import-dialog', String(label || '')),
     }),
   }),
 );

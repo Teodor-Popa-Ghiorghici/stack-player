@@ -32,7 +32,7 @@ export function createApplier(o) {
     /* tiles first (cached after the first time); a newer apply wins if this one is slow */
     /** @type {Record<string, {t: any, tile: any}>} */
     const tex = {};
-    for (const [s, t] of Object.entries(r.textures)) tex[s] = { t, tile: await tileOf(t, entry.images, entry.id) };
+    for (const [s, t] of Object.entries(r.textures)) tex[s] = { t, tile: await tileOf(t, entry.images, entry.id).catch(() => null) };
     if (mine !== seq) return { ms: performance.now() - t0, album };
     const css = [cssText(r)];
     for (const s of PAGE) {

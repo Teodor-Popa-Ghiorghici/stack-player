@@ -25,8 +25,8 @@
  * @property {(path: string) => Promise<ThemeResult>} installPath
  * @property {(p: {id: string, json: string, images?: Record<string, Uint8Array>}) => Promise<ThemeResult>} save
  * @property {(id: string) => Promise<void>} remove
- * @property {(p: {id: string, json: string, images?: Record<string, Uint8Array>}) => Promise<string | null>} exportTheme
- * @property {() => Promise<ThemeResult | null>} importDialog
+ * @property {(p: {id: string, json: string, images?: Record<string, Uint8Array>, label?: string}) => Promise<string | null>} exportTheme
+ * @property {(label?: string) => Promise<ThemeResult | null>} importDialog
  */
 
 /**

@@ -6,6 +6,8 @@ import { createHistory } from '../../shared/theme/history.js';
 import { validateTheme } from '../../shared/theme/schema.js';
 import { resolveTheme, serializeTheme, freeId } from '../../shared/theme/resolve.js';
 import { contrastWarnings } from '../../shared/theme/contrast.js';
+import { LIMITS } from '../../shared/theme/schema.js';
+import { errorText } from './notes.js';
 import { ALBUM_MODES } from '../../shared/theme/tokens.js';
 import { el, tokenRows, textureRows, textureFor } from './editor_fields.js';
 import { createEditorFrame } from './editor_frame.js';
@@ -25,6 +27,11 @@ export function createThemeEditor(o) {
   let saveTimer;
 
   const clone = (/** @type {any} */ x) => JSON.parse(JSON.stringify(x));
+  /** "<name> (copy)", the name cut so the whole stays within the limit @param {string} name */
+  const copyName = (name) => {
+    const room = LIMITS.text - (t('theme:editor.copyName', { name: '' }).length);
+    return t('theme:editor.copyName', { name: name.slice(0, Math.max(1, room)).trim() });
+  };
   function load() {
     entry = o.current() || null;
     draft = entry ? clone(entry.theme) : null;
@@ -91,13 +98,14 @@ export function createThemeEditor(o) {
     if (!draft || !entry || entry.starter) return;
     const json = serializeTheme(draft);
     const r = await o.bridge.theme?.save({ id: draft.id, json, images: entry.images });
+    if (r && !r.ok) o.notes.show(t('theme:editor.notSaved') + ' ' + errorText(t, i18n.has, r.errors || []), 'error');
     const e = r && r.ok ? o.catalog.add(r) : null;
     if (e) { entry = e; if (o.settings.get('theme.id') !== e.id) o.settings.set('theme.id', e.id); }
   }
   /** A starter is copied before its first change. */
   async function ownCopy() {
     if (!entry || !entry.starter) return;
-    const name = t('theme:editor.copyName', { name: t(`theme:starter.${entry.id}`) });
+    const name = copyName(t(`theme:starter.${entry.id}`));
     draft = { ...clone(draft), id: freeId(entry.id + '-copy', o.catalog.ids()), name };
     entry = { ...entry, id: draft.id, starter: false };
     history.reset(draft);
@@ -123,7 +131,8 @@ export function createThemeEditor(o) {
     }
     const v = validateTheme(next, { images: Object.keys(entry?.images || {}) });
     frame.mark(a.path, v.ok);
-    if (!v.ok) return;
+    /* the change after a drag repeats the drag's last value: not a step of its own */
+    if (!v.ok || JSON.stringify(next) === JSON.stringify(draft)) return;
     draft = next;
     history.push(draft, a.live ? JSON.stringify(a.path) : undefined);
     frame.sync(a.path, a.value);
@@ -146,7 +155,7 @@ export function createThemeEditor(o) {
   reg({ id: 'theme.duplicate', labelKey: 'theme:editor.duplicate', hidden: true, run: async () => {
     if (!entry) return;
     if (entry.starter) return ownCopy();
-    draft = { ...clone(draft), id: freeId(draft.id, o.catalog.ids()), name: t('theme:editor.copyName', { name: draft.name }) };
+    draft = { ...clone(draft), id: freeId(draft.id, o.catalog.ids()), name: copyName(draft.name) };
     entry = { ...entry, id: draft.id };
     history.reset(draft);
     await save(); render();

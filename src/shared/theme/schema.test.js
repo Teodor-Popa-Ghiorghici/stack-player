@@ -50,6 +50,8 @@ test('strict shapes: unknown keys, wrong types, ranges, lists', () => {
   assert.deepEqual(codes({ ...base, tokens: { 'size.text': 99 } }), ['range@tokens.size.text']);
   assert.deepEqual(codes({ ...base, tokens: { 'size.text': '17px' } }), ['type@tokens.size.text']);
   assert.deepEqual(codes({ ...base, tokens: { 'font.ui': 'a{b}' } }), ['font@tokens.font.ui']);
+  assert.deepEqual(codes({ ...base, tokens: { 'font.ui': '"Foo' } }), ['font@tokens.font.ui']);
+  assert.deepEqual(codes({ ...base, tokens: { 'font.ui': '"VT323", , mono' } }), ['font@tokens.font.ui']);
   assert.deepEqual(codes({ ...base, albumColour: 'loud' }), ['enum@albumColour']);
   assert.deepEqual(codes({ ...base, textures: { floor: { kind: 'color', color: '#000' } } }), ['unknown-key@textures.floor']);
   assert.deepEqual(codes({ ...base, textures: { metal: { kind: 'pattern', pattern: 'lava', seed: -1, tint: '#fff' } } }),
