@@ -3,7 +3,7 @@
    and the chin bar. It plays only through the engine contract; the knobs and switches are
    the face's state and are handed to the engine each frame, as the gift's applyAll did. */
 import { HFP } from '../../shared/palette/inks.js';
-import { EQ_BANDS } from '../engine/legacy/chain.js';
+import { EQ_BANDS } from '../engine/chain/chain.js';
 import { createPrims } from './prims.js';
 import { createUnitsA } from './units_a.js';
 import { createUnitsB } from './units_b.js';

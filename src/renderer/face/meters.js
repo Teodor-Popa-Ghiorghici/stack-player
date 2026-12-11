@@ -5,23 +5,26 @@
 /** @param {Record<string, any>} S @param {{analysers: {an: AnalyserNode, anL: AnalyserNode, anR: AnalyserNode}}} engine */
 export function createMeters(S, engine) {
   let ampNow = 0, bassNow = 0;
-  const { an, anL, anR } = engine.analysers;
   const M = { freq: /** @type {Uint8Array | null} */ (null), wave: /** @type {Uint8Array | null} */ (null), amp: 0, bass: 0 };
-  const fBuf = new Uint8Array(an.frequencyBinCount);
-  const wBuf = new Uint8Array(an.fftSize);
-  const lBuf = new Float32Array(anL.fftSize);
-  const rBuf = new Float32Array(anR.fftSize);
+  /* B09: the engine makes a new output (and analysers) per sample rate, and none before
+     the first track, so they are looked up each frame; the sizes never change */
+  const fBuf = new Uint8Array(1024);
+  const wBuf = new Uint8Array(2048);
+  const lBuf = new Float32Array(1024);
+  const rBuf = new Float32Array(1024);
 
   function meters(dt) {
-    an.getByteFrequencyData(fBuf); M.freq = fBuf;
-    an.getByteTimeDomainData(wBuf); M.wave = wBuf;
+    const { an, anL, anR } = engine.analysers;
+    if (!an) { fBuf.fill(0); wBuf.fill(128); lBuf.fill(0); rBuf.fill(0); }
+    if (an) { an.getByteFrequencyData(fBuf); an.getByteTimeDomainData(wBuf); }
+    M.freq = fBuf; M.wave = wBuf;
     let lo = 0; for (let i = 1; i < 10; i++) lo += fBuf[i];
     M.bass = bassNow = Math.min(1, lo / (9 * 255));
     let peak = 0; for (let i = 0; i < wBuf.length; i += 8) peak = Math.max(peak, Math.abs(wBuf[i] - 128) / 128);
     M.amp = ampNow = peak;
     S.glow += (bassNow - S.glow) * Math.min(1, dt * 6);
 
-    const getF = (an, out) => { if (an.getFloatTimeDomainData) { an.getFloatTimeDomainData(out); return true; } return false; };
+    const getF = (an, out) => { if (an && an.getFloatTimeDomainData) { an.getFloatTimeDomainData(out); return true; } return false; };
     let rmsL = 0, rmsR = 0, dot = 0, magL = 0, magR = 0;
     if (getF(anL, lBuf) && getF(anR, rBuf)) {
       for (let i = 0; i < lBuf.length; i++) {

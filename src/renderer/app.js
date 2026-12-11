@@ -7,7 +7,7 @@ import { createSettings } from '../contracts/settings.js';
 import { createTestHook } from '../contracts/testhook.js';
 import { SCHEMAS } from '../shared/settings/schema/index.js';
 import { createFakeLibrary } from '../contracts/library.js';
-import { createLegacyEngine } from './engine/legacy/engine.js';
+import { createEngine } from './engine/engine.js';
 import { createImports } from './legacy/imports.js';
 import { mountStack } from './legacy/stack.js';
 import { registerFaceCommands } from './legacy/commands.js';
@@ -29,10 +29,26 @@ const i18n = createI18n({
     return res.ok ? res.json() : null;
   },
 });
-/* B02: the gift's decodeAudioData playback behind the engine contract (B09 replaces it).
-   Files imported by hand are read from memory; the fake library's tracks play as silence. */
+/* B09: FFmpeg sidecar -> AudioWorklet -> the legacy DSP chain. Files imported by hand go
+   to the decoder once as bytes; the fake library's tracks (no file here) play as silence. */
 const imports = createImports();
-const engine = createLegacyEngine({ source: (t) => imports.bytes(t), log: bridge.log });
+/** @type {Set<string>} */
+const sentImports = new Set();
+const engine = createEngine({
+  decode: /** @type {any} */ (bridge).decode,
+  testMode: bridge.testMode,
+  log: bridge.log,
+  async source(t) {
+    if (!t.id.startsWith('imp-')) return { path: t.path };
+    if (sentImports.has(t.id)) return { key: t.id, name: t.path };
+    const bytes = await imports.bytes(t);
+    if (!bytes) return { path: t.path };
+    sentImports.add(t.id);
+    return { key: t.id, name: t.path, bytes };
+  },
+  xfade: () => ({ mode: settings.get('engine.crossfade'), seconds: settings.get('engine.crossfadeSeconds') }),
+  device: { get: () => settings.get('engine.device'), set: (id) => settings.set('engine.device', id) },
+});
 /* the app's library: empty until B05; tests hand it a FakeLibrary (legacy.load-fake-library) */
 const lib = { current: createFakeLibrary({ tracks: [] }) };
 /** @type {ReturnType<typeof mountStack> | null} */
@@ -50,6 +66,7 @@ commands.register({
 
 async function boot() {
   await settings.ready();
+  settings.subscribe('engine.crossfade', () => engine.applyXfade());
   await i18n.setLang(settings.get('app.lang'));
   await i18n.load(['app', 'face']);
   render();
@@ -94,6 +111,8 @@ if (bridge.testMode) {
   });
   /* B02: the master's analyser, so a spec can tell sound from silence until B04's tap */
   /** @type {any} */ (globalThis).__stack.debugAnalyser = () => engine.analysers.anL;
+  /* B09: the engine itself, for listen suites and specs (stages, queue, seek) */
+  /** @type {any} */ (globalThis).__stack.engine = engine;
 }
 import { installTap } from './engine/tap/tap.js';
 if (bridge.testMode) installTap(/** @type {any} */ (globalThis).__stack);

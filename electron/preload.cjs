@@ -48,5 +48,15 @@ contextBridge.exposeInMainWorld(
       prefs: (p, labels) => ipcRenderer.send('stack:shell:prefs', p, labels),
       window: (what) => ipcRenderer.send('stack:shell:window', String(what)),
     }),
+    /* B09: decode service. open() answers with a MessagePort posted to the page
+       ({stackDecodePort: id}), since a port cannot cross contextBridge as a return value */
+    decode: Object.freeze({
+      config: () => ipcRenderer.sendSync('stack:decode:config'),
+      open: (id, req) => ipcRenderer.send('stack:decode:open', String(id), req),
+      peaks: (req, buckets) => ipcRenderer.invoke('stack:decode:peaks', req, buckets),
+    }),
   }),
 );
+ipcRenderer.on('stack:decode:port', (e, msg) => {
+  window.postMessage({ stackDecodePort: String(msg.id) }, '*', e.ports);
+});

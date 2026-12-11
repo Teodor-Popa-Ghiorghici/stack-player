@@ -88,7 +88,7 @@ export function createChain(ctx) {
   N.dry  = ctx.createGain(); N.dry.gain.value = 1;
   N.master = ctx.createGain(); N.master.gain.value = 0.7;
   N.pan.connect(N.dry); N.dry.connect(N.master);
-  N.pan.connect(N.conv); N.conv.connect(N.wet); N.wet.connect(N.master);
+  N.conv.connect(N.wet); N.wet.connect(N.master);   /* pan -> conv only while a room is heard (wetOn) */
 
   /* the meters tap the master, after everything, which is what a meter
      on a real face is looking at */
@@ -99,7 +99,7 @@ export function createChain(ctx) {
   N.master.connect(N.an);
   N.master.connect(N.mSplit);
   N.mSplit.connect(N.anL, 0); N.mSplit.connect(N.anR, 1);
-  N.master.connect(ctx.destination);
+  /* B09: the engine connects N.master to the destination itself, through the test tap */
 
   /* the aesthetic layer: surface noise. It joins at the master, which is
      where the meters are listening, so it reads on the VU and pulls the
@@ -108,18 +108,17 @@ export function createChain(ctx) {
   /** @type {AudioBufferSourceNode | null} */
   let texSrc = null;
 
-  /** @type {Record<string, AudioBuffer | null>} */
-  const IRS = {
-    DRY:   null,
-    BOOTH: impulse(ctx, 0.28, 3.2, 0.55),
-    ROOM:  impulse(ctx, 0.85, 2.6, 0.36),
-    HALL:  impulse(ctx, 2.40, 2.0, 0.22),
-    PLATE: impulse(ctx, 1.60, 1.4, 0.72)
-  };
-  N.conv.buffer = IRS.ROOM;
+  /* B09: rooms are made when first picked (a new context per sample rate made them all
+     on every rate change, about 2 s of noise each at 192 kHz) */
+  /** @type {Record<string, [number, number, number]>} */
+  const ROOM_SHAPES = { BOOTH: [0.28, 3.2, 0.55], ROOM: [0.85, 2.6, 0.36], HALL: [2.40, 2.0, 0.22], PLATE: [1.60, 1.4, 0.72] };
+  /** @type {Record<string, AudioBuffer>} */
+  const made = {};
+  /** @param {string} name */
+  const IR = (name) => made[name] || (made[name] = impulse(ctx, ...(ROOM_SHAPES[name] || ROOM_SHAPES.ROOM)));
 
   let routed = /** @type {boolean | null} */ (null);
-  let roomAt = 2, texNow = 'off';
+  let roomAt = -1, texNow = 'off', wetOn = false;
 
   /** @param {string} kind */
   function surfaceNoise(kind) {
@@ -159,7 +158,11 @@ export function createChain(ctx) {
     N.wet.gain.setTargetAtTime(S.roomIx === 0 ? 0 : S.room, t, 0.04);
     N.dry.gain.setTargetAtTime(S.roomIx === 0 ? 1 : 1 - S.room * 0.35, t, 0.04);
     N.texG.gain.setTargetAtTime(S.texture === 'off' ? 0 : (S.texture === 'hiss' ? 0.016 : 0.026), t, 0.05);
-    if (S.roomIx !== roomAt) { roomAt = S.roomIx; N.conv.buffer = IRS[ROOMS[roomAt]] || IRS.ROOM; }
+    /* DRY keeps the last room's buffer: the wet send is closed anyway */
+    if (S.roomIx !== roomAt && S.roomIx > 0) { roomAt = S.roomIx; N.conv.buffer = IR(ROOMS[roomAt]); }
+    /* B09: a convolver costs CPU even when its send is shut; keep it out of the path until heard */
+    const wantWet = S.roomIx > 0 && S.room > 0;
+    if (wantWet !== wetOn) { wetOn = wantWet; if (wetOn) N.pan.connect(N.conv); else try { N.pan.disconnect(N.conv); } catch (e) {} }
     if (S.texture !== texNow) { texNow = S.texture; surfaceNoise(texNow); }
   }
 
@@ -168,5 +171,5 @@ export function createChain(ctx) {
     try { N.master.disconnect(); } catch (e) {}
   }
 
-  return { N, input: /** @type {GainNode} */ (N.pre), apply, close };
+  return { N, input: /** @type {GainNode} */ (N.pre), out: /** @type {GainNode} */ (N.master), apply, close };
 }

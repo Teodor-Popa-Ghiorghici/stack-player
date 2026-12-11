@@ -1,6 +1,6 @@
 /* Hands on the front panel: the knobs, their throw and detents, and the EQ presets on 1-9
    (the gift's apps/hifi/index.js). */
-import { EQ_BANDS } from '../engine/legacy/chain.js';
+import { EQ_BANDS } from '../engine/chain/chain.js';
 
 /** @param {Record<string, any>} S @param {(t: string) => void} say */
 export function createKnobs(S, say) {
