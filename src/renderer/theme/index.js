@@ -33,13 +33,21 @@ export async function mountTheme(o) {
     return e;
   }
   const current = () => catalog.get(last.id) || catalog.get(settings.get('theme.id'));
+  /* a choice made here is worn here, and awaited; the subscription below wears changes
+     made elsewhere (the editor's saved copy, the album override) */
+  let choosing = '';
   /** @param {string} id */
   const choose = async (id) => {
     if (!catalog.has(id)) throw new Error(`no theme ${id}`);
-    if (settings.get('theme.id') !== id) settings.set('theme.id', id);
-    else await wear(id);
+    choosing = id;
+    try {
+      if (settings.get('theme.id') !== id) settings.set('theme.id', id);
+      await wear(id);
+    } finally { choosing = ''; }
+    editor.refresh();
   };
-  settings.subscribe('theme', (k) => {
+  settings.subscribe('theme', (k, v) => {
+    if (k === 'theme.id' && v === choosing) return;
     if (k === 'theme.id' || k === 'theme.albumColour') void wear(settings.get('theme.id')).then(() => editor.refresh());
   });
 
