@@ -79,6 +79,11 @@ contextBridge.exposeInMainWorld(
       open: () => ipcRenderer.invoke('stack:playlists:open'),
       save: (kind, name) => ipcRenderer.invoke('stack:playlists:save', kind, name),
     }),
+    /* B19: layout.json, the user's layouts and profiles */
+    layout: Object.freeze({
+      load: () => ipcRenderer.invoke('stack:layout:load'),
+      save: (all) => ipcRenderer.invoke('stack:layout:save', all),
+    }),
   }),
 );
 ipcRenderer.on('stack:decode:port', (e, msg) => {

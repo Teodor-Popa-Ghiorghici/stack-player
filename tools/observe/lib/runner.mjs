@@ -33,7 +33,7 @@ export async function runObserve(a) {
   const run = await launchObserved({
     settings: a.set,
     size: a.size,
-    args: a.library ? [resolve(a.library)] : [],
+    args: [...(a.library ? [resolve(a.library)] : []), ...(a.scale ? [`--force-device-scale-factor=${a.scale}`] : [])],
   });
   /** @type {import('./steps.mjs').StepCtx} */
   const ctx = { app: run.app, page: run.page, dir, shots: [], closed: false };

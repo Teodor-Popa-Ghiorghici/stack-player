@@ -195,3 +195,24 @@ const playlists = mountPlaylists({ commands, settings, i18n, engine, bridge, lib
 ready.then(() => playlists.attach()).catch((e) => bridge.log('error', `playlists: ${e?.stack || e}`));
 if (bridge.testMode)
   /** @type {any} */ (globalThis).__stack.playlists = () => ({ transport: playlists.P.transport.state(), log: playlists.log.state(), rows: playlists.P.rows });
+
+/* B19: the layout (presets, toolbars, panels) and edit mode (the wrench). A profile's keys
+   are worn through the keys store: cleared, then each saved chord bound again. */
+import { mountLayout } from './layout/index.js';
+import { createEditMode } from './editmode/index.js';
+import { parseKeysFile } from '../shared/commands/keysfile.js';
+const layout = Promise.all([ready, keys.loaded, theme]).then(() => mountLayout({
+  commands, i18n, settings, bridge, engine, ready, stack: () => stack,
+  editmode: createEditMode,
+  keys: {
+    file: () => keys.store.file(),
+    wear: async (raw) => {
+      const f = parseKeysFile(raw);
+      await keys.store.resetAll();
+      for (const [id, chords] of Object.entries(f.keys)) for (const c of chords.slice(0, 1)) await keys.store.bindKey(id, c);
+      for (const [id, chords] of Object.entries(f.global)) for (const c of chords.slice(0, 1)) await keys.store.bindGlobal(id, c);
+    },
+  },
+}));
+layout.catch((e) => bridge.log('error', `layout: ${e?.stack || e}`));
+if (bridge.testMode) /** @type {any} */ (globalThis).__stack.layout = layout;

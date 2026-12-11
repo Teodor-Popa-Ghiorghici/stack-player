@@ -10,7 +10,8 @@ export const USAGE = `usage: npm run observe -- <scenario|file.mjs|file.json> [o
   --update-baselines     copy this run's screenshots over the baselines
   --threshold 0.001      share of changed pixels that fails a visual diff
   --known <file>         known console errors (default tools/observe/known.json)
-  --no-sheet             skip the contact sheet`;
+  --no-sheet             skip the contact sheet
+  --scale 1.5            UI scale (device scale factor), e.g. 1.5 for 150 %`;
 
 /**
  * @typedef {object} ObserveArgs
@@ -24,6 +25,7 @@ export const USAGE = `usage: npm run observe -- <scenario|file.mjs|file.json> [o
  * @property {number} threshold
  * @property {string | undefined} known
  * @property {boolean} sheet
+ * @property {number} [scale]   B19: device scale factor
  */
 
 /** @param {string[]} argv @returns {ObserveArgs} */
@@ -41,11 +43,14 @@ export function parseObserveArgs(argv) {
       threshold: { type: 'string', default: '0.001' },
       known: { type: 'string' },
       'no-sheet': { type: 'boolean', default: false },
+      scale: { type: 'string' },
     },
   });
   if (positionals.length !== 1) throw new Error(USAGE);
   const m = /^(\d+)x(\d+)$/.exec(values.size || '');
   if (!m) throw new Error(`--size must look like 1280x720, got ${values.size}`);
+  const scale = values.scale == null ? undefined : Number(values.scale);
+  if (scale !== undefined && !(scale >= 0.5 && scale <= 4)) throw new Error('--scale must be within 0.5..4');
   const threshold = Number(values.threshold);
   if (!(threshold >= 0 && threshold <= 1)) throw new Error('--threshold must be within 0..1');
   /** @type {Record<string, Record<string, unknown>>} */
@@ -66,6 +71,7 @@ export function parseObserveArgs(argv) {
     threshold,
     known: values.known,
     sheet: !values['no-sheet'],
+    ...(scale ? { scale } : {}),
   };
 }
 
