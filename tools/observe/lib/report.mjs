@@ -3,7 +3,7 @@
 
 /**
  * @typedef {{n: number, label: string, status: 'pass' | 'fail' | 'skip', ms: number, note?: string}} StepResult
- * @typedef {{name: string, status: 'same' | 'changed' | 'new' | 'updated', ratio?: number}} DiffResult
+ * @typedef {{name: string, status: 'same' | 'changed' | 'new' | 'updated', ratio?: number, note?: string}} DiffResult
  */
 
 /**
@@ -37,7 +37,7 @@ export function renderReport(r) {
     '',
     ...r.diffs.map(
       (d) =>
-        `- ${d.name}: ${d.status}${d.ratio !== undefined ? ` (${(d.ratio * 100).toFixed(3)} %)` : ''}`,
+        `- ${d.name}: ${d.status}${d.ratio !== undefined ? ` (${(d.ratio * 100).toFixed(3)} %)` : ''}${d.note ? ` - ${d.note}` : ''}`,
     ),
     '',
   ];

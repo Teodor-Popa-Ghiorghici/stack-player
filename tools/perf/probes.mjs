@@ -148,8 +148,8 @@ export async function memory(page, app) {
   const kb = await app.evaluate(({ app: a }) =>
     a.getAppMetrics().reduce((s, m) => s + m.memory.workingSetSize, 0),
   );
-  return {
-    value: kb / 1024,
-    note: play ? 'working set, playing' : 'working set, not playing (no play command yet)',
-  };
+  const mb = Math.round(kb / 1024);
+  return play
+    ? { value: kb / 1024, note: 'working set, playing' }
+    : { value: null, note: `nothing playing yet (B02/B09); idle working set ${mb} MB` };
 }

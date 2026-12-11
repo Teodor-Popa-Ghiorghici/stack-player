@@ -14,7 +14,9 @@ import { makeSheet } from '../sheet/sheet.mjs';
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 
 /** @param {Date} d */
-const stamp = (d) => d.toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15);
+const stamp = (d) =>
+  d.toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15) +
+  `-${String(d.getMilliseconds()).padStart(3, '0')}`;
 
 /** @param {import('./args.mjs').ObserveArgs} a */
 export async function runObserve(a) {
@@ -71,12 +73,14 @@ export async function runObserve(a) {
   const logErrors = writeLogs(dir, run.logFile, run.console);
   const { unknown, tolerated } = splitErrors(uniq([...run.errors, ...logErrors]), known);
   const baseDir = join(resolve(a.baselines || join(ROOT, 'tests', 'baselines')), platform, sc.name);
+  const failedSteps = results.filter((r) => r.status === 'fail');
+  /* a broken run must never become the baseline */
+  const healthy = !failedSteps.length && !unknown.length;
   const diffs = compareBaselines(dir, ctx.shots, baseDir, {
-    update: a.updateBaselines,
+    update: a.updateBaselines && healthy,
     threshold: a.threshold,
   });
-  const failedSteps = results.filter((r) => r.status === 'fail');
-  const pass = !failedSteps.length && !unknown.length && !diffs.some((d) => d.status === 'changed');
+  let pass = healthy && !diffs.some((d) => d.status === 'changed');
 
   /** @type {string | null} */
   let sheet = null;
@@ -89,6 +93,17 @@ export async function runObserve(a) {
       `${sc.name} · ${platform} · ${pass ? 'PASS' : 'FAIL'}`,
       ctx.shots.map((s) => ({ file: `${s}.png`, caption: s, flag: flags.get(s) })),
     );
+    /* the sheet is what a reviewer opens: a run without one has not done its job */
+    if (!sheet) {
+      pass = false;
+      results.push({
+        n: results.length + 1,
+        label: 'contact sheet',
+        status: 'fail',
+        ms: 0,
+        note: 'could not be rendered (see stderr)',
+      });
+    }
   }
   const report = renderReport({
     scenario: sc.name,

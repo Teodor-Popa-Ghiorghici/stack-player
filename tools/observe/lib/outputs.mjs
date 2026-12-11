@@ -63,9 +63,19 @@ export function compareBaselines(dir, shots, baseDir, o) {
       out.push({ name, status: 'new' });
       continue;
     }
-    const d = diffImages(decodePng(readFileSync(base)), decodePng(readFileSync(shot)), {
-      threshold: o.threshold,
-    });
+    let d;
+    try {
+      d = diffImages(decodePng(readFileSync(base)), decodePng(readFileSync(shot)), {
+        threshold: o.threshold,
+      });
+    } catch (e) {
+      out.push({
+        name,
+        status: 'changed',
+        note: `cannot compare: ${/** @type {any} */ (e)?.message}`,
+      });
+      continue;
+    }
     if (!d.pass) {
       mkdirSync(join(dir, 'diff'), { recursive: true });
       writeFileSync(join(dir, 'diff', `${name}.png`), encodePng(d.image));
