@@ -10,7 +10,9 @@
   "region": {
     "face": "Comenzile playerului",
     "shelf": "Raft",
-    "live": "Anunțuri"
+    "live": "Anunțuri",
+    "library": "Bibliotecă",
+    "list": "Lista bibliotecii"
   },
   "knob": {
     "eq": "Egalizator {band}",

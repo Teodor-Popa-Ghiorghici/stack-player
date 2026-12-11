@@ -35,6 +35,8 @@ export function mountKeys(o) {
     commands.active ? commands.active(id) : commands.has(id);
   /** set while the editor waits for a key; the keymap stands aside */
   const rec = { on: false };
+  /** B22: (ev, chord) => true when the key is not the keymap's to take @type {Array<(ev: KeyboardEvent, chord: string) => boolean>} */
+  const guards = [];
 
   /** The command a key event would run now, or null. @param {KeyboardEvent} ev */
   function resolve(ev) {
@@ -43,6 +45,8 @@ export function mountKeys(o) {
     if (!chord) return null;
     /* plain keys belong to text fields, and to an open dialog (its buttons, its Tab order) */
     if (isPlainChord(chord) && (typing(ev.target) || inModal(ev.target))) return null;
+    /* B22: a key the focused control needs itself (Tab, Space on a button, arrows on a slider) */
+    if (guards.some((g) => g(ev, chord))) return null;
     const id = match(store.keymap(), chord, active);
     /* Shift+key with nothing of its own does what the key does, as the gift's face did */
     return (
@@ -127,5 +131,5 @@ export function mountKeys(o) {
   });
 
   const loaded = o.ready.then(() => store.load());
-  return { store, editor, label, resolve, loaded };
+  return { store, editor, label, resolve, loaded, guards };
 }

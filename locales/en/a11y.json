@@ -10,7 +10,9 @@
   "region": {
     "face": "Player controls",
     "shelf": "Shelf",
-    "live": "Announcements"
+    "live": "Announcements",
+    "library": "Library",
+    "list": "Library list"
   },
   "knob": {
     "eq": "Equaliser {band}",

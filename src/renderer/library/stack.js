@@ -23,6 +23,7 @@ export function mountStack(o) {
     b.className = 'sttab';
     b.textContent = label;
     b.dataset.tab = id;
+    b.setAttribute('role', 'tab'); /* B22 */
     tabs.appendChild(b);
     return b;
   };
@@ -60,6 +61,8 @@ export function mountStack(o) {
   function setTab(id) {
     tPlayer.classList.toggle('on', id === 'player');
     tLib.classList.toggle('on', id === 'library');
+    tPlayer.setAttribute('aria-selected', String(id === 'player')); /* B22 */
+    tLib.setAttribute('aria-selected', String(id === 'library'));
     face.show(id);
     lib.root.style.display = id === 'library' ? '' : 'none';
     if (id === 'library') {

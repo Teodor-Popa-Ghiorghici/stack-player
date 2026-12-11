@@ -4,6 +4,7 @@
    the button instead and the button can be dragged (src/renderer/editmode/). */
 import { ICON_GLYPHS } from './icons.js';
 import { SLOT_LABELS } from '../../shared/layout/slots.js';
+import { buttonName } from '../../shared/a11y/names.js';
 
 /**
  * The key a button's words are kept under: renaming it (edit mode or right-click) writes
@@ -73,6 +74,9 @@ export function createToolbars(o) {
     w.textContent = words(id, b);
     el.appendChild(w);
     el.title = w.textContent;
+    /* B22: a screen reader says the command's words, not the engraving ("|<<") */
+    const c = commands.get(b.seq?.[0] || b.cmd);
+    el.setAttribute('aria-label', buttonName(w.textContent, c ? t(c.labelKey) : ''));
     if (!commands.has(b.cmd)) el.disabled = true;
     el.addEventListener('click', () => void commands.run('layout.press', id).catch(() => {}));
     return el;

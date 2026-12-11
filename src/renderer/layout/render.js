@@ -69,6 +69,7 @@ export function createRenderer(o) {
           host.className = 'lay-panel';
           host.dataset.panel = p.panel;
           host.setAttribute('aria-label', o.t(`layout:panel.${p.panel}`));
+          host.setAttribute('role', 'region'); /* B22: a landmark a screen reader can jump to */
           box.appendChild(host);
           const make = panelFactory(p.panel);
           it = { host, comp: make ? make() : { mount() {}, resize() {}, dispose() {} } };
