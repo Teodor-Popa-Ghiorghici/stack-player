@@ -54,7 +54,9 @@ test('limit, sort and direction', () => {
   const s = toSql({ match: 'all', rules: [], limit: 25.7, sort: 'plays', desc: true }, { now: NOW });
   assert.equal(s.limit, 25);
   assert.equal(s.order, '(SELECT COUNT(*) FROM plays p WHERE p.track_id = t.id) DESC, t.id');
-  assert.equal(toSql({ match: 'all', rules: [], sort: 'random' }, { now: NOW }).order, 'random()');
+  assert.equal(toSql({ match: 'all', rules: [], sort: 'random' }, { now: NOW, seed: 42.9 }).order, '((t.id * 2654435761 + 42) % 4294967291), t.id');
+  assert.equal(toSql({ match: 'all', rules: [], sort: 'random' }, { now: NOW, seed: /** @type {any} */ ('1; DROP') }).order, '((t.id * 2654435761 + 0) % 4294967291), t.id');
+  assert.equal(toSql({ match: 'all', rules: [], sort: 'rating', desc: true }, { now: NOW }).order, 'coalesce((SELECT r.stars FROM ratings r WHERE r.track_id = t.id), 0) DESC, t.id');
   assert.equal(toSql({ match: 'all', rules: [], limit: -1 }, { now: NOW }).limit, null);
 });
 

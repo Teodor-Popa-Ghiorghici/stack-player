@@ -93,14 +93,18 @@ function groupSql(g, now, depth) {
 
 /**
  * @param {SmartRules} rules
- * @param {{now: number}} o now in ms, so "in the last 90 days" is testable
+ * @param {{now: number, seed?: number}} o now in ms, so "in the last 90 days" is testable;
+ *   seed fixes a random order, so pages of one list agree and the list does not reshuffle
+ *   every time it is drawn
  * @returns {Sql}
  */
 export function toSql(rules, o) {
   const g = groupSql(rules, o.now, 0);
   const key = rules.sort && SORTS[rules.sort] ? rules.sort : 'artist';
   const dir = rules.desc ? ' DESC' : '';
-  const order = key === 'random' ? 'random()' : `${SORTS[key].split(', ').map((c) => c + dir).join(', ')}, t.id`;
+  /* a multiplicative hash of the id: an integer literal, never user text */
+  const seed = Math.abs(Math.trunc(Number(o.seed) || 0)) % 4294967291;
+  const order = key === 'random' ? `((t.id * 2654435761 + ${seed}) % 4294967291), t.id` : `${SORTS[key].map((c) => c + dir).join(', ')}, t.id`;
   const n = num(rules.limit);
   return { where: g ? g.sql : '1', args: g ? g.args : [], order, limit: Number.isFinite(n) && n > 0 ? Math.min(Math.trunc(n), MAX_LIMIT) : null };
 }

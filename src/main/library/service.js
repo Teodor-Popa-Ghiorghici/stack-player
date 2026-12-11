@@ -11,6 +11,7 @@ import { createWatcher } from './watch.js';
 import { rebuildAggregates } from './write.js';
 import { editor } from './edits.js';
 import { toSlash, isUnder } from '../../shared/library-model/paths.js';
+import { playlistMethods } from './playlists/index.js';
 
 /** @typedef {(event: 'changed' | 'scan', data: any) => void} Emit */
 
@@ -169,6 +170,8 @@ export function createLibraryService(o) {
       if (r.done.length) emit('changed', { added: 0, removed: 0, updated: r.done.length });
       return r;
     },
+    /* B16: playlists, smart playlists, ratings in halves, the listening log, resume points */
+    ...playlistMethods(db, { emit }),
     idle: () => running,
     async close() {
       stop = true;

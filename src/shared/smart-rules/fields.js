@@ -34,18 +34,18 @@ export const OPS = /** @type {Record<FieldType, string[]>} */ ({
   set: ['has', 'hasNot'],
 });
 
-/** Sort keys a smart playlist can use, and their SQL. */
-export const SORTS = /** @type {Record<string, string>} */ ({
-  random: 'random()',
-  title: 't.sort_title',
-  artist: 't.sort_artist, t.sort_album, t.disc_no, t.track_no',
-  album: 't.sort_album, t.album_key, t.disc_no, t.track_no',
-  year: 't.year',
-  added: 't.added',
-  duration: 't.duration',
-  rating: FIELDS.rating.sql,
-  plays: FIELDS.plays.sql,
-  lastPlayed: `coalesce(${FIELDS.lastPlayed.sql}, 0)`,
+/** Sort keys a smart playlist can use: the SQL terms of each, in order. */
+export const SORTS = /** @type {Record<string, string[]>} */ ({
+  random: [],
+  title: ['t.sort_title'],
+  artist: ['t.sort_artist', 't.sort_album', 't.disc_no', 't.track_no'],
+  album: ['t.sort_album', 't.album_key', 't.disc_no', 't.track_no'],
+  year: ['t.year'],
+  added: ['t.added'],
+  duration: ['t.duration'],
+  rating: [FIELDS.rating.sql],
+  plays: [FIELDS.plays.sql],
+  lastPlayed: [`coalesce(${FIELDS.lastPlayed.sql}, 0)`],
 });
 
 export const FIELD_IDS = Object.keys(FIELDS);
