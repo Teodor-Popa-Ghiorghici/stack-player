@@ -2,8 +2,8 @@
    B02 (legacy engine) and B09 (real engine) name them; steps for parts that are not
    built yet are skipped, not failed. Pass --library <folder> to open real tracks. */
 
-const PLAY = ['player.play', 'transport.play', 'engine.play'];
-const PAUSE = ['player.pause', 'transport.pause', 'engine.pause'];
+const PLAY = ['player.play', 'transport.play', 'engine.play', 'player.toggle'];
+const PAUSE = ['player.pause', 'transport.pause', 'engine.pause', 'player.toggle'];
 const SEEK = ['player.seek', 'transport.seek', 'engine.seek'];
 const NEXT = ['player.next', 'transport.next', 'engine.next'];
 

@@ -45,13 +45,18 @@ test('a planted console.error fails the run; known.json makes it pass', () => {
   assert.match(readFileSync(join(bad.out, 'console.jsonl'), 'utf8'), /observe-planted-error/);
 
   const known = join(tmp, 'known.json');
+  /* keep the repo's own entries so only the planted error changes between the runs */
+  const repoKnown = JSON.parse(readFileSync(join(ROOT, 'tools', 'observe', 'known.json'), 'utf8'));
   writeFileSync(
     known,
-    JSON.stringify([{ pattern: 'observe-planted-error', reason: 'planted by the B03 spec' }]),
+    JSON.stringify([
+      ...repoKnown,
+      { pattern: 'observe-planted-error', reason: 'planted by the B03 spec' },
+    ]),
   );
   const ok = observe([sc, '--no-sheet', '--known', known]);
   assert.equal(ok.code, 0, ok.report + ok.stderr);
-  assert.match(ok.report, /Tolerated \(known.json\): 1/);
+  assert.match(ok.report, /observe-planted-error 42 \(planted by the B03 spec\)/);
 });
 
 test('tour writes a contact sheet; a changed screen fails the baseline diff', () => {

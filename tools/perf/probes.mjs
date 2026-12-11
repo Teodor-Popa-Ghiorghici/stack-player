@@ -5,7 +5,7 @@ import { pickCommand } from '../observe/lib/scenario.mjs';
 import { commandIds } from '../observe/lib/steps.mjs';
 import { firstSoundMs, longestGapMs, frameStats, median, wavChannel0 } from './lib/budgets.mjs';
 
-export const PLAY = ['player.play', 'transport.play', 'engine.play'];
+export const PLAY = ['player.play', 'transport.play', 'engine.play', 'player.toggle'];
 export const NEXT = ['player.next', 'transport.next', 'engine.next'];
 export const PAUSE = ['player.pause', 'transport.pause', 'engine.pause'];
 const SEARCH = ['library.search', 'search.query', 'search.run'];

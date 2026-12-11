@@ -16,5 +16,14 @@ export default {
         { screenshot: id.replace(/[^\w-]+/g, '-') },
         ...(id.startsWith('dialog.') ? [{ key: 'Escape' }] : []),
       ]),
+    /* B02's rack face switches PLAYER / LIBRARY through one command */
+    ...(commandIds.includes('face.tab')
+      ? [
+          { command: 'face.tab', args: 'library' },
+          { sleep: 250 },
+          { screenshot: 'face-library' },
+          { command: 'face.tab', args: 'player' },
+        ]
+      : []),
   ],
 };
