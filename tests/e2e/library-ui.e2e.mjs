@@ -68,7 +68,9 @@ test('first run: pick a folder, albums while scanning, accented and Japanese sea
        runs on, so the first track the engine started is what the double-click chose */
     await page.evaluate(() => {
       const w = /** @type {any} */ (window);
-      w.__stack.engine.events.on('track', (/** @type {any} */ e) => (w.__first ??= { id: e.track.id, index: e.index }));
+      /* only after the double-click's queue: anything already playing is not counted */
+      w.__stack.engine.events.on('queue', () => (w.__armed = true));
+      w.__stack.engine.events.on('track', (/** @type {any} */ e) => w.__armed && (w.__first ??= { id: e.track.id, index: e.index }));
     });
     await page.locator('.lb-scroll [data-type="track"][data-i="2"]').dblclick();
     await page.waitForFunction(() => !!(/** @type {any} */ (window).__first), null, { polling: 100 });
