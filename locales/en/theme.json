@@ -1,0 +1,138 @@
+{
+  "cmd": {
+    "editor": "Themes…",
+    "set": "Wear theme",
+    "next": "Next theme",
+    "import": "Import theme…",
+    "export": "Export theme…",
+    "edit": "Edit theme"
+  },
+  "import": {
+    "refused": "Theme not imported:",
+    "done": "Theme “{name}” imported and worn."
+  },
+  "export": {
+    "done": "Theme “{name}” exported to {path}"
+  },
+  "error": {
+    "json": "theme.json is not valid JSON.",
+    "too-large": "The file is too large (at most {max, number} bytes).",
+    "not-object": "theme.json must hold one object.",
+    "too-deep": "theme.json is nested too deeply at {path}.",
+    "script": "Refused: {path} contains script. Themes are data only and can never run code.",
+    "url": "Refused: {path} contains a web address or link. Themes work offline and may only use pictures packed inside them.",
+    "unknown-key": "Unknown field {path}.",
+    "format": "Not a theme of this app (format must be {want}).",
+    "id": "The theme id must be lower-case letters, digits and hyphens.",
+    "type": "{path} must be {want}.",
+    "text": "{path} is too long or has control characters (at most {max} characters).",
+    "enum": "{path} must be one of: {list}.",
+    "range": "{path} must be between {min} and {max}.",
+    "colour": "{path} must be a colour written {want}.",
+    "font": "{path} must be a list of font names.",
+    "image": "{path} must name a picture under images/ (png, jpg or webp).",
+    "image-missing": "{path} names {name}, which is not in the file.",
+    "stops": "{path} needs 2 to {max} colour stops.",
+    "script-file": "Refused: {path} is a script or program. A theme may hold only theme.json and pictures.",
+    "unexpected-file": "{path} does not belong in a theme (only theme.json and images/).",
+    "image-type": "{path} is not a png, jpg or webp picture.",
+    "no-theme-json": "There is no theme.json in the file.",
+    "id-taken": "A starter theme already uses the id {id}.",
+    "zip-not-zip": "This is not a .stacktheme file.",
+    "zip-too-many": "The file holds too many files (at most {max}).",
+    "zip-encrypted": "{path} is encrypted.",
+    "zip-entry-too-large": "{path} is too large (at most {max, number} bytes).",
+    "zip-too-large": "The file unpacks too large (at most {max, number} bytes).",
+    "zip-method": "{path} is packed in a way this app does not read.",
+    "zip-corrupt": "{path} is damaged.",
+    "zip-bad-name": "A file name inside is not readable.",
+    "other": "Problem {code} at {path}.",
+    "more": "And {n, plural, one {# more problem} other {# more problems}}.",
+    "unreadable": "The file could not be read."
+  },
+  "editor": {
+    "title": "Themes",
+    "pick": "Theme",
+    "undo": "Undo",
+    "redo": "Redo",
+    "duplicate": "Duplicate",
+    "delete": "Delete",
+    "close": "Close",
+    "starterHint": "A starter theme: your first change makes a copy you can keep and export.",
+    "copyName": "{name} (copy)",
+    "deleted": "Theme “{name}” deleted.",
+    "notSaved": "Not saved:"
+  },
+  "field": {
+    "name": "Name",
+    "album": "Album colour (theme)",
+    "albumMine": "Album colour (mine)",
+    "seed": "Seed",
+    "opacity": "Opacity"
+  },
+  "album": {
+    "theme": "As the theme says",
+    "off": "Off",
+    "accents": "Accents",
+    "full": "Full",
+    "blurred": "Blurred art background"
+  },
+  "contrast": {
+    "title": "{n, plural, one {# pair of colours is} other {# pairs of colours are}} hard to read (below 4.5:1):",
+    "ok": "Every word reads at 4.5:1 or better.",
+    "pair": "{fg} on {bg}: {ratio}:1"
+  },
+  "group": {
+    "face": "Rack face",
+    "ui": "Window and panels",
+    "type": "Type and sizes",
+    "textures": "Textures"
+  },
+  "surface": {
+    "window": "Window",
+    "chrome": "Bars",
+    "panel": "Panels",
+    "metal": "Rack metal",
+    "glass": "Glass over the rack"
+  },
+  "kind": {
+    "none": "None",
+    "color": "Colour",
+    "gradient": "Gradient",
+    "pattern": "Generated",
+    "image": "Picture"
+  },
+  "pattern": {
+    "brushed": "Brushed metal",
+    "wood": "Wood",
+    "paper": "Paper",
+    "felt": "Felt",
+    "carbon": "Carbon fibre",
+    "grain": "Film grain",
+    "crt": "CRT scanlines"
+  },
+  "blend": {
+    "normal": "Normal",
+    "multiply": "Multiply",
+    "screen": "Screen",
+    "overlay": "Overlay",
+    "soft-light": "Soft light",
+    "hard-light": "Hard light",
+    "darken": "Darken",
+    "lighten": "Lighten",
+    "color-dodge": "Colour dodge",
+    "color-burn": "Colour burn"
+  },
+  "starter": {
+    "holytron-rack": "Holytron Rack",
+    "studio-dark": "Studio Dark",
+    "paper-light": "Paper Light",
+    "turntable-lounge": "Turntable Lounge",
+    "cassette-deck": "Cassette Deck",
+    "glass": "Glass",
+    "phosphor-terminal": "Phosphor Terminal",
+    "sixteen-colours": "Sixteen Colours",
+    "high-contrast": "High Contrast"
+  },
+  "file": "The Stack theme"
+}
