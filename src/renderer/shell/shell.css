@@ -23,6 +23,6 @@
   background: rgb(255 255 255 / 0.1);
 }
 .shell-titlebar button[data-command='shell.close']:hover {
-  background: #c42b1c;
+  background: var(--ui-danger, #c42b1c);
   color: #fff;
 }

@@ -2,7 +2,8 @@
    room, a hidden file input behind the tray, a real text field laid over the search slot,
    and the chin bar. It plays only through the engine contract; the knobs and switches are
    the face's state and are handed to the engine each frame, as the gift's applyAll did. */
-import { HFP } from '../../shared/palette/inks.js';
+import { resolveTheme } from '../../shared/theme/resolve.js';
+import { BY_NAME } from '../../shared/theme/tokens.js';
 import { EQ_BANDS } from '../engine/chain/chain.js';
 import { createPrims } from './prims.js';
 import { createUnitsA } from './units_a.js';
@@ -56,8 +57,12 @@ export function mountFace(o) {
   const g = /** @type {CanvasRenderingContext2D} */ (cv.getContext('2d'));
   g.imageSmoothingEnabled = false;
   const S = initialState(settings);
-  const F = { g, K: 1, P: Object.assign({}, HFP, { lcdOff: '#153f2a', digOff: '#12301f' }), LIFT: {}, hits: /** @type {any[]} */ ([]), S,
-    t: o.t || ((/** @type {string} */ k) => k), labels: /** @type {any[]} */ ([]) };
+  /* the inks, font and text scale start as the Holytron Rack; the theme area (B18) calls look() */
+  const rack = resolveTheme(/** @type {any} */ ({ id: 'holytron-rack' }));
+  const F = { g, K: 1, P: Object.assign({}, rack.inks), base: rack.inks, album: 'full', LIFT: {}, hits: /** @type {any[]} */ ([]), S,
+    t: o.t || ((/** @type {string} */ k) => k), labels: /** @type {any[]} */ ([]),
+    FS: Number(BY_NAME.get('face.textScale')?.def), font: String(BY_NAME.get('font.face')?.def),
+    /** @type {((surface: string, x: number, y: number, w: number, h: number) => void) | undefined} */ texture: undefined };
   /* a note on the status line is kept as its key, so it follows a change of language */
   /** @param {string} key @param {Record<string, any>} [p] */
   const say = (key, p) => { S.note = { k: key, p }; S.noteT = 3.2; };
@@ -91,7 +96,7 @@ export function mountFace(o) {
   X.transport = createTransport(S, engine, X.list.view);
   X.unitsA = createUnitsA(X);
   X.unitsB = createUnitsB(X);
-  const { draw, theme } = createDraw(X);
+  const { draw, theme, retheme } = createDraw(X);
   X.press = createPress(X);
   attachChin(X);
   attachInput(X);
@@ -182,6 +187,15 @@ export function mountFace(o) {
     S, cv, wrap, setList, say, preset: X.knobs.preset, scope: X, persist, transport: X.transport, view: X.list.view,
     pickFiles: () => { S.trayDir = 1; pick.click(); },
     get P() { return F.P; },
+    /**
+     * Wear a theme (B18): its inks, how much album colour, its face font and text scale,
+     * and a painter for the metal and glass textures. Takes effect on the next frame.
+     * @param {{inks: Record<string, string>, album: string, FS: number, font: string, texture?: (surface: string, x: number, y: number, w: number, h: number) => void}} l
+     */
+    look(l) {
+      F.base = l.inks; F.album = l.album; F.FS = l.FS; F.font = l.font; F.texture = l.texture;
+      retheme();
+    },
     /** @param {string} id */
     show(id) { S.tab = id; kick(); wrap.style.display = X.bar.style.display = id === 'player' ? '' : 'none'; if (id === 'player') cv.focus(); persist(); },
     destroy() { alive = false; cancelAnimationFrame(raf); offs.forEach((f) => f()); },

@@ -1,7 +1,7 @@
 /* The face's drawing primitives (the gift's apps/hifi/index.js, "drawing the face"):
    everything is fillRect where it can be. The face is drawn in a 480 x 386 room of its
    own; F.K is how many screen pixels one of the room's pixels is. */
-import { mix } from '../../shared/palette/palette.js';
+import { mix, lum, contrast } from '../../shared/palette/palette.js';
 
 /**
  * @typedef {object} Face
@@ -9,10 +9,15 @@ import { mix } from '../../shared/palette/palette.js';
  * @property {number} K
  * @property {Record<string, string>} P      the inks the face is painted in
  * @property {Record<string, string>} LIFT
+ * @property {string} [ACTIVE]               a switched-on button's face
+ * @property {string} [ACTIVE_TEXT]          and its words
  * @property {any[]} hits                    what is under the pointer, rebuilt each frame
  * @property {Record<string, any>} S         the face's state
  * @property {(key: string, params?: Record<string, any>) => string} t   words (B14)
  * @property {any[]} labels                  the words drawn this frame, by key (B14)
+ * @property {number} FS                     text scale (theme token face.textScale)
+ * @property {string} font                   the face's font list (theme token font.face)
+ * @property {(surface: string, x: number, y: number, w: number, h: number) => void} [texture]  lays a theme texture (B18)
  */
 
 /* A label is drawn from its key: {k: 'face:btn.stop'} or {k, p: params}. The face records
@@ -29,12 +34,22 @@ export function createPrims(F) {
     const x0 = dv(x | 0), y0 = dv(y | 0);
     g.fillRect(x0, y0, Math.max(1 / F.K, dv((x | 0) + (w | 0)) - x0), Math.max(1 / F.K, dv((y | 0) + (h | 0)) - y0));
   };
-  /* the dimmest inks are for panels, not for reading: when they are words they are lifted */
-  const lift = () => { F.LIFT = { [P.screw]: '#7d8494', [P.lcdDim]: mix(P.lcdDim, '#ffffff', 0.42), [P.lcdOff]: mix(P.lcdOff, '#ffffff', 0.5), [P.brush]: mix(P.brush, '#ffffff', 0.3), [P.amberDim]: mix(P.amberDim, '#ffffff', 0.4) }; };
+  /* the dimmest inks are for panels, not for reading: when they are words they are lifted,
+     toward white on dark metal and toward black on a light theme's (B18). An ink that is
+     also the black, the white or the bright brush of the theme is already a word's ink. */
+  const lift = () => {
+    const to = lum(P.panel) > 0.4 ? '#000000' : '#ffffff';
+    const L = { [P.screw]: P.screwText, [P.lcdDim]: mix(P.lcdDim, to, 0.42), [P.lcdOff]: mix(P.lcdOff, to, 0.5), [P.brush]: mix(P.brush, to, 0.3), [P.amberDim]: mix(P.amberDim, to, 0.4) };
+    for (const k of [P.black, P.white, P.brushHi]) delete L[k];
+    F.LIFT = L;
+    /* a switched-on button is lit metal, lighter than its panel in every theme */
+    F.ACTIVE = mix(P.brush, '#ffffff', 0.3);
+    F.ACTIVE_TEXT = [P.black, P.white, P.brushHi].reduce((a, b) => (contrast(b, F.ACTIVE) > contrast(a, F.ACTIVE) + 0.5 ? b : a));
+  };
   lift();
-  /* VT323 draws Latin; the rest (Cyrillic, Greek, Arabic, Hebrew, CJK ...) falls back to
-     the system's wide-coverage faces, glyph by glyph */
-  const FACE = '"VT323", "Galmuri11", "Courier New", "Noto Sans Mono", "DejaVu Sans Mono", "Segoe UI", "Noto Sans", "Noto Sans CJK JP", "Yu Gothic", "Malgun Gothic", "Microsoft YaHei", monospace', FS = 1.7; // i18n-ok: font names
+  /* the face's font and text scale are theme tokens (font.face, face.textScale, B18): VT323
+     draws Latin; the rest (Cyrillic, Greek, Arabic, Hebrew, CJK ...) falls back to the
+     system's wide-coverage faces, glyph by glyph */
   /** @param {Label} l */
   const lab = l => l && typeof l === 'object' ? F.t(l.k, params(l.p)) : String(l == null ? '' : l);
   /* a param may itself be a label ({k}), e.g. the room's name inside "ROOM: {room}" */
@@ -43,7 +58,7 @@ export function createPrims(F) {
      box is the place's rectangle and width; labels drawn this frame are kept in F.labels */
   const TXT = (t, x, y, c, size, align, box) => {
     const s = lab(t);
-    g.fillStyle = F.LIFT[c] || c; g.font = Math.round((size || 8) * FS) + 'px ' + FACE;
+    g.fillStyle = F.LIFT[c] || c; g.font = Math.round((size || 8) * F.FS) + 'px ' + F.font;
     g.textAlign = align || 'left'; g.textBaseline = 'alphabetic';
     const max = box ? box.max : 0, w = g.measureText(s).width;
     if (max && w > max) g.fillText(s, x | 0, y | 0, max); else g.fillText(s, x | 0, y | 0);
@@ -51,10 +66,10 @@ export function createPrims(F) {
     if (t && typeof t === 'object') {
       const x0 = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
       F.labels.push({ key: t.k, text: s, w, max: max || 0, squeeze: max && w > max ? max / w : 1,
-        x: box ? box.x : x0, y: box ? box.y : y - size * FS, bw: box ? box.w : Math.min(w, max || w), bh: box ? box.h : size * FS + 2 });
+        x: box ? box.x : x0, y: box ? box.y : y - size * F.FS, bw: box ? box.w : Math.min(w, max || w), bh: box ? box.h : size * F.FS + 2 });
     }
   };
-  const MEAS = (t, size) => { g.font = Math.round((size || 8) * FS) + 'px ' + FACE; return g.measureText(lab(t)).width; };
+  const MEAS = (t, size) => { g.font = Math.round((size || 8) * F.FS) + 'px ' + F.font; return g.measureText(lab(t)).width; };
   /* a name too long for its place ends in an ellipsis; the disc under the pointer and the one playing scroll instead, and the status line says the whole of it */
   const FITC = new Map();
   const fitText = (txt, maxW, size) => {
@@ -85,6 +100,7 @@ export function createPrims(F) {
   function unit(x, y, w, h, title) {
     bevel(x, y, w, h, P.case_, P.panelHi, P.black);
     brushed(x + 3, y + 3, w - 6, h - 6);
+    F.texture?.('metal', x + 3, y + 3, w - 6, h - 6);
     screw(x + 8, y + 9); screw(x + w - 8, y + 9);
     screw(x + 8, y + h - 9); screw(x + w - 8, y + h - 9);
     if (title) TXT(title, x + 16, y + 12, P.brushHi, 7, 'left', { x: x + 16, y: y + 4, w: w - 32, h: 10, max: w - 32 });
@@ -95,8 +111,8 @@ export function createPrims(F) {
     if (on) { g.globalAlpha = 0.35; R(x - 2, y - 2, 5, 5, col); g.globalAlpha = 1; }
   }
   function button(id, x, y, w, h, label, active, col) {
-    bevel(x, y, w, h, active ? F.LIFT[P.brush] : P.case_, active ? P.brushHi : P.panel, P.black);
-    TXT(label, x + w / 2, y + h / 2 + 3, active ? P.black : P.brushHi, 7, 'center', { x, y, w, h, max: w - 3 });
+    bevel(x, y, w, h, active ? F.ACTIVE : P.case_, active ? P.brushHi : P.panel, P.black);
+    TXT(label, x + w / 2, y + h / 2 + 3, active ? F.ACTIVE_TEXT : P.brushHi, 7, 'center', { x, y, w, h, max: w - 3 });
     hits.push({ k: 'btn', id: id, x: x, y: y, w: w, h: h });
   }
   /* a pot with a tick ring, a detent at the middle and a dot that glows */
@@ -141,5 +157,5 @@ export function createPrims(F) {
   const labelAt = p => { for (let i = F.labels.length - 1; i >= 0; i--) { const l = F.labels[i];
     if (p.x >= l.x && p.x <= l.x + l.bw && p.y >= l.y && p.y <= l.y + l.bh) return l; } return null; };
 
-  return { R, TXT, MEAS, lab, labelAt, fitText, scrollOff, bevel, brushed, screw, unit, led, button, knob, digit, mmss, lift, FS, FACE };
+  return { R, TXT, MEAS, lab, labelAt, fitText, scrollOff, bevel, brushed, screw, unit, led, button, knob, digit, mmss, lift, clearFit: () => FITC.clear(), get FS() { return F.FS; } };
 }

@@ -18,15 +18,15 @@
 }
 #app.stack {
   display: flex; flex-direction: column; place-content: initial; text-align: left;
-  height: 100%; background: #000000; color: #ffffff;
-  font-family: 'VT323', 'Courier New', monospace; font-size: 18px;
+  height: 100%; background: var(--ui-bg, #000000); color: var(--ui-fg, #ffffff);
+  font-family: var(--font-ui, 'VT323', 'Courier New', monospace); font-size: 18px;
 }
 #app.stack .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; }
-#app.stack > .gamepane { flex: 1 1 auto; min-height: 0; display: flex; align-items: flex-start; justify-content: flex-start; background: #000000; padding: 4px; }
+#app.stack > .gamepane { flex: 1 1 auto; min-height: 0; display: flex; align-items: flex-start; justify-content: flex-start; background: var(--ui-bg, #000000); padding: 4px; }
 #app.stack > .gamepane > * { margin: auto; }
-.gamecv { image-rendering: pixelated; background: #000000; outline: 0; cursor: crosshair; display: block; }
-.appbar { display: flex; align-items: center; gap: 6px; padding: 3px 4px; background: #000000; border-top: 1px solid #555555; }
-.appbtn { font: inherit; font-size: 16px; background: #aaaaaa; color: #000000; border: 1px solid #ffffff; padding: 0 8px; cursor: pointer; }
-.appbtn:hover { background: #ffffff; }
-.godword { color: #55ff55; padding-left: 4px; white-space: nowrap; overflow: hidden; }
+.gamecv { image-rendering: pixelated; background: var(--ui-bg, #000000); outline: 0; cursor: crosshair; display: block; }
+.appbar { display: flex; align-items: center; gap: 6px; padding: 3px 4px; background: var(--ui-bg, #000000); border-top: 1px solid var(--ui-bar-border, #555555); }
+.appbtn { font: inherit; font-size: 16px; background: var(--ui-button, #aaaaaa); color: var(--ui-on-accent, #000000); border: 1px solid var(--ui-fg, #ffffff); padding: 0 8px; cursor: pointer; }
+.appbtn:hover { background: var(--ui-fg, #ffffff); }
+.godword { color: var(--ui-ok, #55ff55); padding-left: 4px; white-space: nowrap; overflow: hidden; }
 #app.stack > .stl { flex: 1 1 auto; height: auto; }

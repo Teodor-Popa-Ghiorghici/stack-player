@@ -154,3 +154,6 @@ export function reader(db) {
     },
   };
 }
+
+/* B16: the track columns and joins, for playlists, smart playlists and history */
+export const TRACK_SQL = { cols: TRACK_COLS, from: TRACK_FROM };

@@ -1,0 +1,2 @@
+# theme.json files are compared byte for byte (canonical form): keep LF on Windows too
+*.json -text

@@ -33,7 +33,8 @@
     "year": "YEAR",
     "duration": "TIME",
     "format": "FORMAT",
-    "rating": "RATING"
+    "rating": "RATING",
+    "played": "PLAYED"
   },
   "sort": {
     "label": "SORT",

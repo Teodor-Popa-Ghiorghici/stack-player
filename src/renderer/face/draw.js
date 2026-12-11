@@ -1,7 +1,7 @@
 /* One frame of the whole face, and the face wearing the label (the gift's apps/hifi/index.js). */
 import { EQ_BANDS, ROOMS } from '../engine/chain/chain.js';
 import { themeFrom, lerpTheme, palOfNamed } from '../../shared/palette/palette.js';
-import { HFP } from '../../shared/palette/inks.js';
+import { ACCENT_INKS } from '../../shared/theme/tokens.js';
 
 /** @param {any} X  the face's scope (face/index.js) */
 export function createDraw(X) {
@@ -90,6 +90,7 @@ export function createDraw(X) {
       const r = X.cv.getBoundingClientRect(), wr = X.wrap.getBoundingClientRect(), k = r.width / 480, st = X.search.style, slot = X.slot;
       st.left = (r.left - wr.left + slot.x * k) + 'px'; st.top = (r.top - wr.top + slot.y * k) + 'px'; st.width = slot.w * k + 'px'; st.height = slot.h * k + 'px'; st.fontSize = 7 * X.prims.FS * k + 'px';
     }
+    X.F.texture?.('glass', 0, 0, 480, 386);
     if (S.scan) {
       g.globalAlpha = 0.20;
       for (let y = 0; y < 386; y += 2) R(0, y, 480, 1, '#000000');
@@ -101,20 +102,38 @@ export function createDraw(X) {
   }
 
   /* ---- the face wears the label ------------------------------------------
-     Each disc has a palette (its picture's colours, or the tint it was given): the knobs' lights, the LCD, the scrubber, the glow and a little of the metal take it,
-     and a change of disc fades from one face to the next instead of cutting. */
+     Each disc has a palette (its picture's colours, or the tint it was given). The theme
+     (B18) says how much of it the face takes: none, the lights only, or the lights, the LCD,
+     the scrubber, the glow and a little of the metal. A change of disc fades from one face
+     to the next instead of cutting; a change of theme does not wait. */
   /** @type {any} */ let thFrom = null;
   /** @type {any} */ let thTo = null;
   /** @type {any} */ let thKey = null;
   let thFade = 1;
-  const themeOf = t => themeFrom(t && t.pal ? t.pal : palOfNamed(t ? t.tint : 'amber'), HFP);
+  const themeOf = t => {
+    const base = X.F.base, mode = X.F.album;
+    if (mode === 'off') return Object.assign({}, base);
+    const th = themeFrom(t && t.pal ? t.pal : palOfNamed(t ? t.tint : 'amber'), base);
+    if (mode !== 'accents') return Object.assign({}, base, th);
+    const o = Object.assign({}, base);
+    for (const k of ACCENT_INKS) o[k] = th[k];
+    return o;
+  };
+  const keyOf = t => (t ? (t.pal ? t.pal.a + t.pal.a2 : t.tint) : '');
   function theme(dt) {
-    const t = S.list[S.ix], key = t ? (t.pal ? t.pal.a + t.pal.a2 : t.tint) : '';
+    const t = S.list[S.ix], key = keyOf(t);
     if (key !== thKey) { thKey = key; thFrom = Object.assign({}, P); thTo = themeOf(t); thFade = 0; }
     if (thFade >= 1) return;
     thFade = Math.min(1, thFade + dt * 3);
     Object.assign(P, lerpTheme(thFrom, thTo, thFade)); lift();
     X.onTheme(P);
   }
-  return { draw, theme };
+  /** the theme changed: wear it now */
+  function retheme() {
+    const t = S.list[S.ix];
+    thKey = keyOf(t); thTo = themeOf(t); thFade = 1;
+    Object.assign(P, thTo); lift(); X.prims.clearFit();
+    X.onTheme(P);
+  }
+  return { draw, theme, retheme };
 }
