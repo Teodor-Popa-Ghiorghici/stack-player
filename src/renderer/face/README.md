@@ -1,0 +1,21 @@
+# The rack face, the legacy engine and the library tab (B02)
+
+The gift project's Stack (Holytron `apps/hifi/`), copied and split by concern, with every
+TempleOS dependency cut. B09 replaces the engine, B10 the library tab, B11 and B14 move the
+handlers and strings onto commands and `t()`.
+
+| Folder | What | From the gift |
+| --- | --- | --- |
+| `src/renderer/engine/legacy/` | `createLegacyEngine()`: the engine contract over decodeAudioData and the Web Audio chain (trim, 8-band EQ, bass, loudness, width, balance, speed, rooms, surface noise, mono, A/B). Extras the face reads: `analysers`, `peaks()`, `duration()`, `params()` | index.js "signal path", "transport", keep.js |
+| `src/renderer/face/` | `mountFace()`: the 480 x 386 canvas face (transport, disc, LCD, amp, VU, phase, spectrum, scope, scrubber, shelf list) and the chin | index.js drawing, input, knobs, presets |
+| `src/renderer/legacy/` | `mountStack()`: the tab strip, the face and the LIBRARY tab (list, grid, albums, sources, mini player); `imports.js` (files brought in by hand, in memory); `shelf_source.js` (contract tracks -> the gift's disc records); `commands.js` | lib_ui.js, lib_rows.js, lib_albums.js, shelf.js, style.css |
+| `src/shared/palette/` | `palette.js` (the label's colours -> the face's inks), `inks.js` (HFP) | palette.js, discs.js HFP |
+
+- The face sets its knobs on the engine each frame with `setParam(stage, key, value)`;
+  keys are `chain.js` `ChainParams` (stage `transport` for repeat, shuffle, fade, auto).
+- The queue is the folder a disc is in, or the list it was played from (the gift's rule).
+- A track whose file cannot be read yet (the fake library) plays as silence for its tagged
+  length; a file that will not decode is skipped.
+- Commands: `player.toggle|next|prev|stop`, `face.eq-preset` (1-9), `face.open-folder`,
+  `face.play-row`, `face.tab`; test mode only: `legacy.load-fake-library` (FakeLibrary data).
+- Settings: `face.*` in `src/shared/settings/schema/face.js`.
