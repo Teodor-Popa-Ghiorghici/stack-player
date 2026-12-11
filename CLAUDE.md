@@ -73,6 +73,7 @@ npm run observe | listen | perf   suites from B03 / B04 / B23
 | `STACK_EXE` | e2e runs against this packaged binary |
 | `STACK_AUDIO_SINK=none` | null audio output (cloud, CI) |
 | `STACK_RULES_STRICT=1` | rule warnings become errors (from gate G4) |
+| `STACK_SINGLE_INSTANCE=1` | keep the single-instance lock even with STACK_USER_DATA (B01 specs) |
 
 Logs: `<userData>/logs/stack.log`, one JSON object per line `{t, lvl, src, msg, ...}`;
 renderer console and uncaught errors are forwarded with `src: "renderer"`.

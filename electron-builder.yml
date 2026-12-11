@@ -16,8 +16,8 @@ files:
   - src/**
   - locales/**
   - themes/**
-  - "!**/*.test.js"
-  - "!**/README.md"
+  - '!**/*.test.js'
+  - '!**/README.md'
 
 asar: true
 compression: normal
