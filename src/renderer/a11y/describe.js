@@ -22,7 +22,7 @@ export function createDescriber({ X, commands, t }) {
   /** @param {string} id */
   const cmdLabel = (id) => {
     const c = commands.get(id);
-    return c ? t(c.labelKey) : id;
+    return c?.labelKey ? t(c.labelKey) : id;
   };
   /** @param {number} i */
   const band = (i) => {

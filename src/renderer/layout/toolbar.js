@@ -76,7 +76,7 @@ export function createToolbars(o) {
     el.title = w.textContent;
     /* B22: a screen reader says the command's words, not the engraving ("|<<") */
     const c = commands.get(b.seq?.[0] || b.cmd);
-    el.setAttribute('aria-label', buttonName(w.textContent, c ? t(c.labelKey) : ''));
+    el.setAttribute('aria-label', buttonName(w.textContent, c?.labelKey ? t(c.labelKey) : ''));
     if (!commands.has(b.cmd)) el.disabled = true;
     el.addEventListener('click', () => void commands.run('layout.press', id).catch(() => {}));
     return el;
