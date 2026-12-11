@@ -1,0 +1,38 @@
+/* The labels menu, rename field and language picker (B14), and the fonts every language
+   needs: VT323 keeps the rack's look for Latin, the system's wide-coverage faces draw the
+   rest glyph by glyph (Cyrillic, Greek, Arabic, Hebrew, CJK). */
+:root {
+  --stack-fallback: 'Noto Sans Mono', 'DejaVu Sans Mono', 'Segoe UI', 'Noto Sans', 'Noto Sans Arabic',
+    'Noto Sans Hebrew', 'Noto Sans CJK JP', 'Yu Gothic', 'Malgun Gothic', 'Microsoft YaHei', sans-serif;
+}
+#app.stack, .lb, .lb input, .lb select, .lb button {
+  font-family: 'VT323', 'Galmuri11', 'Courier New', var(--stack-fallback);
+}
+.lbl-menu {
+  position: fixed; z-index: 60; min-width: 180px; max-width: min(420px, 90vw);
+  display: flex; flex-direction: column; gap: 2px; padding: 4px;
+  background: #101114; color: #e6e8ee; border: 1px solid #6b7180; box-shadow: 0 6px 24px #000a;
+  font-family: 'VT323', 'Courier New', var(--stack-fallback); font-size: 18px;
+}
+.lbl-menu.lbl-center { left: 50%; top: 20%; transform: translateX(-50%); }
+.lbl-head { color: #ffb000; padding: 2px 6px; overflow-wrap: anywhere; }
+.lbl-item {
+  font: inherit; text-align: start; background: transparent; color: inherit; border: 0;
+  padding: 3px 6px; cursor: pointer; overflow-wrap: anywhere;
+}
+.lbl-item:hover, .lbl-item:focus-visible { background: #2a2d35; outline: none; }
+.lbl-item[aria-current='true'] { color: #55ff55; }
+.lbl-field { font: inherit; background: #000; color: #fff; border: 1px solid #6b7180; padding: 2px 6px; }
+.lbl-was { color: #8a909c; padding: 0 6px; font-size: 15px; overflow-wrap: anywhere; }
+.lbl-row { display: flex; gap: 4px; justify-content: flex-end; }
+
+/* Right-to-left: the screen's flow mirrors (flex rows follow dir on their own); the rack
+   face stays as it is, a piece of hardware is not mirrored, but its chin reads right to left */
+/* the key hint wraps rather than run off the window in a long language */
+.appbar .godword { white-space: normal; overflow-wrap: anywhere; line-height: 1; }
+.appbar .appbtn { flex: none; }
+
+[dir='rtl'] #app.stack { text-align: right; }
+[dir='rtl'] .godword { padding-left: 0; padding-right: 4px; }
+[dir='rtl'] .lb { direction: rtl; }
+[dir='rtl'] .gamecv { direction: ltr; }

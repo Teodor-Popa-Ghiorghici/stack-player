@@ -2,7 +2,7 @@
    (the gift's apps/hifi/index.js). */
 import { EQ_BANDS } from '../engine/legacy/chain.js';
 
-/** @param {Record<string, any>} S @param {(t: string) => void} say */
+/** @param {Record<string, any>} S @param {(key: string, p?: Record<string, any>) => void} say */
 export function createKnobs(S, say) {
   /* c is the knob's middle (where it clicks): a knob that has one is turned half as far again from it in each direction in EXPERIMENTAL MODE, one that starts at nothing (volume, room) half as far again at the top */
   const KNOBS = {
@@ -44,8 +44,8 @@ export function createKnobs(S, say) {
     7: [8,6,2,-1,-2,-1,2,3],                 8: [-3,-2,0,1,2,2,3,4],
     9: [2,1,0,0,1,2,3,3]
   };
-  const PRESET_NAME = { 1:'FLAT', 2:'LOUDNESS', 3:'BASS HEAVY', 4:'VOCAL', 5:'V-SHAPE',
-                        6:'PRESENCE', 7:'CLUB', 8:'AIR', 9:'WARM TAPE' };
+  /* the presets' names are words (face:preset.<n>), resolved when drawn */
+  const PRESET_NAME = Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => [n, { k: 'face:preset.' + n }]));
 
   /* The key is the physical digit (Digit1 / Numpad1), not whatever character the layout makes of it:
      on a layout where 1-9 need Shift, or with a numpad, ev.key is not a digit and the key did nothing. */
@@ -59,7 +59,7 @@ export function createKnobs(S, say) {
     const wasOut = !S.eqOn;
     if (wasOut) { S.eqOn = true; }              /* a preset into a bypassed EQ is silent: put it in circuit */
     for (let i = 0; i < EQ_BANDS.length; i++) S.eq[i] = pre[i];
-    say('EQ PRESET ' + n + ' — ' + PRESET_NAME[n] + (wasOut ? ' · EQ IN CIRCUIT' : ''));
+    say('face:note.preset', { n, preset: PRESET_NAME[n], wasOut: wasOut ? 'yes' : 'no' });
   }
   return { KNOBS, expOn, spanOf, fracOf, nudge, setFrac, preset, digitOf, EQ_PRESETS, PRESET_NAME };
 }

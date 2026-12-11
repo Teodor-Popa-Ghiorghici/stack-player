@@ -25,6 +25,8 @@ import { dirOf } from '../shared/i18n/languages.js';
  * @property {() => Record<string, string>} [overlay]   B14: the personal labels in use
  * @property {(key: string, params?: Record<string, string | number>) => string} [original]
  *   B14: the language's own words for a key, without the personal overlay
+ * @property {(fn: ((key: string, params: Record<string, any>, text: string) => void) | null) => void} [setTracker]
+ *   B14: told of every word t() hands out (the labels area relabels the screen with it)
  * @property {import('./events.js').Bus<{changed: {lang: string}, missing: {key: string}}>} events
  */
 
@@ -86,12 +88,19 @@ export function createI18n({ lang = 'en', fallback = 'en', load }) {
     return msgs.format(l, typeof e === 'string' ? e : formsToIcu(e), params);
   }
 
+  /** @type {((key: string, params: Record<string, any>, text: string) => void) | null} */
+  let tracker = null;
+
   return {
     events,
     t(key, params = {}) {
-      if (Object.hasOwn(overlay, key)) return msgs.format(plainLang(), overlay[key], params);
-      return original(key, params);
+      const out = Object.hasOwn(overlay, key)
+        ? msgs.format(plainLang(), overlay[key], params)
+        : original(key, params);
+      if (tracker) tracker(key, params, out);
+      return out;
     },
+    setTracker: (fn) => void (tracker = fn),
     original: (key, params = {}) => original(key, params),
     overlay: () => ({ ...overlay }),
     dir: () => dirOf(cur),

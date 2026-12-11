@@ -19,7 +19,8 @@ import { initialState, PARAM_KEYS, TRANSPORT_KEYS } from './state.js';
 
 /**
  * @param {{host: HTMLElement, engine: any, settings: import('../../contracts/settings.js').Settings,
- *   importFiles: (files: File[]) => void, setTab: (id: string) => void, onTheme: (P: Record<string, string>) => void}} o
+ *   importFiles: (files: File[]) => void, setTab: (id: string) => void, onTheme: (P: Record<string, string>) => void,
+ *   t?: (key: string, params?: Record<string, any>) => string}} o
  */
 export function mountFace(o) {
   const { host, engine, settings } = o;
@@ -55,9 +56,11 @@ export function mountFace(o) {
   const g = /** @type {CanvasRenderingContext2D} */ (cv.getContext('2d'));
   g.imageSmoothingEnabled = false;
   const S = initialState(settings);
-  const F = { g, K: 1, P: Object.assign({}, HFP, { lcdOff: '#153f2a', digOff: '#12301f' }), LIFT: {}, hits: /** @type {any[]} */ ([]), S };
-  /** @param {string} t */
-  const say = (t) => { S.note = t; S.noteT = 3.2; };
+  const F = { g, K: 1, P: Object.assign({}, HFP, { lcdOff: '#153f2a', digOff: '#12301f' }), LIFT: {}, hits: /** @type {any[]} */ ([]), S,
+    t: o.t || ((/** @type {string} */ k) => k), labels: /** @type {any[]} */ ([]) };
+  /* a note on the status line is kept as its key, so it follows a change of language */
+  /** @param {string} key @param {Record<string, any>} [p] */
+  const say = (key, p) => { S.note = { k: key, p }; S.noteT = 3.2; };
   const persist = () => {
     for (const k of ['vol', ...TRANSPORT_KEYS, 'tab', 'view']) if (settings.get(`face.${k}`) !== S[k]) settings.set(`face.${k}`, S[k]);
   };

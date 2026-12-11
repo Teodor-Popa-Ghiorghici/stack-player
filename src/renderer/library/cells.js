@@ -21,8 +21,17 @@ export const COLUMNS = /** @type {Record<string, {w: string, sort?: string, get:
 });
 export const COLUMN_IDS = Object.keys(COLUMNS);
 
-/** @param {string[]} cols */
-export const template = (cols) => cols.filter((c) => COLUMNS[c]).map((c) => COLUMNS[c].w).join(' ');
+/* B14: a fixed-width column widens to fit its heading in a long language */
+/** @param {string[]} cols @param {(c: string) => number} [need] the heading's width in px */
+export const template = (cols, need) =>
+  cols
+    .filter((c) => COLUMNS[c])
+    .map((c) => {
+      const w = COLUMNS[c].w;
+      const px = need && w.endsWith('px') ? Math.ceil(need(c)) : 0;
+      return px > parseFloat(w) ? `${px}px` : w;
+    })
+    .join(' ');
 
 /**
  * @typedef {object} CellCtx

@@ -7,8 +7,9 @@ export function attachChin(X) {
   const { cv, wrap, search, pick } = X;
   const bar = document.createElement('div');
   bar.className = 'appbar';
-  const mk = (/** @type {string} */ t) => { const b = document.createElement('button'); b.className = 'appbtn'; b.textContent = t; b.style.whiteSpace = 'nowrap'; bar.appendChild(b); return b; };
-  const bLoad = mk('LOAD'), bSave = mk('SAVE'), bFlat = mk('FLAT');
+  /* each word carries its key, so the labels area can rename it and relabel it (B14) */
+  const mk = (/** @type {string} */ key) => { const b = document.createElement('button'); b.className = 'appbtn'; b.dataset.labelKey = key; b.style.whiteSpace = 'nowrap'; bar.appendChild(b); return b; };
+  const bLoad = mk('face:chin.load'), bSave = mk('face:chin.save'), bFlat = mk('face:chin.flat');
   const info = document.createElement('span'); info.className = 'godword';
   bar.appendChild(info);
   wrap.after(bar);
@@ -46,5 +47,33 @@ export function attachChin(X) {
   });
   search.addEventListener('blur', () => { if (S.searching) { S.searching = false; search.style.display = 'none'; } });
   search.addEventListener('mousedown', (/** @type {MouseEvent} */ ev) => ev.stopPropagation());
-  info.textContent = 'SPACE · ARROWS · N/P · 1-9 EQ · B BYPASS · TAB LIBRARY · DROP FILES ON IT';
+  X.relabelChin = () => relabel(X, [bLoad, bSave, bFlat], info);
+  X.relabelChin();
+}
+
+/* The hint line names the keys the user has now: a rebound or cleared key changes it.
+   X.keyOf (set by app.js once the keymap is up) gives a command's first key, or ''. */
+/** @type {[string, string[]][]} */
+const HINT = [
+  ['play', ['player.toggle']],
+  ['seek', ['player.seek-back', 'player.seek-forward']],
+  ['discs', ['player.prev', 'player.next']],
+  ['eq', ['face.eq-preset-1', 'face.eq-preset-9']],
+  ['bypass', ['face.eq-bypass']],
+  ['library', ['face.tab']],
+];
+/** @param {any} X @param {HTMLElement[]} btns @param {HTMLElement} info */
+function relabel(X, btns, info) {
+  const t = X.F.t;
+  for (const b of btns) b.textContent = t(b.dataset.labelKey);
+  const keyOf = X.keyOf || (() => '');
+  const up = (/** @type {string} */ s) => s.toLocaleUpperCase();
+  const parts = [];
+  for (const [k, ids] of HINT) {
+    const keys = ids.map(keyOf);
+    if (keys.some((x) => !x)) continue;
+    parts.push(t(`face:hint.${k}`, { a: up(keys[0]), b: up(keys[keys.length - 1]) }));
+  }
+  parts.push(t('face:hint.drop'));
+  info.textContent = parts.join(t('face:hint.sep'));
 }

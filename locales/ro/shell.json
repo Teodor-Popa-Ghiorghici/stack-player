@@ -1,0 +1,28 @@
+{
+  "cmd": {
+    "play": "Redă",
+    "pause": "Pauză",
+    "toggle": "Redă / pauză",
+    "next": "Piesa următoare",
+    "prev": "Piesa anterioară",
+    "stop": "Oprește",
+    "seek": "Caută în piesă",
+    "volume": "Volum",
+    "open": "Deschide fișiere",
+    "minimize": "Minimizează fereastra",
+    "maximize": "Maximizează sau restaurează fereastra",
+    "close": "Închide fereastra",
+    "closeToTray": "Închide în zona de notificare",
+    "frameless": "Fereastră fără ramă (după repornire)",
+    "globalMediaKeys": "Preia tastele media de la alte aplicații (după repornire)",
+    "openWhileRunning": "Un fișier deschis în timpul redării se adaugă la coadă"
+  },
+  "tray": {
+    "tip": "The Stack",
+    "show": "Arată The Stack",
+    "quit": "Ieșire"
+  },
+  "titlebar": {
+    "label": "Butoanele ferestrei"
+  }
+}

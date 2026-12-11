@@ -11,7 +11,13 @@ import { mix } from '../../shared/palette/palette.js';
  * @property {Record<string, string>} LIFT
  * @property {any[]} hits                    what is under the pointer, rebuilt each frame
  * @property {Record<string, any>} S         the face's state
+ * @property {(key: string, params?: Record<string, any>) => string} t   words (B14)
+ * @property {any[]} labels                  the words drawn this frame, by key (B14)
  */
+
+/* A label is drawn from its key: {k: 'face:btn.stop'} or {k, p: params}. The face records
+   where each one landed, so a right-click can rename it and a test can measure it. */
+/** @typedef {string | {k: string, p?: Record<string, any>}} Label */
 
 /** @param {Face} F */
 export function createPrims(F) {
@@ -26,17 +32,33 @@ export function createPrims(F) {
   /* the dimmest inks are for panels, not for reading: when they are words they are lifted */
   const lift = () => { F.LIFT = { [P.screw]: '#7d8494', [P.lcdDim]: mix(P.lcdDim, '#ffffff', 0.42), [P.lcdOff]: mix(P.lcdOff, '#ffffff', 0.5), [P.brush]: mix(P.brush, '#ffffff', 0.3), [P.amberDim]: mix(P.amberDim, '#ffffff', 0.4) }; };
   lift();
-  const FACE = '"VT323", "Courier New", monospace', FS = 1.7;
-  const TXT = (t, x, y, c, size, align) => {
+  /* VT323 draws Latin; the rest (Cyrillic, Greek, Arabic, Hebrew, CJK ...) falls back to
+     the system's wide-coverage faces, glyph by glyph */
+  const FACE = '"VT323", "Galmuri11", "Courier New", "Noto Sans Mono", "DejaVu Sans Mono", "Segoe UI", "Noto Sans", "Noto Sans CJK JP", "Yu Gothic", "Malgun Gothic", "Microsoft YaHei", monospace', FS = 1.7; // i18n-ok: font names
+  /** @param {Label} l */
+  const lab = l => l && typeof l === 'object' ? F.t(l.k, params(l.p)) : String(l == null ? '' : l);
+  /* a param may itself be a label ({k}), e.g. the room's name inside "ROOM: {room}" */
+  const params = p => { if (!p) return p; const o = {}; for (const k in p) o[k] = p[k] && typeof p[k] === 'object' ? lab(p[k]) : p[k]; return o; };
+  /* a word longer than its place (a translation, a rename) is condensed into it, never cut;
+     box is the place's rectangle and width; labels drawn this frame are kept in F.labels */
+  const TXT = (t, x, y, c, size, align, box) => {
+    const s = lab(t);
     g.fillStyle = F.LIFT[c] || c; g.font = Math.round((size || 8) * FS) + 'px ' + FACE;
     g.textAlign = align || 'left'; g.textBaseline = 'alphabetic';
-    g.fillText(String(t), x | 0, y | 0); g.textAlign = 'left';
+    const max = box ? box.max : 0, w = g.measureText(s).width;
+    if (max && w > max) g.fillText(s, x | 0, y | 0, max); else g.fillText(s, x | 0, y | 0);
+    g.textAlign = 'left';
+    if (t && typeof t === 'object') {
+      const x0 = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+      F.labels.push({ key: t.k, text: s, w, max: max || 0, squeeze: max && w > max ? max / w : 1,
+        x: box ? box.x : x0, y: box ? box.y : y - size * FS, bw: box ? box.w : Math.min(w, max || w), bh: box ? box.h : size * FS + 2 });
+    }
   };
-  const MEAS = (t, size) => { g.font = Math.round((size || 8) * FS) + 'px ' + FACE; return g.measureText(String(t)).width; };
+  const MEAS = (t, size) => { g.font = Math.round((size || 8) * FS) + 'px ' + FACE; return g.measureText(lab(t)).width; };
   /* a name too long for its place ends in an ellipsis; the disc under the pointer and the one playing scroll instead, and the status line says the whole of it */
   const FITC = new Map();
   const fitText = (txt, maxW, size) => {
-    txt = String(txt == null ? '' : txt);
+    txt = lab(txt);
     const key = (size || 7) + '|' + maxW + '|' + txt;
     if (FITC.has(key)) return FITC.get(key);
     let out = txt;
@@ -65,7 +87,7 @@ export function createPrims(F) {
     brushed(x + 3, y + 3, w - 6, h - 6);
     screw(x + 8, y + 9); screw(x + w - 8, y + 9);
     screw(x + 8, y + h - 9); screw(x + w - 8, y + h - 9);
-    if (title) TXT(title, x + 16, y + 12, P.brushHi, 7);
+    if (title) TXT(title, x + 16, y + 12, P.brushHi, 7, 'left', { x: x + 16, y: y + 4, w: w - 32, h: 10, max: w - 32 });
   }
   function led(x, y, on, col) {
     R(x - 2, y - 2, 5, 5, P.black);
@@ -74,7 +96,7 @@ export function createPrims(F) {
   }
   function button(id, x, y, w, h, label, active, col) {
     bevel(x, y, w, h, active ? F.LIFT[P.brush] : P.case_, active ? P.brushHi : P.panel, P.black);
-    TXT(label, x + w / 2, y + h / 2 + 3, active ? P.black : P.brushHi, 7, 'center');
+    TXT(label, x + w / 2, y + h / 2 + 3, active ? P.black : P.brushHi, 7, 'center', { x, y, w, h, max: w - 3 });
     hits.push({ k: 'btn', id: id, x: x, y: y, w: w, h: h });
   }
   /* a pot with a tick ring, a detent at the middle and a dot that glows */
@@ -92,7 +114,7 @@ export function createPrims(F) {
     const dx = Math.cos(a), dy = Math.sin(a);
     R(cx + dx * (r - 6) - 1, cy + dy * (r - 6) - 1, 3, 3, tint || P.amber);
     R(cx + dx * (r - 3) - 1, cy + dy * (r - 3) - 1, 2, 2, P.white);
-    TXT(label, cx, cy + r + 11, P.brushHi, 7, 'center');
+    TXT(label, cx, cy + r + 11, P.brushHi, 7, 'center', { x: cx - 18, y: cy + r + 3, w: 36, h: 10, max: 36 });
     if (val != null) TXT(val, cx, cy + r + 19, tint || P.amber, 7, 'center');
     hits.push({ k: 'knob', id: id, x: cx - r - 4, y: cy - r - 4, w: (r + 4) * 2, h: (r + 4) * 2, cx: cx, cy: cy });
   }
@@ -115,5 +137,9 @@ export function createPrims(F) {
     return (m < 10 ? '0' : '') + m + ':' + (q < 10 ? '0' : '') + q;
   };
 
-  return { R, TXT, MEAS, fitText, scrollOff, bevel, brushed, screw, unit, led, button, knob, digit, mmss, lift, FS, FACE };
+  /** The keyed label under a point of the 480 x 386 room, for Rename. */
+  const labelAt = p => { for (let i = F.labels.length - 1; i >= 0; i--) { const l = F.labels[i];
+    if (p.x >= l.x && p.x <= l.x + l.bw && p.y >= l.y && p.y <= l.y + l.bh) return l; } return null; };
+
+  return { R, TXT, MEAS, lab, labelAt, fitText, scrollOff, bevel, brushed, screw, unit, led, button, knob, digit, mmss, lift, FS, FACE };
 }

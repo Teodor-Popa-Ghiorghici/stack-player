@@ -6,6 +6,7 @@ import { registerKeysIpc } from './keys.js';
 import { registerLibraryIpc } from './library.js';
 import { registerShellIpc } from './shell.js';
 import { registerDialogIpc } from './dialog.js';
+import { registerLabelsIpc } from './labels.js';
 
 export function registerIpc() {
   registerAppIpc();
@@ -15,4 +16,5 @@ export function registerIpc() {
   registerLibraryIpc();
   registerShellIpc();
   registerDialogIpc();
+  registerLabelsIpc();
 }

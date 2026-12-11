@@ -33,6 +33,7 @@ export function mountStack(o) {
   /** @type {any} */
   let lib = null;
   const face = mountFace({
+    t: o.t,
     host: root,
     engine,
     settings,
@@ -108,13 +109,13 @@ export function mountStack(o) {
   async function importFiles(files) {
     const added = imports.add(files);
     if (!added.length) {
-      face.say('NOTHING THERE THE TRAY CAN PLAY.');
+      face.say('face:note.nothingToPlay');
       S.trayDir = -1;
       return;
     }
     await reload();
     S.trayDir = -1;
-    face.say(added.length + (added.length === 1 ? ' DISC' : ' DISCS') + ' ON THE SHELF.');
+    face.say('face:note.added', { count: added.length });
     const first = S.list.findIndex((/** @type {any} */ d) => d.id === added[0].id);
     if (first >= 0) {
       S.folder = S.list[first].folder;
