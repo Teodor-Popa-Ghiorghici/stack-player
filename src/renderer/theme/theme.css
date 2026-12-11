@@ -1,0 +1,38 @@
+/* Themes (B18): the editor, the import note, page textures and the blurred cover. The
+   colours themselves are the custom properties apply.js writes on :root. */
+.th-box { width: min(860px, 94vw); max-height: 84vh; border-radius: var(--size-radius, 6px); }
+.th-head { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 10px 14px; }
+.th-head h2 { margin: 0 8px 0 0; font-size: 18px; font-weight: 600; }
+.th-pick { min-width: 180px; }
+.th-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; padding: 6px 14px; border-bottom: 1px solid var(--ovl-hi); }
+.th-hint { margin: 0; color: var(--ovl-dim); flex-basis: 100%; }
+.th-warn { padding: 6px 14px; font-size: 13px; color: var(--ovl-warn); border-bottom: 1px solid var(--ovl-hi); }
+.th-warn .th-ok { color: var(--ovl-dim); }
+.th-scroll { padding: 4px 14px 14px; }
+.th-group { margin: 14px 0 4px; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; color: var(--ovl-dim); }
+.th-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 2px 0; }
+.th-row.th-set .th-name { color: var(--ovl-fg); font-weight: 600; }
+.th-name { min-width: 150px; color: var(--ovl-dim); font-size: 13px; }
+.th-in { font: inherit; font-size: 13px; background: var(--ovl-bg); color: var(--ovl-fg); border: 1px solid var(--ovl-hi); border-radius: 3px; padding: 2px 4px; }
+.th-in[type='color'] { width: 34px; height: 24px; padding: 0 2px; }
+.th-in[type='number'] { width: 72px; }
+.th-in[aria-invalid='true'] { border-color: var(--ui-danger, #c42b1c); outline: 1px solid var(--ui-danger, #c42b1c); }
+.th-wide { min-width: 280px; flex: 1; }
+.ovl-btn:disabled { opacity: 0.45; cursor: default; }
+.th-note { position: fixed; left: 50%; bottom: 44px; transform: translateX(-50%); z-index: 60; max-width: min(720px, 92vw);
+  padding: 8px 14px; background: var(--ui-overlay-bg, #14170f); color: var(--ui-overlay-fg, #d8f0c8); border: 1px solid var(--ui-overlay-hi, #2c4a22);
+  border-radius: var(--size-radius, 0); font-family: var(--font-overlay, system-ui, sans-serif); font-size: 14px; box-shadow: 0 6px 24px #0008; }
+.th-note[data-kind='error'] { border-color: var(--ui-danger, #c42b1c); }
+.th-note[hidden] { display: none; }
+
+/* page textures: laid over each surface's own colour */
+html.tx-window #app.stack > .gamepane, html.tx-window .lb { background-image: var(--tex-window); background-size: var(--tex-window-size); background-blend-mode: var(--tex-window-blend); }
+html.tx-chrome .sttabs, html.tx-chrome .appbar, html.tx-chrome .lb-top, html.tx-chrome .lb-bottom { background-image: var(--tex-chrome); background-size: var(--tex-chrome-size); background-blend-mode: var(--tex-chrome-blend); }
+html.tx-panel .lb-side, html.tx-panel .lb-colhead, html.tx-panel .lb-menu, html.tx-panel .lb-dialog form { background-image: var(--tex-panel); background-size: var(--tex-panel-size); background-blend-mode: var(--tex-panel-blend); }
+
+/* the blurred cover behind everything (album colour "blurred") */
+html.album-blurred #app.stack { position: relative; isolation: isolate; overflow: hidden; }
+html.album-blurred #app.stack::before { content: ''; position: absolute; inset: -60px; z-index: -1; pointer-events: none;
+  background: var(--art-bg, none) center / cover no-repeat, var(--face-black, #0a0a0c); filter: blur(40px) saturate(1.4); opacity: 0.85; }
+html.album-blurred #app.stack > .gamepane { background-color: transparent; }
+html.album-blurred .sttab, html.album-blurred .lb button { border-radius: var(--size-radius, 0); }

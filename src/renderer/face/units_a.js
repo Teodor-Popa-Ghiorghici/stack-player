@@ -32,11 +32,11 @@ export function createUnitsA(X) {
     /* the disc: stepped rotation, twenty-four positions to the turn */
     const stepA = Math.round(S.spin / (Math.PI * 2 / 24)) * (Math.PI * 2 / 24);
     g.save(); g.translate(cx, yy); g.rotate(stepA);
-    g.beginPath(); g.arc(0, 0, rad, 0, Math.PI * 2); g.fillStyle = '#c8ccd4'; g.fill();
+    g.beginPath(); g.arc(0, 0, rad, 0, Math.PI * 2); g.fillStyle = P.platter; g.fill();
     /* data side: concentric rings, drawn as steps so they alias on purpose */
     for (let r = rad - 2; r > 16; r -= 3) {
       g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2);
-      g.strokeStyle = r % 6 ? '#9aa0ad' : '#7b808c'; g.lineWidth = 1; g.stroke();
+      g.strokeStyle = r % 6 ? P.groove : P.grooveDark; g.lineWidth = 1; g.stroke();
     }
     /* the sheen: one arc that sweeps, its width driven by how loud it is */
     const sw = 0.20 + amp * 0.85;
@@ -64,8 +64,8 @@ export function createUnitsA(X) {
       g.globalAlpha = 1;
     }
     /* the clamping ring and the hole */
-    g.beginPath(); g.arc(0, 0, 11, 0, Math.PI * 2); g.fillStyle = '#d7dbe2'; g.fill();
-    g.beginPath(); g.arc(0, 0, 11, 0, Math.PI * 2); g.strokeStyle = '#8b909b'; g.lineWidth = 1; g.stroke();
+    g.beginPath(); g.arc(0, 0, 11, 0, Math.PI * 2); g.fillStyle = P.hub; g.fill();
+    g.beginPath(); g.arc(0, 0, 11, 0, Math.PI * 2); g.strokeStyle = P.hubRing; g.lineWidth = 1; g.stroke();
     g.beginPath(); g.arc(0, 0, 5, 0, Math.PI * 2); g.fillStyle = P.case_; g.fill();
     g.beginPath(); g.arc(0, 0, 4, 0, Math.PI * 2); g.fillStyle = P.black; g.fill();
     g.restore();
@@ -93,21 +93,21 @@ export function createUnitsA(X) {
      reason an analogue meter reads as analogue. */
   function drawVU(x, y, w, h, val, peak, label) {
     bevel(x, y, w, h, P.lcd, P.black, P.panelHi);
-    R(x + 2, y + 2, w - 4, h - 4, '#e8e2c8');                 /* the cream face */
+    R(x + 2, y + 2, w - 4, h - 4, P.vuFace);                 /* the cream face */
     const cx = x + w / 2, cy = y + h - 6, rad = Math.min(w / 2 - 5, h - 16);
     for (let i = 0; i <= 10; i++) {
       const a = Math.PI * (1.20 + (i / 10) * 0.60);
       const hot = i > 7;
-      R(cx + Math.cos(a) * rad - 1, cy + Math.sin(a) * rad - 1, 2, 2, hot ? '#c03020' : '#3a3630');
-      if (i % 5 === 0) R(cx + Math.cos(a) * (rad - 4) - 1, cy + Math.sin(a) * (rad - 4) - 1, 2, 2, hot ? '#c03020' : '#3a3630');
+      R(cx + Math.cos(a) * rad - 1, cy + Math.sin(a) * rad - 1, 2, 2, hot ? P.vuHot : P.vuInk);
+      if (i % 5 === 0) R(cx + Math.cos(a) * (rad - 4) - 1, cy + Math.sin(a) * (rad - 4) - 1, 2, 2, hot ? P.vuHot : P.vuInk);
     }
-    TXT({ k: 'face:meter.vu' }, cx, y + h - 16, '#3a3630', 7, 'center', { x: cx - 16, y: y + h - 24, w: 32, h: 10, max: 32 });
-    TXT(label, x + 4, y + 9, '#3a3630', 7);
+    TXT({ k: 'face:meter.vu' }, cx, y + h - 16, P.vuInk, 7, 'center', { x: cx - 16, y: y + h - 24, w: 32, h: 10, max: 32 });
+    TXT(label, x + 4, y + 9, P.vuInk, 7);
     const a = Math.PI * (1.20 + Math.max(0, Math.min(1, val)) * 0.60);
-    for (let r = 3; r < rad - 1; r++) R(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 1, 1, '#201c18');
-    R(cx - 2, cy - 2, 4, 4, '#201c18');
+    for (let r = 3; r < rad - 1; r++) R(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 1, 1, P.vuNeedle);
+    R(cx - 2, cy - 2, 4, 4, P.vuNeedle);
     const pa = Math.PI * (1.20 + Math.max(0, Math.min(1, peak)) * 0.60);
-    R(cx + Math.cos(pa) * (rad - 1) - 1, cy + Math.sin(pa) * (rad - 1) - 1, 2, 2, '#c03020');
+    R(cx + Math.cos(pa) * (rad - 1) - 1, cy + Math.sin(pa) * (rad - 1) - 1, 2, 2, P.vuHot);
     if (val > 0.86) led(x + w - 7, y + 8, true, P.red);
   }
 

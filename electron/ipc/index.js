@@ -7,6 +7,7 @@ import { registerLibraryIpc } from './library.js';
 import { registerShellIpc } from './shell.js';
 import { registerDialogIpc } from './dialog.js';
 import { registerLabelsIpc } from './labels.js';
+import { registerThemeIpc } from './theme.js';
 import { registerPlaylistsIpc } from './playlists.js';
 
 export function registerIpc() {
@@ -18,5 +19,6 @@ export function registerIpc() {
   registerShellIpc();
   registerDialogIpc();
   registerLabelsIpc();
+  registerThemeIpc();
   registerPlaylistsIpc();
 }

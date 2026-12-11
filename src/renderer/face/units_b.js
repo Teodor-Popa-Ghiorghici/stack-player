@@ -7,8 +7,8 @@ export function createUnitsB(X) {
   /* ---- analyser ------------------------------------------------------------ */
   function drawSpectrum(x, y, w, h) {
     R(x, y, w, h, P.black);
-    for (let i = 0; i < w; i += 6) R(x + i, y, 1, h, '#0f1418');
-    for (let i = 0; i < h; i += 6) R(x, y + i, w, 1, '#0f1418');
+    for (let i = 0; i < w; i += 6) R(x + i, y, 1, h, P.grid);
+    for (let i = 0; i < h; i += 6) R(x, y + i, w, 1, P.grid);
     const freq = X.M.freq, wave = X.M.wave;
     if (!freq) return;
     const t = S.list[S.ix];
@@ -54,7 +54,7 @@ export function createUnitsB(X) {
 
   function drawScope(x, y, w, h) {
     R(x, y, w, h, P.black);
-    R(x, y + h / 2, w, 1, '#16303f');
+    R(x, y + h / 2, w, 1, P.scopeAxis);
     const wave = X.M.wave;
     if (!wave) return;
     for (let i = 0; i < w; i += 2) {

@@ -155,6 +155,12 @@ if (bridge.testMode)
     return r.measured;
   };
 
+/* B18: themes. Worn once the face exists; the face, the page and the overlays re-skin in place. */
+import { mountTheme } from './theme/index.js';
+const theme = mountTheme({ commands, settings, i18n, bridge, engine, face: () => stack?.face, ready });
+theme.catch((e) => bridge.log('error', `theme: ${e?.stack || e}`));
+if (bridge.testMode) /** @type {any} */ (globalThis).__stack.theme = theme;
+
 /* B16: playlists, smart playlists, ratings, shuffle modes, sleep timer, history, year in
    review. Mounted before boot draws the library, so a playlist can be the place it opens on. */
 import { mountPlaylists } from './playlists/index.js';

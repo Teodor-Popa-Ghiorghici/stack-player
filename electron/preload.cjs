@@ -57,6 +57,16 @@ contextBridge.exposeInMainWorld(
       load: () => ipcRenderer.invoke('stack:labels:load'),
       save: (all) => ipcRenderer.invoke('stack:labels:save', all),
     }),
+    /* B18: the user's themes; files are unpacked and validated in main */
+    theme: Object.freeze({
+      list: () => ipcRenderer.invoke('stack:theme:list'),
+      install: (bytes) => ipcRenderer.invoke('stack:theme:install', bytes),
+      installPath: (path) => ipcRenderer.invoke('stack:theme:install-path', String(path)),
+      save: (p) => ipcRenderer.invoke('stack:theme:save', p),
+      remove: (id) => ipcRenderer.invoke('stack:theme:remove', String(id)),
+      exportTheme: (p) => ipcRenderer.invoke('stack:theme:export', p),
+      importDialog: (label) => ipcRenderer.invoke('stack:theme:import-dialog', String(label || '')),
+    }),
     /* B16: pickers for playlist files and the listening-log export */
     playlists: Object.freeze({
       open: () => ipcRenderer.invoke('stack:playlists:open'),

@@ -14,7 +14,20 @@
  * @property {import('../shared/library-model/client.js').LibraryBridge} [library]  B05
  * @property {{folder: () => Promise<string | null>}} [dialog]  B10: the system folder picker
  * @property {{load: () => Promise<unknown>, save: (all: unknown) => Promise<void>}} [labels]  B14: labels.json
+ * @property {ThemeBridge} [theme]  B18: the user's themes
  * @property {{open: () => Promise<string | null>, save: (kind: 'playlist' | 'listens', name: string) => Promise<string | null>}} [playlists]  B16: file pickers
+ */
+
+/**
+ * @typedef {{ok: boolean, id?: string, json?: string, images?: Record<string, Uint8Array>, errors?: import('../shared/theme/schema.js').ThemeError[]}} ThemeResult
+ * @typedef {object} ThemeBridge
+ * @property {() => Promise<ThemeResult[]>} list
+ * @property {(bytes: Uint8Array) => Promise<ThemeResult>} install
+ * @property {(path: string) => Promise<ThemeResult>} installPath
+ * @property {(p: {id: string, json: string, images?: Record<string, Uint8Array>}) => Promise<ThemeResult>} save
+ * @property {(id: string) => Promise<void>} remove
+ * @property {(p: {id: string, json: string, images?: Record<string, Uint8Array>, label?: string}) => Promise<string | null>} exportTheme
+ * @property {(label?: string) => Promise<ThemeResult | null>} importDialog
  */
 
 /**

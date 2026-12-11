@@ -1,11 +1,11 @@
 /* Overlays from B11: the command palette and Settings > Keys. B18's themes restyle them
    through these variables. */
 .ovl {
-  --ovl-bg: #14170f;
-  --ovl-fg: #d8f0c8;
-  --ovl-dim: #7f9a72;
-  --ovl-hi: #2c4a22;
-  --ovl-warn: #f0b040;
+  --ovl-bg: var(--ui-overlay-bg, #14170f);
+  --ovl-fg: var(--ui-overlay-fg, #d8f0c8);
+  --ovl-dim: var(--ui-overlay-dim, #7f9a72);
+  --ovl-hi: var(--ui-overlay-hi, #2c4a22);
+  --ovl-warn: var(--ui-warn, #f0b040);
   position: fixed;
   inset: 0;
   z-index: 50;
@@ -14,7 +14,7 @@
   justify-content: center;
   padding-top: 10vh;
   background: rgb(0 0 0 / 0.55);
-  font-family: system-ui, sans-serif;
+  font-family: var(--font-overlay, system-ui, sans-serif);
   text-align: left;
 }
 .ovl[hidden] {
