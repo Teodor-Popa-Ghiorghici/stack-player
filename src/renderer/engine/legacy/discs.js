@@ -23,7 +23,19 @@ export function createDiscs({ ctx, source, log }) {
   /** @param {Track} t @returns {Disc} */
   const of = (t) => {
     let d = all.get(t.id);
-    if (!d) all.set(t.id, (d = { id: t.id, buf: null, peaks: null, used: 0, missing: false, silent: false, job: null }));
+    if (!d)
+      all.set(
+        t.id,
+        (d = {
+          id: t.id,
+          buf: null,
+          peaks: null,
+          used: 0,
+          missing: false,
+          silent: false,
+          job: null,
+        }),
+      );
     return d;
   };
 
@@ -31,7 +43,10 @@ export function createDiscs({ ctx, source, log }) {
   function ensure(t) {
     const d = of(t);
     if (d.buf || d.silent || d.missing) return Promise.resolve(d);
-    if (!d.job) d.job = read(t, d).finally(() => { d.job = null; });
+    if (!d.job)
+      d.job = read(t, d).finally(() => {
+        d.job = null;
+      });
     return d.job;
   }
 
@@ -39,7 +54,11 @@ export function createDiscs({ ctx, source, log }) {
   async function read(t, d) {
     /** @type {ArrayBuffer | null} */
     let ab = null;
-    try { ab = await source(t); } catch (e) { ab = null; }
+    try {
+      ab = await source(t);
+    } catch (e) {
+      ab = null;
+    }
     if (!ab) {
       /* nothing to read on this machine yet (the fake library's tracks): the disc plays
          as silence for its tagged length, so the clock, the queue and the face still run */
@@ -49,7 +68,9 @@ export function createDiscs({ ctx, source, log }) {
     }
     try {
       const buf = await new Promise((res, rej) => ctx.decodeAudioData(ab, res, rej));
-      d.buf = buf; d.peaks = analysePeaks(buf, 480); d.used = performance.now();
+      d.buf = buf;
+      d.peaks = analysePeaks(buf, 480);
+      d.used = performance.now();
     } catch (e) {
       d.missing = true;
       log('warn', 'legacy engine: could not decode', { id: t.id, path: t.path });
@@ -88,12 +109,22 @@ export function createDiscs({ ctx, source, log }) {
       v.gain.gain.linearRampToValueAtTime(0, t + fade);
       if (v.src) v.src.stop(t + fade + 0.02);
     } catch (e) {}
-    setTimeout(() => { try { if (v.src) v.src.disconnect(); v.gain.disconnect(); } catch (e) {} }, (fade + 0.2) * 1000);
+    setTimeout(
+      () => {
+        try {
+          if (v.src) v.src.disconnect();
+          v.gain.disconnect();
+        } catch (e) {}
+      },
+      (fade + 0.2) * 1000,
+    );
   }
 
   /** Let go of decoded discs that are not on or coming, oldest first. @param {Disc[]} keep */
   function trim(keep) {
-    evictions([...all.values()], keep).forEach((d) => { d.buf = null; });
+    evictions([...all.values()], keep).forEach((d) => {
+      d.buf = null;
+    });
   }
 
   return { of, ensure, duration, startVoice, killVoice, trim };

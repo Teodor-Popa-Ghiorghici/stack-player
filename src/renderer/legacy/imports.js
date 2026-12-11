@@ -25,7 +25,14 @@ export function createImports() {
         const id = `imp${String(++n).padStart(5, '0')}`;
         const rel = /** @type {any} */ (f).webkitRelativePath || f.name;
         files.set(id, f);
-        added.push({ id, path: `/imported/${rel}`, title: f.name.replace(/\.[^.]+$/, ''), artist: '', album: '', duration: 0 });
+        added.push({
+          id,
+          path: `/imported/${rel}`,
+          title: f.name.replace(/\.[^.]+$/, ''),
+          artist: '',
+          album: '',
+          duration: 0,
+        });
       }
       tracks.push(...added);
       lib = createFakeLibrary({ tracks });

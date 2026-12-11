@@ -8,8 +8,11 @@
 export function createTransport(S, engine, view) {
   /** @param {number} i */
   const siblings = (i) => {
-    const f = S.list[i].folder || null, out = [];
-    S.list.forEach((t, j) => { if ((t.folder || null) === f) out.push(j); });
+    const f = S.list[i].folder || null,
+      out = [];
+    S.list.forEach((t, j) => {
+      if ((t.folder || null) === f) out.push(j);
+    });
     return out;
   };
   /** @param {number[]} idxs */
@@ -30,7 +33,10 @@ export function createTransport(S, engine, view) {
     const v = view();
     if (v.length) return playAt(v[0], v);
   }
-  function stop() { engine.pause(); engine.seek(0); }
+  function stop() {
+    engine.pause();
+    engine.seek(0);
+  }
   /** @param {number} d */
   const skip = (d) => (d > 0 ? engine.queue.next() : engine.queue.prev());
   /** @param {number} t */

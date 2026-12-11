@@ -29,6 +29,15 @@ export const defaultParams = () => ({
   eq: EQ_BANDS.map(() => 0), ab: false,
 });
 
+/** The signal path as the engine contract lists it. @param {ChainParams} P @param {number} rate */
+export const stagesOf = (P, rate) => [
+  { id: 'decode', label: 'decodeAudioData', active: true, bitPerfect: false, detail: `${rate} Hz` },
+  { id: 'eq', label: `EQ ${EQ_BANDS.length} bands`, active: P.eqOn && !P.ab, bitPerfect: false },
+  { id: 'amp', label: 'Trim, bass, loudness, width, balance', active: true, bitPerfect: false },
+  { id: 'room', label: `Room ${ROOMS[P.roomIx]}`, active: P.roomIx > 0, bitPerfect: false },
+  { id: 'out', label: 'Web Audio output', active: true, bitPerfect: false },
+];
+
 /** @param {BaseAudioContext} ctx */
 export function createChain(ctx) {
   /** @type {Record<string, any>} */

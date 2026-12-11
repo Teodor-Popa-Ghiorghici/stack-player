@@ -11,7 +11,8 @@ import { makeFakeLibraryData } from '../../tools/fixtures/library-fake.mjs';
 /** @param {import('playwright').Page} page */
 const state = (page) => page.evaluate(() => /** @type {any} */ (window).__stack.state());
 /** @param {import('playwright').Page} page @param {string} id @param {unknown} [args] */
-const run = (page, id, args) => page.evaluate(([i, a]) => /** @type {any} */ (window).__stack.run(i, a), [id, args]);
+const run = (page, id, args) =>
+  page.evaluate(([i, a]) => /** @type {any} */ (window).__stack.run(i, a), [id, args]);
 /** Clicks a point of the face's 480 x 386 room. @param {import('playwright').Page} page @param {number} x @param {number} y */
 async function press(page, x, y) {
   const b = await page.locator('canvas.hificv').boundingBox();
@@ -30,13 +31,25 @@ async function until(page, fn, ms = 5000) {
 }
 /** A 4 s 440 Hz stereo WAV, so the decode path is tested without a fixture on disk. @param {string} file */
 function wav(file) {
-  const rate = 44100, n = rate * 4, b = Buffer.alloc(44 + n * 4);
-  b.write('RIFF', 0); b.writeUInt32LE(36 + n * 4, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16);
-  b.writeUInt16LE(1, 20); b.writeUInt16LE(2, 22); b.writeUInt32LE(rate, 24); b.writeUInt32LE(rate * 4, 28);
-  b.writeUInt16LE(4, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n * 4, 40);
+  const rate = 44100,
+    n = rate * 4,
+    b = Buffer.alloc(44 + n * 4);
+  b.write('RIFF', 0);
+  b.writeUInt32LE(36 + n * 4, 4);
+  b.write('WAVEfmt ', 8);
+  b.writeUInt32LE(16, 16);
+  b.writeUInt16LE(1, 20);
+  b.writeUInt16LE(2, 22);
+  b.writeUInt32LE(rate, 24);
+  b.writeUInt32LE(rate * 4, 28);
+  b.writeUInt16LE(4, 32);
+  b.writeUInt16LE(16, 34);
+  b.write('data', 36);
+  b.writeUInt32LE(n * 4, 40);
   for (let i = 0; i < n; i++) {
     const v = Math.round(Math.sin((2 * Math.PI * 440 * i) / rate) * 12000);
-    b.writeInt16LE(v, 44 + i * 4); b.writeInt16LE(v, 46 + i * 4);
+    b.writeInt16LE(v, 44 + i * 4);
+    b.writeInt16LE(v, 46 + i * 4);
   }
   writeFileSync(file, b);
 }
@@ -54,7 +67,9 @@ test('a fixture folder plays from the face: play, clock, next, previous, EQ pres
     await press(page, 400, 44 + 11 + 5);
     let s = await until(page, (x) => x.engine === 'playing');
     assert.equal(s.face.current, first.id);
-    const inFolder = data.tracks.filter((t) => t.path.startsWith(first.path.replace(/[^/]+$/, ''))).length;
+    const inFolder = data.tracks.filter((t) =>
+      t.path.startsWith(first.path.replace(/[^/]+$/, '')),
+    ).length;
     assert.equal(s.face.queue, inFolder, 'the queue is the folder');
     const p0 = s.pos;
     await page.waitForTimeout(1200);
@@ -82,7 +97,10 @@ test('a fixture folder plays from the face: play, clock, next, previous, EQ pres
     }
     await page.waitForTimeout(200);
     assert.deepEqual(consoleErrors, []);
-    assert.deepEqual(readLog(logFile).filter((l) => l.lvl === 'error'), []);
+    assert.deepEqual(
+      readLog(logFile).filter((l) => l.lvl === 'error'),
+      [],
+    );
   } finally {
     await app.close();
   }
