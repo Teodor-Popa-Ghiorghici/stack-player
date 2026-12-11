@@ -63,6 +63,10 @@ test('a fixture folder plays from the face: play, clock, next, previous, EQ pres
     const folder = first.path.split('/').slice(-2, -1)[0].toUpperCase();
     await run(page, 'face.open-folder', folder);
     await until(page, (s) => s.face.folder === folder);
+    /* the face's click targets are laid out when it draws: a press before the next frame
+       lands on the shelf's old rows (the CI flake on main, B10). Let it draw first. */
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    await page.waitForTimeout(300);
     /* the first row under BACK TO SHELF, clicked on the face itself */
     await press(page, 400, 44 + 11 + 5);
     let s = await until(page, (x) => x.engine === 'playing');
