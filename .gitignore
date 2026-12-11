@@ -8,3 +8,6 @@ node_modules/
 # B01: portable-mode marker and data folder (e2e creates and removes them)
 /portable
 /data/
+
+# B09: the bundled decoder is built, never committed (vendor/ffmpeg/fetch.mjs)
+/vendor/ffmpeg/*/
