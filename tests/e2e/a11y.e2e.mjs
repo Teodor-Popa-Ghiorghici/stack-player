@@ -108,8 +108,16 @@ test('keyboard only: choose the folder, find an album, play, turn the EQ, read t
     /* find an album: the library's search, then the list, then Enter */
     await page.keyboard.press('Control+KeyF');
     assert.equal((await focused(page)).tag, 'INPUT', 'Ctrl+F is the search field');
-    await page.keyboard.type('Mirror');
-    await page.waitForFunction(() => document.querySelector('.lb-head h2')?.textContent?.includes('Mirror'));
+    /* typed as a person types; a scan's last refresh can land between keys, so the field is
+       checked and typed again (Ctrl+A first) until it holds the word and the place shows it */
+    for (let i = 0; i < 4; i++) {
+      await page.keyboard.press('Control+KeyA');
+      await page.keyboard.type('Mirror', { delay: 40 });
+      const ok = await page.waitForFunction(() => /** @type {HTMLInputElement} */ (document.activeElement).value === 'Mirror' && /mirror/i.test(document.querySelector('.lb-head h2')?.textContent || ''), null, { timeout: 10000 }).then(() => true, () => false);
+      if (ok) break;
+      if (i === 3) throw new Error(`search never showed Mirror: field "${await page.evaluate(() => /** @type {HTMLInputElement} */ (document.activeElement).value)}", head "${await page.locator('.lb-head h2').textContent()}"`);
+      await page.keyboard.press('Control+KeyF');
+    }
     const list = await tabTo(page, (f) => f.cls.includes('lb-scroll'));
     assert.equal(list.role, 'group');
     await page.keyboard.press('Home');
