@@ -7,8 +7,8 @@ Date: 2026-12-11 · Prompt: B05
   or per OS, nothing to sign. It still prints an "experimental" warning to stderr; harmless.
 - It runs in an **Electron utility process** (`src/main/library/utility.js`), started on
   the first library call. Scans and queries never run on the main or renderer thread.
-  Measured on CI-class Linux with 20,000 generated files: scan ≈ 4 s, main-thread
-  event-loop delay max ≈ 13 ms, search p95 ≈ 30 ms through IPC.
+  Measured on CI with 20,000 generated files: scan ≈ 5 s Linux / 18 s Windows, main-thread
+  event-loop delay max ≈ 15 ms, search p95 ≈ 20–33 ms through IPC.
 - Tag reading uses a **worker_threads pool** inside that process (works from the asar in the
   packaged app; falls back to in-thread reading if workers cannot start).
 - **Search**: one FTS5 table with the `trigram` tokenizer over text folded in JS
