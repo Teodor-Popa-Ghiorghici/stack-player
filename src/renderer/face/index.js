@@ -43,6 +43,14 @@ export function mountFace(o) {
   search.type = 'text'; search.className = 'stsearch'; search.autocomplete = 'off'; search.spellcheck = false;
   wrap.appendChild(search);
   host.appendChild(wrap);
+  /* the face keeps its shape and takes all the room the pane has (the gift's window manager did this) */
+  const layout = () => {
+    const r = wrap.getBoundingClientRect(), aw = r.width - 8, ah = r.height - 8;
+    if (aw < 8 || ah < 8) return;
+    const w = Math.floor(Math.min(aw, ah * 480 / 386));
+    cv.style.width = w + 'px'; cv.style.height = Math.round(w * 386 / 480) + 'px';
+  };
+  const ro = new ResizeObserver(layout); ro.observe(wrap); offs.push(() => ro.disconnect());
 
   const g = /** @type {CanvasRenderingContext2D} */ (cv.getContext('2d'));
   g.imageSmoothingEnabled = false;
@@ -135,7 +143,8 @@ export function mountFace(o) {
   setTimeout(() => cv.focus(), 40);
 
   return {
-    S, cv, wrap, setList,
+    S, cv, wrap, setList, say, preset: X.knobs.preset, persist, transport: X.transport, view: X.list.view,
+    pickFiles: () => { S.trayDir = 1; pick.click(); },
     get P() { return F.P; },
     /** @param {string} id */
     show(id) { S.tab = id; wrap.style.display = X.bar.style.display = id === 'player' ? '' : 'none'; if (id === 'player') cv.focus(); persist(); },

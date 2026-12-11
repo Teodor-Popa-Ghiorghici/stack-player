@@ -109,6 +109,7 @@ export function albums(list, idxs) {
 }
 
 /* ---- picking several ---- */
+/** @returns {{set: Set<number>, anchor: number | null}} */
 export const emptyPick = () => ({ set: new Set(), anchor: null });
 /* a click on `i`, with Ctrl and/or Shift, among the discs in `order` (the indices as they stand on screen) */
 export function pick(sel, i, mods, order) {
