@@ -64,17 +64,7 @@ test('first run: pick a folder, albums while scanning, accented and Japanese sea
     await page.waitForSelector('.lb-head.page');
     await page.waitForSelector('.lb-scroll [data-type="track"][data-i="2"]');
     const id = await page.locator('.lb-scroll [data-type="track"][data-i="2"]').getAttribute('data-id');
-    /* B14 diagnosis: the rows as drawn and as the view holds them, before and after the double-click */
-    const rowsNow = () => page.evaluate(() => {
-      const L = /** @type {any} */ (document.querySelector('.lb'))?.stackLibrary;
-      return [...document.querySelectorAll('.lb-scroll [data-type="track"]')].slice(0, 6).map((e) => {
-        const i = Number(/** @type {HTMLElement} */ (e).dataset.i);
-        return `${i}:${/** @type {HTMLElement} */ (e).dataset.id}/${L?.view.item(i)?.track?.id}`;
-      }).join(' ') + ` place=${L?.view.place().id}`;
-    });
-    console.log('rows before', await rowsNow());
     await page.locator('.lb-scroll [data-type="track"][data-i="2"]').dblclick();
-    console.log('rows after', await rowsNow());
     await page.waitForFunction(() => /** @type {any} */ (window).__stack.state().engine === 'playing');
     const s = await state(page);
     const third = await page.locator('.lb-scroll [data-i="2"] .c-title').textContent();
