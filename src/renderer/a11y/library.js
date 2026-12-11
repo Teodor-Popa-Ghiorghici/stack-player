@@ -4,7 +4,7 @@
    focused row an id and points aria-activedescendant at it, so the row the arrows reach is
    the row that is read; selected rows say so. Nothing here moves focus or changes a row. */
 
-/** @param {{t: (k: string, p?: any) => string}} o */
+/** @param {{names: ReturnType<typeof import('./labels.js').createNames>}} o */
 export function followLibrary(o) {
   /** @type {HTMLElement | null} */
   let root = null;
@@ -19,7 +19,7 @@ export function followLibrary(o) {
     if (layer && layer.getAttribute('role') !== 'listbox') {
       layer.setAttribute('role', 'listbox');
       layer.setAttribute('aria-multiselectable', 'true');
-      layer.setAttribute('aria-label', o.t('a11y:region.list'));
+      o.names.label(layer, 'a11y:region.list');
     }
     let active = '';
     for (const c of /** @type {NodeListOf<HTMLElement>} */ (scroller.querySelectorAll('.lb-layer > [data-i]'))) {
@@ -46,14 +46,14 @@ export function followLibrary(o) {
     root = r;
     scroller = s;
     root.setAttribute('role', 'group');
-    root.setAttribute('aria-label', o.t('a11y:region.library'));
+    o.names.label(root, 'a11y:region.library');
     /* the list scrolls: a keyboard must be able to reach it (it moves the same focus) */
     scroller.tabIndex = 0;
     scroller.setAttribute('role', 'group');
-    scroller.setAttribute('aria-label', o.t('a11y:region.list'));
+    o.names.label(scroller, 'a11y:region.list');
     mo.observe(scroller, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'data-i', 'hidden'] });
     sync();
     return true;
   }
-  return { attach, sync, relabel: () => root && (root.setAttribute('aria-label', o.t('a11y:region.library')), scroller?.setAttribute('aria-label', o.t('a11y:region.list'))) };
+  return { attach, sync };
 }

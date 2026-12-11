@@ -8,7 +8,7 @@ import { controlsOf, signature } from '../../shared/a11y/controls.js';
 
 /**
  * @param {{X: any, canvas: HTMLCanvasElement, room: {x: number, y: number, w: number, h: number},
- *   label: string, describer: ReturnType<typeof import('./describe.js').createDescriber>,
+ *   names: ReturnType<typeof import('./labels.js').createNames>, describer: ReturnType<typeof import('./describe.js').createDescriber>,
  *   run: (id: string, args?: any) => void}} o
  */
 export function createMirror(o) {
@@ -16,7 +16,7 @@ export function createMirror(o) {
   const layer = document.createElement('div');
   layer.className = 'a11y-mirror';
   layer.setAttribute('role', 'group');
-  layer.setAttribute('aria-label', o.label);
+  o.names.label(layer, 'a11y:region.face');
   canvas.insertAdjacentElement('afterend', layer);
   /** @type {Map<string, HTMLElement>} */
   const els = new Map();

@@ -3,14 +3,14 @@
    per second of the clock (src/shared/a11y/announce.js). */
 import { trackLine, createGate } from '../../shared/a11y/announce.js';
 
-/** @param {{t: (k: string, p?: any) => string, label: string}} o */
+/** @param {{t: (k: string, p?: any) => string, names: ReturnType<typeof import('./labels.js').createNames>}} o */
 export function createLive(o) {
   const el = document.createElement('div');
   el.className = 'sr-only a11y-live';
   el.setAttribute('role', 'status');
   el.setAttribute('aria-live', 'polite');
   el.setAttribute('aria-atomic', 'true');
-  el.setAttribute('aria-label', o.label);
+  o.names.label(el, 'a11y:region.live');
   document.body.appendChild(el);
   let timer = 0;
   /** @param {string} key @param {Record<string, any>} [p] */

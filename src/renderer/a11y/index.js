@@ -9,7 +9,8 @@ import { createMirror } from './mirror.js';
 import { createLive } from './live.js';
 import { registerA11yCommands } from './commands.js';
 import { followLibrary } from './library.js';
-import { nameFields } from './names.js';
+import { nameFields } from './fields.js';
+import { createNames } from './labels.js';
 
 /* the layer is brought in line every few frames (and at once after a key): cheap enough
    for the idle budget, quick enough that a turned knob reads its new value */
@@ -30,6 +31,7 @@ export function mountA11y(o) {
     commands.run(id, args).then(() => mirrors.forEach((m) => m.sync()), (e) => console.error(`command ${id} failed: ${e?.message || e}`));
   };
   const describer = createDescriber({ X, commands, t });
+  const names = createNames({ t });
 
   /* ---- the mirrors: the whole rack, and each part of it a layout shows ---- */
   /** @type {Set<ReturnType<typeof createMirror>>} */
@@ -39,10 +41,10 @@ export function mountA11y(o) {
     /* the canvas is a picture of the controls; the mirror is what Tab and a screen reader reach */
     cv.tabIndex = -1;
     cv.setAttribute('role', 'img');
-    cv.setAttribute('aria-label', t('a11y:region.face'));
+    names.label(cv, 'a11y:region.face');
   };
   quiet(X.cv);
-  mirrors.add(createMirror({ X, canvas: X.cv, room: PARTS.rack, label: t('a11y:region.face'), describer, run }));
+  mirrors.add(createMirror({ X, canvas: X.cv, room: PARTS.rack, names, describer, run }));
   /* a layout panel showing a part of the face (face/views.js) gets a mirror of that part;
      found in the page rather than by wrapping face.part, so the order things mount in does not matter */
   /** @type {Map<HTMLCanvasElement, ReturnType<typeof createMirror>>} */
@@ -52,7 +54,7 @@ export function mountA11y(o) {
     for (const cv of /** @type {HTMLCanvasElement[]} */ ([...partCanvases])) {
       if (parts.has(cv)) continue;
       quiet(cv);
-      const m = createMirror({ X, canvas: cv, room: PARTS[cv.dataset.part || ''] || PARTS.rack, label: t('a11y:region.face'), describer, run });
+      const m = createMirror({ X, canvas: cv, room: PARTS[cv.dataset.part || ''] || PARTS.rack, names, describer, run });
       parts.set(cv, m);
       mirrors.add(m);
     }
@@ -65,19 +67,13 @@ export function mountA11y(o) {
   new MutationObserver(offscreen).observe(app, { attributes: true, attributeFilter: ['class'] });
   offscreen();
   /* the search slot's real field has no visible label of its own */
-  X.search.setAttribute('aria-label', t('a11y:search'));
+  names.label(X.search, 'a11y:search');
 
   /* ---- the library list, and fields labelled only by the word beside them ---- */
-  const library = followLibrary({ t });
+  const library = followLibrary({ names });
   let libOn = library.attach();
   nameFields();
-  i18n.events.on('changed', () => {
-    for (const cv of [X.cv, ...parts.keys()]) cv.setAttribute('aria-label', t('a11y:region.face'));
-    for (const m of mirrors) m.layer.setAttribute('aria-label', t('a11y:region.face'));
-    X.search.setAttribute('aria-label', t('a11y:search'));
-    library.relabel();
-    live.el.setAttribute('aria-label', t('a11y:region.live'));
-  });
+  i18n.events.on('changed', () => names.relabel());
 
   /* ---- reduced motion: the disc and the LCD's marquee hold still ---- */
   const media = matchMedia('(prefers-reduced-motion: reduce)');
@@ -117,7 +113,7 @@ export function mountA11y(o) {
   addEventListener('mousedown', () => root.classList.remove('a11y-kbd'), true);
 
   /* ---- scale and the polite voice ---- */
-  const live = createLive({ t, label: t('a11y:region.live') });
+  const live = createLive({ t, names });
   const zoom = () => o.bridge.a11y?.zoom(clampScale(Number(settings.get('a11y.scale'))) / 100);
   zoom();
   /** @param {number} v */
