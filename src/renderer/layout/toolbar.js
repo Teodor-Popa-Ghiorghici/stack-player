@@ -19,6 +19,16 @@ export const labelKeyOf = (id, b) => b.label || (b.slot && SLOT_LABELS[b.slot]) 
  */
 export function createToolbars(o) {
   const { t, commands } = o;
+  /* a right-click on a toolbar button is the layout's (its right-click command, or the
+     rename menu): heard on the window, before the labels area's own capture on the document */
+  // ui-only: finds the toolbar button under the pointer, then runs layout.alt
+  window.addEventListener('contextmenu', (ev) => {
+    const el = /** @type {HTMLElement | null} */ (/** @type {HTMLElement} */ (ev.target).closest?.('.lay-btn'));
+    if (!el?.dataset.button) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    void commands.run('layout.alt', { id: el.dataset.button, x: ev.clientX, y: ev.clientY }).catch(() => {});
+  }, true);
   /** The words on a button: its own name if the user gave one, else its key's, else its command's. @param {string} id @param {import('../../shared/layout/doc.js').Button} b */
   function words(id, b) {
     const key = labelKeyOf(id, b);
@@ -65,11 +75,6 @@ export function createToolbars(o) {
     el.title = w.textContent;
     if (!commands.has(b.cmd)) el.disabled = true;
     el.addEventListener('click', () => void commands.run('layout.press', id).catch(() => {}));
-    el.addEventListener('contextmenu', (ev) => {
-      ev.preventDefault();
-      ev.stopPropagation();
-      void commands.run('layout.alt', { id, x: ev.clientX, y: ev.clientY }).catch(() => {});
-    });
     return el;
   }
 

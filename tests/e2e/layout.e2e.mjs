@@ -107,6 +107,14 @@ test('layout: every preset shows its panels, fast; undo and reset all', async ()
     await page.click('.lay .lay-btn[data-button="next"]');
     await page.waitForFunction(() => /** @type {any} */ (window).__stack.perf().commands.some((/** @type {any} */ c) => c.id === 'player.next'));
 
+    /* a right-click runs the button's right-click command, or offers to rename it */
+    await page.evaluate(() => /** @type {any} */ (window).__stack.run('layout.set', { id: 'next', patch: { alt: 'player.stop' } }));
+    await page.click('.lay .lay-btn[data-button="next"]', { button: 'right' });
+    await page.waitForFunction(() => /** @type {any} */ (window).__stack.perf().commands.some((/** @type {any} */ c) => c.id === 'player.stop'));
+    await page.click('.lay .lay-btn[data-button="play"]', { button: 'right' });
+    await page.waitForFunction(() => /** @type {any} */ (window).__stack.perf().commands.some((/** @type {any} */ c) => c.id === 'labels.menu'));
+    await page.keyboard.press('Escape');
+
     /* edits: hide, undo, redo, reset all */
     const items = () => page.evaluate(async () => (await /** @type {any} */ (window).__stack.layout).store.current().bars.main.items);
     await page.evaluate(() => /** @type {any} */ (window).__stack.run('layout.hide', 'prev'));
