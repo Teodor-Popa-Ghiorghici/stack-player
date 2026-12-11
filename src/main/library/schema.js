@@ -113,4 +113,20 @@ export const MIGRATIONS = [
   -- folded text, trigram-indexed: substring search in any script, accents ignored
   CREATE VIRTUAL TABLE search USING fts5(text, kind UNINDEXED, ref UNINDEXED, tokenize = 'trigram');
   `,
+  /* 2 (B10): labels, the user's info edits (kept by track id across rescans), and indexes
+     for the genre and year views */
+  `
+  CREATE TABLE labels (
+    track_id INTEGER NOT NULL REFERENCES tracks(id) ON DELETE CASCADE,
+    label TEXT NOT NULL,
+    PRIMARY KEY (track_id, label)
+  );
+  CREATE INDEX labels_label ON labels(label);
+  CREATE TABLE edits (
+    track_id INTEGER PRIMARY KEY REFERENCES tracks(id) ON DELETE CASCADE,
+    fields TEXT NOT NULL                  -- JSON: the InfoFields the user set (edits.js)
+  );
+  CREATE INDEX tracks_genre ON tracks(genre);
+  CREATE INDEX tracks_year ON tracks(year);
+  `,
 ];

@@ -46,3 +46,18 @@ test('inactive holders are passed over', () => {
     null,
   );
 });
+
+test('B10: the same key in two scopes is no conflict; within one scope, or unscoped, it is', () => {
+  const km = buildKeymap([
+    { id: 'face.a', keys: ['Space'], scope: 'face' },
+    { id: 'library.a', keys: ['Space'], scope: 'library' },
+    { id: 'library.b', keys: ['Enter'], scope: 'library' },
+    { id: 'library.c', keys: ['Enter'], scope: 'library' },
+    { id: 'app.x', keys: ['Tab'] },
+    { id: 'library.t', keys: ['Tab'], scope: 'library' },
+  ]);
+  assert.equal(km.conflicts.has('Space'), false);
+  assert.deepEqual(km.conflicts.get('Enter'), ['library.b', 'library.c']);
+  assert.deepEqual(km.conflicts.get('Tab'), ['app.x', 'library.t']);
+  assert.deepEqual(km.byChord.get('Space'), ['face.a', 'library.a']);
+});

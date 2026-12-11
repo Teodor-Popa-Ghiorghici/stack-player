@@ -12,7 +12,7 @@ test(
     const profile = newProfile();
     writeFileSync(
       join(profile, 'settings.json'),
-      JSON.stringify({ app: { _v: 2, frame: 'frameless', closeToTray: true } }),
+      JSON.stringify({ app: { _v: 2, frame: 'frameless', closeToTray: true }, library: { _v: 1, firstRun: 'done' } }),
     );
     const { app, page, consoleErrors, logFile } = await launch({ profile });
     try {

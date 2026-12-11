@@ -48,5 +48,9 @@ contextBridge.exposeInMainWorld(
       prefs: (p, labels) => ipcRenderer.send('stack:shell:prefs', p, labels),
       window: (what) => ipcRenderer.send('stack:shell:window', String(what)),
     }),
+    /* B10: the system folder picker */
+    dialog: Object.freeze({
+      folder: () => ipcRenderer.invoke('stack:dialog:folder'),
+    }),
   }),
 );

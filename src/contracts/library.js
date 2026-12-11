@@ -11,6 +11,7 @@ import { createBus } from './events.js';
  * @property {string} artist
  * @property {string} album
  * @property {string} [albumArtist]
+ * @property {string} [albumId]   B10: the Album id it belongs to
  * @property {number} [trackNo]
  * @property {number} [discNo]
  * @property {number} [year]
@@ -27,8 +28,10 @@ import { createBus } from './events.js';
 /** @typedef {{id: string, title: string, artist: string, year?: number, trackCount: number, duration: number, coverId?: string}} Album */
 /** @typedef {{id: string, name: string, albumCount: number, trackCount: number}} Artist */
 /** @typedef {{path: string, name: string, trackCount: number, children: number}} Folder */
-/** @typedef {'title' | 'artist' | 'album' | 'year' | 'added' | 'duration'} SortKey */
-/** @typedef {{offset?: number, limit?: number, sort?: SortKey, desc?: boolean, artistId?: string, albumId?: string, folder?: string}} Query */
+/** @typedef {'title' | 'artist' | 'album' | 'year' | 'added' | 'duration' | 'plays'} SortKey */
+/** @typedef {{offset?: number, limit?: number, sort?: SortKey, desc?: boolean, artistId?: string, albumId?: string, folder?: string, genre?: string, year?: number, composer?: string, label?: string, minRating?: number}} Query */
+/** B10: a value of a facet (genre, year, composer, label) and how many tracks have it */
+/** @typedef {{key: string, name: string, trackCount: number}} Facet */
 /** @template T @typedef {{items: T[], total: number, offset: number}} Page */
 
 /**
@@ -41,6 +44,7 @@ import { createBus } from './events.js';
  * @property {(text: string, limit?: number) => Promise<{tracks: Track[], albums: Album[], artists: Artist[]}>} search
  * @property {(coverId: string, size: number) => Promise<string | null>} cover  a stack:// or blob: URL
  * @property {import('./events.js').Bus<{changed: {added: number, removed: number, updated: number}, scan: {done: number, total: number}}>} events
+ * @property {(kind: 'genre' | 'year' | 'composer' | 'label') => Promise<Facet[]>} [facets]   B10
  */
 
 export const DEFAULT_LIMIT = 200;
@@ -101,12 +105,29 @@ export function createFakeLibrary(data) {
   }
   const artistList = [...artists.values()].map(({ albums: _a, ...rest }) => rest);
 
+  /* B10: the same query a page at a time sorts once, not once per page */
+  /** @type {Map<string, Track[]>} */
+  const memo = new Map();
   /** @param {Query} q */
   function filtered(q) {
+    const key = JSON.stringify({ ...q, offset: 0, limit: 0 });
+    let l = memo.get(key);
+    if (!l) {
+      if (memo.size > 20) memo.clear();
+      memo.set(key, (l = sortedFor(q)));
+    }
+    return l;
+  }
+  /** @param {Query} q */
+  function sortedFor(q) {
     let l = tracks;
     if (q.albumId) l = l.filter((t) => albumId(t) === q.albumId);
     if (q.artistId) l = l.filter((t) => artistId(t.albumArtist || t.artist) === q.artistId);
     if (q.folder) l = l.filter((t) => t.path.startsWith(q.folder + '/'));
+    if (q.genre != null) l = l.filter((t) => t.genre === q.genre);
+    if (q.year != null) l = l.filter((t) => t.year === Number(q.year));
+    if (q.minRating != null) l = l.filter((t) => (t.rating || 0) >= Number(q.minRating));
+    if (q.composer != null || q.label != null) l = [];
     const key = q.sort || 'artist';
     const by = /** @type {Record<string, (t: Track) => unknown>} */ ({
       title: (t) => t.title,
@@ -116,6 +137,7 @@ export function createFakeLibrary(data) {
       year: (t) => t.year || 0,
       added: (t) => t.id,
       duration: (t) => t.duration,
+      plays: (t) => t.id,
     })[key];
     l = [...l].sort((a, b) => cmp(by(a), by(b)));
     return q.desc ? l.reverse() : l;
@@ -165,6 +187,17 @@ export function createFakeLibrary(data) {
       };
     },
     cover: async () => null,
+    /* B10: genres and years from the tracks; the fake has no composers or labels */
+    async facets(kind) {
+      /** @type {Map<string, number>} */
+      const n = new Map();
+      for (const t of tracks) {
+        const v = kind === 'genre' ? t.genre : kind === 'year' ? t.year : undefined;
+        if (v != null && v !== '') n.set(String(v), (n.get(String(v)) || 0) + 1);
+      }
+      const list = [...n.entries()].map(([k, c]) => ({ key: k, name: k, trackCount: c }));
+      return kind === 'year' ? list.sort((a, b) => Number(b.key) - Number(a.key)) : list.sort((a, b) => cmp(a.name.toLowerCase(), b.name.toLowerCase()));
+    },
   };
 }
 

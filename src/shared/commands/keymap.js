@@ -3,7 +3,7 @@
    and, when pressed, goes to the command the user bound it to, else the first by id. */
 import { normalizeChord } from './chord.js';
 
-/** @typedef {{id: string, keys: string[], hidden?: boolean}} KeyedCommand */
+/** @typedef {{id: string, keys: string[], hidden?: boolean, scope?: string}} KeyedCommand */
 /** @typedef {Record<string, string[]>} Overrides  id -> chords; [] unbinds; absent = defaults */
 
 /**
@@ -49,7 +49,13 @@ export function buildKeymap(commands, overrides = {}) {
         km.byChord.set(ch, l);
       }
     }
-  for (const [ch, ids] of km.byChord) if (ids.length > 1) km.conflicts.set(ch, [...ids]);
+  /* B10: commands of two different scopes (the face, the library) never hear the same key
+     at once, so sharing one is no conflict */
+  const scope = new Map(sorted.map((c) => [c.id, c.scope]));
+  for (const [ch, ids] of km.byChord) {
+    const clash = ids.filter((id) => ids.some((o) => o !== id && (!scope.get(o) || !scope.get(id) || scope.get(o) === scope.get(id))));
+    if (clash.length > 1) km.conflicts.set(ch, clash);
+  }
   return km;
 }
 

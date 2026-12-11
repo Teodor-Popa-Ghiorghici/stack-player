@@ -60,6 +60,10 @@ test(`library: ${N}-track scan, search p95, moves keep plays and ratings`, async
     assert.ok(lag.maxMs < 50, `main event-loop delay ${lag.maxMs} ms`);
     assert.ok(rendererGap < 50, `renderer timer gap ${rendererGap} ms`);
 
+    /* B10: the app's own screens read the new library once the scan ends (the face's
+       shelf loads every track); search is measured at rest, after that */
+    await page.waitForFunction((n) => /** @type {any} */ (window).__stack.state().face.discs === n, N, { timeout: 120000 });
+    await page.waitForTimeout(1000);
     const p95 = await page.evaluate(async () => {
       const lib = /** @type {any} */ (window).stack.library;
       const qs = [
