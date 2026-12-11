@@ -26,7 +26,7 @@ export function registerReview(o) {
     for (const y of years) nav.appendChild(cmdButton(commands, String(y), 'library.show', `review:${y}`, y === year ? 'on' : ''));
     nav.append(el('span', 'sp'), cmdButton(commands, t('playlists:act.exportListens'), 'playlists.export-listens', { year }));
     page.appendChild(nav);
-    if (!r.plays) return void page.appendChild(el('p', 'rv-empty', t('playlists:review.empty', { year })));
+    if (!r.plays) return void page.appendChild(el('p', 'rv-empty', t('playlists:review.empty', { year: String(year) })));
 
     const cards = el('div', 'rv-cards');
     /** @param {string} key @param {Record<string, unknown>} p */
@@ -85,7 +85,7 @@ export function registerReview(o) {
     const year = Number(arg) || new Date().getFullYear();
     return {
       id,
-      title: t('playlists:review.title', { year }),
+      title: t('playlists:review.title', { year: String(year) }),
       parent: 'history',
       layout: 'list',
       sortable: false,

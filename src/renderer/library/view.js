@@ -130,7 +130,7 @@ export function createView(o) {
     if (p.id.startsWith('album:')) head.appendChild(cmdButton(o.commands, o.t('library:act.editAlbum'), 'library.edit-album'));
     for (const a of p.actions || []) head.appendChild(cmdButton(o.commands, a.label, a.cmd, a.args));
     pager.ready().then(() => {
-      if (p === place) count.textContent = o.t('library:count.items', { count: total() });
+      if (p === place && !p.render) count.textContent = o.t('library:count.items', { count: total() });
     });
     const info = await p.info?.();
     if (info && p === place) {
