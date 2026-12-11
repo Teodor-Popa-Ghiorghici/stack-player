@@ -27,8 +27,9 @@ export function writer(db) {
   const noGain = db.prepare(`DELETE FROM replaygain WHERE track_id = ? AND source = 'tags'`);
   const lyrDel = db.prepare(`DELETE FROM lyrics_refs WHERE track_id = ? AND kind IN ('embedded', 'embedded-synced')`);
   const lyr = db.prepare(`INSERT INTO lyrics_refs (track_id, kind, ref) VALUES (?, ?, ?)`);
-  const ftsDel = db.prepare(`DELETE FROM search WHERE kind = 't' AND ref = ?`);
-  const fts = db.prepare(`INSERT INTO search (text, kind, ref) VALUES (?, 't', ?)`);
+  /* track rows use rowid = track id; album/artist rows use negative rowids */
+  const ftsDel = db.prepare(`DELETE FROM search WHERE rowid = ?`);
+  const fts = db.prepare(`INSERT INTO search (rowid, text, kind, ref) VALUES (?, ?, 't', ?)`);
   const del = db.prepare(`DELETE FROM tracks WHERE id = ?`);
 
   /** @param {TrackRecord} r @param {string | null} coverId @param {number} now */
@@ -55,8 +56,8 @@ export function writer(db) {
     lyrDel.run(id);
     if (r.lyrics.text) lyr.run(id, 'embedded', r.lyrics.text);
     if (r.lyrics.synced) lyr.run(id, 'embedded-synced', JSON.stringify(r.lyrics.synced));
-    ftsDel.run(String(id));
-    fts.run(r.search, String(id));
+    ftsDel.run(id);
+    fts.run(id, r.search, String(id));
   }
 
   return {
@@ -74,7 +75,7 @@ export function writer(db) {
     },
     /** @param {number} id */
     remove(id) {
-      ftsDel.run(String(id));
+      ftsDel.run(id);
       del.run(id);
     },
   };
@@ -101,13 +102,14 @@ export function rebuildAggregates(db, roots) {
     INSERT INTO artists (key, name, album_count, track_count, sort)
       SELECT artist_key, MAX(album_artist), COUNT(DISTINCT album_key), COUNT(*), MAX(sort_artist)
       FROM tracks GROUP BY artist_key;
-    DELETE FROM search WHERE kind IN ('al', 'ar');
+    DELETE FROM search WHERE rowid < 0;
   `);
-  const fts = db.prepare(`INSERT INTO search (text, kind, ref) VALUES (?, ?, ?)`);
+  const fts = db.prepare(`INSERT INTO search (rowid, text, kind, ref) VALUES (?, ?, ?, ?)`);
+  let row = 0;
   for (const a of /** @type {{key: string, title: string, artist: string}[]} */ (db.prepare('SELECT key, title, artist FROM albums').all()))
-    if (a.title) fts.run(fold(`${a.title} ${a.artist}`), 'al', a.key);
+    if (a.title) fts.run(--row, fold(`${a.title} ${a.artist}`), 'al', a.key);
   for (const a of /** @type {{key: string, name: string}[]} */ (db.prepare('SELECT key, name FROM artists').all()))
-    if (a.name) fts.run(fold(a.name), 'ar', a.key);
+    if (a.name) fts.run(--row, fold(a.name), 'ar', a.key);
   rebuildFolders(db, roots);
 }
 

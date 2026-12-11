@@ -85,8 +85,8 @@ export function createLibraryService(o) {
         db.prepare('DELETE FROM roots WHERE path = ?').run(p);
         const ids = /** @type {{id: number, path: string}[]} */ (db.prepare('SELECT id, path FROM tracks').all()).filter((t) => isUnder(t.path, p));
         const del = db.prepare('DELETE FROM tracks WHERE id = ?');
-        const fts = db.prepare(`DELETE FROM search WHERE kind = 't' AND ref = ?`);
-        for (const t of ids) fts.run(String(t.id)), del.run(t.id);
+        const fts = db.prepare('DELETE FROM search WHERE rowid = ?');
+        for (const t of ids) fts.run(t.id), del.run(t.id);
         rebuildAggregates(db, rootList());
       });
       watcher.set(watching ? rootList() : []);

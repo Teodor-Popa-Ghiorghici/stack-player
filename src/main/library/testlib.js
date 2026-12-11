@@ -2,11 +2,27 @@
    tests, the e2e speed checks and manual runs: `node src/main/library/testlib.js <dir> <n>`. */
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { deflateSync, crc32 } from 'node:zlib';
 import { mp3, flac, id3v2, txt, apic } from '../../shared/tags/testkit.js';
 import { ogg, mp4 } from '../../shared/tags/testkit-more.js';
 
 const WORDS = ['Night', 'Café', 'Río', 'Blue', 'Straße', '夜明け', 'サクラ', '사랑', 'Ölmez', 'Echo', 'Glass', 'Żółw', 'Mirror', 'Señal', 'Drift'];
-const PNG = Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, ...Array(24).fill(7)]);
+/** A real 8x8 one-colour PNG, so thumbnails can be made from it. @param {number} seed */
+function png(seed) {
+  const chunk = (/** @type {string} */ type, /** @type {Buffer} */ data) => {
+    const len = Buffer.alloc(4);
+    len.writeUInt32BE(data.length);
+    const td = Buffer.concat([Buffer.from(type, 'latin1'), data]);
+    const crc = Buffer.alloc(4);
+    crc.writeUInt32BE(crc32(td));
+    return Buffer.concat([len, td, crc]);
+  };
+  const ihdr = Buffer.from([0, 0, 0, 8, 0, 0, 0, 8, 8, 2, 0, 0, 0]);
+  const row = [0, ...Array(8).fill([seed & 255, (seed * 7) & 255, (seed * 13) & 255]).flat()];
+  const raw = Buffer.from(Array(8).fill(row).flat());
+  const sig = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  return new Uint8Array(Buffer.concat([sig, chunk('IHDR', ihdr), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]));
+}
 
 /** @param {number} i */
 const word = (i) => WORDS[i % WORDS.length];
@@ -24,7 +40,7 @@ export async function makeLibrary(dir, n) {
     const album = `${word(al * 3)} ${word(al)} Vol ${al}`;
     const folder = join(dir, `Artist ${Math.floor(al / 5)}`, `Album ${al}`);
     await mkdir(folder, { recursive: true });
-    if (al % 3 === 0) await writeFile(join(folder, 'cover.png'), PNG.map((x, k) => (k > 8 ? (x + al) & 255 : x)));
+    if (al % 3 === 0) await writeFile(join(folder, 'cover.png'), png(al));
     const writes = [];
     for (let k = 0; k < Math.min(10, n - i); k++) {
       const no = k + 1;
@@ -34,7 +50,7 @@ export async function makeLibrary(dir, n) {
       let b, ext;
       if (kind === 0) {
         const frames = /** @type {Array<[string, Uint8Array]>} */ ([['TIT2', txt(title)], ['TPE1', txt(artist)], ['TALB', txt(album)], ['TRCK', txt(`${no}/10`)], ['TDRC', txt(tags.DATE)]]);
-        if (al % 3 === 1) frames.push(['APIC', apic('image/png', PNG.map((x, j) => (j > 8 ? (x * 3 + al) & 255 : x)))]);
+        if (al % 3 === 1) frames.push(['APIC', apic('image/png', png(al * 31 + 1))]);
         b = mp3({ id3: id3v2(frames), frames: 20 + k });
         ext = 'mp3';
       } else if (kind === 1) {
