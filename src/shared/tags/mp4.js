@@ -86,7 +86,13 @@ export async function readMp4(src, t, opt) {
   }
   if (!tech.bitrate && tech.duration && mdat) tech.bitrate = Math.round((mdat * 8) / tech.duration);
   const ilst = find(moov, 8, end, ['udta', 'meta', 'ilst']) || find(moov, 8, end, ['meta', 'ilst']);
-  if (ilst) items(moov, ilst.start, ilst.end, t, opt);
+  if (ilst) {
+    try {
+      items(moov, ilst.start, ilst.end, t, opt);
+    } catch {
+      /* a broken item keeps the stream info and the items before it */
+    }
+  }
   return tech;
 }
 

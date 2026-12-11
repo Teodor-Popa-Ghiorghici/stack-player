@@ -2,7 +2,7 @@
    worker pool, write in batches, pair moved files with their old rows, drop the rest.
    Committing per batch makes a scan resumable: an interrupted one restarts where the
    unchanged-file check says it stopped. */
-import { readFile } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 import { walk } from './walk.js';
 import { tx } from './db.js';
 import { writer, rebuildAggregates } from './write.js';
@@ -14,8 +14,9 @@ import { sniffImage } from '../../shared/tags/apev2.js';
 /** @typedef {import('./db.js').Db} Db */
 /** @typedef {import('./read-file.js').ReadResult} ReadResult */
 /** @typedef {import('../../shared/library-model/moves.js').Known} Known */
-/** @typedef {{done: number, total: number, phase: 'walk' | 'read' | 'finish'}} Progress */
-/** @typedef {{added: number, updated: number, moved: number, removed: number, unchanged: number, failed: number, ms: number, walkMs: number, writeMs: number}} ScanSummary */
+/** @typedef {{done: number, total: number, phase: 'walk' | 'read' | 'finish', stopped?: boolean}} Progress */
+/** @typedef {{added: number, updated: number, moved: number, removed: number, unchanged: number, failed: number, ms: number, walkMs: number, writeMs: number,
+ *   failures: {path: string, error: string}[], offline: string[]}} ScanSummary */
 
 export const BATCH = 128;
 
@@ -34,14 +35,19 @@ export async function scan(o) {
   /** @type {Map<string, string>} */
   const images = new Map();
   const tWalk = Date.now();
-  for (const r of o.roots) {
+  /* an unreachable root (unplugged drive, unmounted share) is skipped, never emptied:
+     removing its tracks would also drop their plays and ratings */
+  const reachable = [];
+  for (const r of o.roots) if (await stat(r).then((s) => s.isDirectory(), () => false)) reachable.push(r);
+  const offline = o.roots.filter((r) => !reachable.includes(r));
+  for (const r of reachable) {
     const found = await walk(r, { shouldStop: o.shouldStop });
     seen.push(...found.files);
     for (const [k, v] of found.images) images.set(k, v);
   }
   o.onProgress?.({ done: 0, total: seen.length, phase: 'walk' });
   const known = /** @type {Known[]} */ (db.prepare('SELECT id, path, size, mtime, fingerprint FROM tracks').all()).filter((k) =>
-    o.roots.some((r) => isUnder(k.path, r)),
+    reachable.some((r) => isUnder(k.path, r)),
   );
   const plan = planScan(known, seen);
   const walkMs = Date.now() - tWalk;
@@ -49,6 +55,8 @@ export async function scan(o) {
   const knownPaths = new Set(known.map((k) => k.path));
   let missing = plan.missing;
   const sum = { added: 0, updated: 0, moved: 0, removed: 0, unchanged: plan.unchanged.length, failed: 0, ms: 0 };
+  /** @type {{path: string, error: string}[]} */
+  const failures = [];
   const total = plan.toRead.length;
   const folderCovers = new Map();
   const insCover = db.prepare('INSERT OR IGNORE INTO covers (id, mime, file, source) VALUES (?, ?, ?, ?)');
@@ -92,7 +100,11 @@ export async function scan(o) {
     tx(db, () => {
       const fresh = [];
       results.forEach((r, k) => {
-        if (!r.record) return void sum.failed++;
+        if (!r.record) {
+          sum.failed++;
+          if (failures.length < 20) failures.push({ path: batches[i][k].path, error: r.error || 'unreadable' });
+          return;
+        }
         if (r.cover) insCover.run(r.cover.id, r.cover.mime, r.cover.file, 'embedded');
         if (knownPaths.has(r.record.path)) w.upsert(r.record, covers[k], now), sum.updated++;
         else fresh.push({ ...r.record, coverId: covers[k] });
@@ -108,13 +120,17 @@ export async function scan(o) {
     o.onProgress?.({ done, total, phase: 'read' });
     o.onBatch?.();
   }
-  if (o.shouldStop?.()) return { ...sum, ms: Date.now() - t0, walkMs, writeMs };
+  if (o.shouldStop?.()) {
+    o.onProgress?.({ done, total, phase: 'finish', stopped: true });
+    return { ...sum, ms: Date.now() - t0, walkMs, writeMs, failures, offline };
+  }
   tx(db, () => {
     for (const m of missing) w.remove(m.id), sum.removed++;
     rebuildAggregates(db, o.allRoots);
     for (const [folder, id] of folderCovers) if (id) setFolderCover.run(id, folder);
-    db.prepare('UPDATE roots SET scanned = ? WHERE path IN (' + o.roots.map(() => '?').join(',') + ')').run(Date.now(), ...o.roots);
+    if (reachable.length)
+      db.prepare('UPDATE roots SET scanned = ? WHERE path IN (' + reachable.map(() => '?').join(',') + ')').run(Date.now(), ...reachable);
   });
   o.onProgress?.({ done, total, phase: 'finish' });
-  return { ...sum, ms: Date.now() - t0, walkMs, writeMs };
+  return { ...sum, ms: Date.now() - t0, walkMs, writeMs, failures, offline };
 }

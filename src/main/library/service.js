@@ -56,7 +56,10 @@ export function createLibraryService(o) {
         log('error', 'scan failed', { err: String(/** @type {Error} */ (e)?.stack || e) });
         return null;
       }
-      log('info', 'scan', { roots: todo.length, workers: pool.size(), ...sum });
+      const { failures, ...counts } = sum;
+      log('info', 'scan', { roots: todo.length, workers: pool.size(), ...counts });
+      for (const f of failures) log('warn', 'unreadable file', f);
+      for (const r of sum.offline) log('warn', 'library folder unreachable; kept as is', { root: r });
       if (sum.added || sum.removed || sum.updated || sum.moved)
         emit('changed', { added: sum.added, removed: sum.removed, updated: sum.updated + sum.moved });
       return sum;

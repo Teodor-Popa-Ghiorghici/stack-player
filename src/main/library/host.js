@@ -32,7 +32,8 @@ export function createLibraryHost(o) {
     const entry = fileURLToPath(new URL('./utility.js', import.meta.url));
     const c = utilityProcess.fork(entry, [], { serviceName: 'The Stack library', stdio: 'inherit' });
     child = c;
-    ready = new Promise((resolve) => {
+    ready = new Promise((resolve, reject) => {
+      c.once('exit', () => reject(new Error('library process exited before it was ready')));
       c.on('message', (m) => {
         if (m.type === 'ready') resolve();
         else if (m.type === 'reply') {
@@ -75,12 +76,20 @@ export function createLibraryHost(o) {
       lag.enable();
       scanStart = Date.now();
     }
-    await start();
-    const id = ++seq;
-    return new Promise((resolve, reject) => {
-      calls.set(id, { resolve, reject });
-      child?.postMessage({ id, method, args });
-    });
+    try {
+      await start();
+      const id = ++seq;
+      return await new Promise((resolve, reject) => {
+        calls.set(id, { resolve, reject });
+        child?.postMessage({ id, method, args });
+      });
+    } finally {
+      /* a scan with nothing to do sends no 'finish' */
+      if (method === 'scan' && lag) {
+        lag.disable();
+        lag = null;
+      }
+    }
   }
 
   const thumbDir = join(o.dir, 'covers', 'thumbs');

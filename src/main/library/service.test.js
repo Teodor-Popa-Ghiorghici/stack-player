@@ -102,6 +102,27 @@ test('moving a folder keeps the track id, plays and ratings; deletes drop rows',
   }
 });
 
+test('an unreachable root keeps its tracks, plays and ratings', async () => {
+  const s = setup();
+  try {
+    await makeLibrary(s.music, 10);
+    s.lib.addRoot(s.music);
+    await s.lib.scan();
+    const id = s.lib.tracks({ limit: 1 }).items[0].id;
+    s.lib.rate(id, 3);
+    renameSync(s.music, s.music + ' (unplugged)');
+    const sum = await s.lib.scan();
+    assert.equal(sum?.removed, 0);
+    assert.deepEqual(sum?.offline, [toSlash(s.music)]);
+    renameSync(s.music + ' (unplugged)', s.music);
+    const back = await s.lib.scan();
+    assert.deepEqual([back?.added, back?.unchanged], [0, 10]);
+    assert.equal(s.lib.track(id)?.rating, 3);
+  } finally {
+    await s.done();
+  }
+});
+
 test('the watcher picks up new and moved files on its own', async () => {
   const s = setup();
   try {

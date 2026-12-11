@@ -1,6 +1,6 @@
 /* Reads one audio file's tags from disk through a cached ByteSource: only the blocks the
    parser asks for (head, tail, the moov atom) are read, never the whole file. */
-import { open, mkdir, writeFile, rename, access } from 'node:fs/promises';
+import { open, mkdir, writeFile, rename, access, unlink } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { readTags, cachedSource } from '../../shared/tags/index.js';
@@ -44,7 +44,15 @@ export async function storeCover(dir, data, mime) {
     await mkdir(dir, { recursive: true });
     const tmp = `${file}.${process.pid}.${Math.random().toString(36).slice(2)}.tmp`;
     await writeFile(tmp, data);
-    await rename(tmp, file);
+    try {
+      await rename(tmp, file);
+    } catch (e) {
+      /* another worker stored the same cover first (Windows refuses the rename) */
+      await unlink(tmp).catch(() => {});
+      await access(file).catch(() => {
+        throw e;
+      });
+    }
   }
   return { id, mime, file };
 }
@@ -60,7 +68,8 @@ export async function readOne(f, coverDir) {
     const record = toRecord({ path: f.path, size, mtime }, result.tags, result.tech);
     const pics = result.tags.pictures;
     const front = pics.find((p) => p.type === 3) || pics[0];
-    const cover = front && front.data.length > 16 ? await storeCover(coverDir, front.data, front.mime) : null;
+    /* a cover that cannot be stored never costs the track */
+    const cover = front && front.data.length > 16 ? await storeCover(coverDir, front.data, front.mime).catch(() => null) : null;
     return { record, cover };
   } catch (e) {
     return { record: null, cover: null, error: String(/** @type {Error} */ (e)?.message || e) };

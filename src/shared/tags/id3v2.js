@@ -84,6 +84,8 @@ export function parseId3v2(tag, t, opt = {}) {
     const fflags = ver === 2 ? 0 : body[o + 9];
     let data = body.subarray(o + hdr, o + hdr + size);
     o += hdr + size;
+    /* grouping identity: one extra byte before the data */
+    if ((ver === 3 && fflags & 0x20) || (ver === 4 && fflags & 0x40)) data = data.subarray(1);
     if (ver === 4) {
       if (fflags & 0x01) data = data.subarray(4);
       if (fflags & 0x02) data = unsync(data);

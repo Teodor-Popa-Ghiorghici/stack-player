@@ -31,6 +31,26 @@ export const AUDIO_EXTENSIONS = [
  * @returns {Promise<{tags: Tags, tech: Tech} | null>} null when the format is unknown
  */
 export async function readTags(src, opt = {}) {
+  try {
+    return await read(src, opt);
+  } catch {
+    /* corrupt beyond what the readers tolerate: the scanner counts it as unreadable */
+    return null;
+  }
+}
+
+/** Runs one tag block's parser; a broken block never hides the stream info or other tags. */
+/** @param {() => unknown} fn */
+async function guard(fn) {
+  try {
+    await fn();
+  } catch {
+    /* ignored on purpose */
+  }
+}
+
+/** @param {ByteSource} src @param {ReadOptions} opt */
+async function read(src, opt) {
   const tags = emptyTags();
   let start = 0;
   /* ID3v2 may precede MPEG, FLAC and (badly written) other streams; sometimes twice */
@@ -38,7 +58,8 @@ export async function readTags(src, opt = {}) {
     const h = await src.read(start, 10);
     const len = id3v2Length(h);
     if (!len) break;
-    parseId3v2(await src.read(start, len), tags, opt);
+    const block = await src.read(start, len);
+    await guard(() => parseId3v2(block, tags, opt));
     start += len;
   }
   let head = await src.read(start, 64);
@@ -74,7 +95,7 @@ async function trailing(src, opt) {
   const found = [];
   const v1 = src.size >= 128 ? parseId3v1(await src.read(src.size - 128, 128)) : null;
   if (v1) end -= 128;
-  const ape = await readApe(src, end, opt);
+  const ape = await readApe(src, end, opt).catch(() => null);
   if (ape) (end = ape.start), found.push(ape.tags);
   if (v1) found.push(v1);
   return { end, tags: found };

@@ -102,10 +102,12 @@ export const u16be = (b, o) => (b[o] << 8) | b[o + 1];
 export const u16le = (b, o) => b[o] | (b[o + 1] << 8);
 /** @param {Uint8Array} b @param {number} o */
 export const u24be = (b, o) => (b[o] << 16) | (b[o + 1] << 8) | b[o + 2];
+/* Out-of-range reads give 0 instead of throwing: a truncated field in a corrupt file
+   must not cost the rest of its tags. Callers bound their loops by length anyway. */
 /** @param {Uint8Array} b @param {number} o */
-export const u32be = (b, o) => view(b).getUint32(o, false);
+export const u32be = (b, o) => (o >= 0 && o + 4 <= b.length ? view(b).getUint32(o, false) : 0);
 /** @param {Uint8Array} b @param {number} o */
-export const u32le = (b, o) => view(b).getUint32(o, true);
+export const u32le = (b, o) => (o >= 0 && o + 4 <= b.length ? view(b).getUint32(o, true) : 0);
 /** @param {Uint8Array} b @param {number} o 64-bit as a Number (exact below 2^53) */
 export const u64be = (b, o) => u32be(b, o) * 2 ** 32 + u32be(b, o + 4);
 /** @param {Uint8Array} b @param {number} o */

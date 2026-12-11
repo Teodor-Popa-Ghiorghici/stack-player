@@ -8,6 +8,15 @@ import { sniffImage } from './apev2.js';
 
 /** @param {Uint8Array} b block body after any packet signature @param {Tags} t @param {{pictures?: boolean}} [opt] */
 export function parseVorbisComment(b, t, opt = {}) {
+  try {
+    comments(b, t, opt);
+  } catch {
+    /* keep whatever was read before the damage */
+  }
+}
+
+/** @param {Uint8Array} b @param {Tags} t @param {{pictures?: boolean}} opt */
+function comments(b, t, opt) {
   addFormat(t, 'vorbis');
   let o = 4 + u32le(b, 0);
   const n = u32le(b, o);

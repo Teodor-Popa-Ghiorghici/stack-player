@@ -25,7 +25,9 @@ export const MIGRATIONS = [
     source TEXT NOT NULL           -- 'embedded' | 'folder'
   );
   CREATE TABLE tracks (
-    id INTEGER PRIMARY KEY,
+    -- AUTOINCREMENT: a deleted track's id is never reused, so a stale id in a queue or
+    -- playlist cannot silently point at another track
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
     path TEXT NOT NULL UNIQUE,
     folder TEXT NOT NULL,
     size INTEGER NOT NULL,

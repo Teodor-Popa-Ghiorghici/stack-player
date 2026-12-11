@@ -50,8 +50,10 @@ export async function readWav(src, t, opt) {
       tech.bitDepth = u16le(f, 14) || undefined;
       tech.bitrate = byteRate * 8;
     } else if (c.id === 'data') {
-      dataSize = ds64 || (c.size === 0xffffffff ? src.size - c.start : Math.min(c.size, src.size - c.start));
-      if (ds64) break; /* RF64 data size is not a usable chunk length */
+      /* 0 or 0xFFFFFFFF: an unfinished or streamed recording; the audio runs to the end */
+      const open = c.size === 0 || c.size === 0xffffffff;
+      dataSize = ds64 || (open ? src.size - c.start : Math.min(c.size, src.size - c.start));
+      if (ds64 || open) break; /* not a usable chunk length: nothing after it can be found */
     } else if (c.id === 'LIST') {
       const b = await src.read(c.start, Math.min(c.size, 1 << 20));
       if (ascii(b, 0, 4) === 'INFO') {
@@ -99,7 +101,8 @@ export async function readAiff(src, t, opt) {
       }
       if (tech.sampleRate) tech.duration = frames / tech.sampleRate;
       tech.bitrate = (tech.sampleRate || 0) * (tech.channels || 0) * (tech.bitDepth || 0);
-    } else if (c.id === 'ID3 ' || c.id === 'id3 ') {
+    } else if (c.id === 'SSND' && c.size === 0) break;
+    else if (c.id === 'ID3 ' || c.id === 'id3 ') {
       const b = await src.read(c.start, c.size);
       if (startsWith(b, 'ID3')) parseId3v2(b, t, opt);
     } else if (c.id === 'NAME' || c.id === 'AUTH' || c.id === 'ANNO') {
