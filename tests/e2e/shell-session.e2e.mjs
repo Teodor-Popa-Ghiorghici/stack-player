@@ -54,7 +54,6 @@ test(
       assert.equal(after.index, 1);
       assert.equal(after.state, 'paused', 'restored paused');
       assert.equal(after.volume, 0.5);
-      if (after.pos === 0) console.log('# DBG', JSON.stringify(after), (await import('node:fs')).readFileSync(join(profile, 'e2e.log'), 'utf8').split('\n').filter((l) => /decode|engine|warn|error|session/i.test(l)).slice(-15).join('\n# '));
       assert.ok(
         after.pos <= before.pos + 0.1 && before.pos - after.pos <= 2,
         `position ${after.pos} within 2 s of ${before.pos}`,
