@@ -88,24 +88,31 @@ export function checkFile(rel, text) {
     }
   });
 
-  if (rel.startsWith('src/renderer/') && isCode) out.push(...checkHandlers(lines));
+  if (rel.startsWith('src/renderer/') && isCode)
+    out.push(...checkHandlers(lines, STRICT_HANDLERS.test(rel) ? 'error' : 'warn'));
   return out;
 }
 
+/* B11: the face, keys and palette are on commands, so there the handler rule is an error */
+const STRICT_HANDLERS = /^src\/renderer\/(face|keys|palette)\//;
+
 /* A UI event handler should only translate the event into a command. Heuristic:
    the handler body (up to its closing line) may hold at most one statement besides
-   commands.run(...) / ctx.commands.run(...) and event bookkeeping. */
-/** @param {string[]} lines @returns {Finding[]} */
-function checkHandlers(lines) {
+   commands.run(...) / ctx.commands.run(...) and event bookkeeping. A handler of pure
+   bookkeeping (stopPropagation) passes; one that only moves focus or hover says so with a
+   "ui-only" comment on the line above. */
+/** @param {string[]} lines @param {'error' | 'warn'} level @returns {Finding[]} */
+function checkHandlers(lines, level) {
   /** @type {Finding[]} */
   const out = [];
   lines.forEach((l, i) => {
     if (
-      !/addEventListener\(\s*['"](click|keydown|keyup|input|change|pointerdown|pointerup|dblclick|wheel)['"]/.test(
+      !/addEventListener\(\s*['"](click|keydown|keyup|input|change|pointerdown|pointerup|dblclick|wheel|mousedown|mouseup|drop|contextmenu)['"]/.test(
         l,
       )
     )
       return;
+    if (i > 0 && /ui-only/.test(lines[i - 1])) return;
     const body = [];
     let depth = 0;
     for (let j = i; j < Math.min(lines.length, i + 40); j++) {
@@ -114,17 +121,23 @@ function checkHandlers(lines) {
       if (depth <= 0) break;
     }
     const text = body.join('\n');
-    const stmts = text
+    /* the handler's own statements: drop "x.addEventListener('click', (ev) => {" itself */
+    const inner = text
+      .replace(/^[^]*?addEventListener\(\s*['"]\w+['"]\s*,\s*/, '')
+      .replace(/^(async\s*)?(function\s*\w*\s*\([^)]*\)|\([^)]*\)|\w+)\s*(=>)?\s*\{?/, '');
+    const stmts = inner
       .split(/;|\n/)
       .map((s) => s.trim())
-      .filter((s) => s && !/^[})\]]+[;,)]*$/.test(s));
+      /* closing lines, also "}, { passive: false });" and "}, true);" */
+      .filter((s) => s && !(/^[})\]]/.test(s) && !s.includes('(')));
     const noise = (/** @type {string} */ s) =>
       /addEventListener|commands\.run\(|preventDefault|stopPropagation|^\/[/*]/.test(s);
-    if (!/commands\.run\(/.test(text) || stmts.filter((s) => !noise(s)).length > 1)
+    const work = stmts.filter((s) => !noise(s)).length;
+    if ((!/commands\.run\(/.test(text) && work > 0) || work > 1)
       out.push({
         rule: 'handlers-call-commands',
         line: i + 1,
-        level: 'warn',
+        level,
         msg: 'handler should only call commands.run(...)',
       });
   });

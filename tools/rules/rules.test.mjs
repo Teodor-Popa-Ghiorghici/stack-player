@@ -49,3 +49,25 @@ test('renderer warnings: hard-coded text and fat handlers', () => {
     ['handlers-call-commands:warn'],
   );
 });
+
+test('B11: handlers in face/, keys/, palette/ are errors; one-liners, bookkeeping, ui-only', () => {
+  const fat = "b.addEventListener('click', () => setTab('player'));";
+  assert.deepEqual(rules('src/renderer/x.js', fat), ['handlers-call-commands:warn']);
+  assert.deepEqual(rules('src/renderer/face/x.js', fat), ['handlers-call-commands:error']);
+  assert.deepEqual(rules('src/renderer/keys/x.js', "d.addEventListener('mousedown', (ev) => { S.x = 1; });"), [
+    'handlers-call-commands:error',
+  ]);
+  assert.deepEqual(rules('src/renderer/palette/x.js', "s.addEventListener('mousedown', (ev) => ev.stopPropagation());"), []);
+  assert.deepEqual(rules('src/renderer/face/x.js', "/* ui-only: focus */\nw.addEventListener('mousedown', () => cv.focus());"), []);
+  assert.deepEqual(
+    rules(
+      'src/renderer/face/x.js',
+      "cv.addEventListener('wheel', (ev) => {\n  const c = G.wheel(ev);\n  if (c) ev.preventDefault();\n  if (c) X.commands.run(c.id, c.args);\n}, WHEEL);",
+    ),
+    [],
+  );
+  assert.deepEqual(
+    rules('src/renderer/face/x.js', "cv.addEventListener('drop', (e) => {\n  const c = 1;\n  S.y = c;\n  commands.run('a.b');\n});"),
+    ['handlers-call-commands:error'],
+  );
+});
