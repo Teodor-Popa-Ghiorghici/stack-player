@@ -8,6 +8,7 @@ export function createPress(X) {
   const T = X.transport, say = X.say;
   const onOff = (/** @type {boolean} */ on) => ({ state: on ? 'on' : 'off' });
   const at = ev => {
+    if (X.map) return X.map(ev);           /* a part of the face in a layout panel (views.js) */
     const r = X.cv.getBoundingClientRect();
     return { x: (ev.clientX - r.left) / r.width * 480, y: (ev.clientY - r.top) / r.height * 386 };
   };

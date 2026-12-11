@@ -26,3 +26,8 @@ handlers and strings onto commands and `t()`.
 - Words (B14): every word is a `face:` key in `locales/<lang>/face.json`. Draw a label as
   `{k: 'face:...', p}` (button, knob, unit, TXT): it is condensed to fit its place and
   recorded in `F.labels` for right-click Rename and the pseudo-locale check. `say(key, params)`.
+- Layout (B19): `face.part(name, host)` shows one part of the face (views.js `PARTS`) in a panel, copied from
+  the face's room after each frame; the pointer is mapped back, so every control works in a part. `setAway(ids)`
+  leaves those buttons' slots empty (moved to a toolbar or the tray); `route({press, alt})` lets the layout say
+  what a face button runs. The chin's buttons are drawn by the layout into `chinDock`. The LCD flags are spaced
+  six pixels a letter (the gift's rule) whenever the words fit that way, so the Hi-Fi Rack matches the B02 shots.

@@ -16,6 +16,10 @@ export function createGestures(X) {
 
   /** The labels menu for the word under the pointer (B14). @param {MouseEvent} ev @returns {Intent} */
   function rename(ev) {
+    const h = hitAt(at(ev));
+    /* B19: a face button given a right-click command in edit mode runs it */
+    const alt = h && h.k === 'btn' ? X.buttonAlt?.(h.id) : null;
+    if (alt) return alt;
     const l = X.prims.labelAt(at(ev));
     return l ? { id: 'labels.menu', args: { key: l.key, x: ev.clientX, y: ev.clientY } } : null;
   }
@@ -26,7 +30,8 @@ export function createGestures(X) {
     if (!h) return null;
     if (h.k === 'btn') {
       if (h.id === 'ab') return { id: 'face.ab', args: true };
-      return BUTTONS[h.id] ? { id: BUTTONS[h.id] } : null;
+      /* B19: the layout says what a face button does (its command, or a sequence) */
+      return X.buttonPress?.(h.id) || (BUTTONS[h.id] ? { id: BUTTONS[h.id] } : null);
     }
     if (h.k === 'dir') return { id: 'face.open-folder', args: h.id };
     if (h.k === 'back') return { id: 'face.open-folder', args: null };

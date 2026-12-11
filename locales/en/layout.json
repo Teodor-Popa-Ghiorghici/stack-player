@@ -1,0 +1,154 @@
+{
+  "cmd": {
+    "edit": "Edit the layout",
+    "close": "Leave edit mode",
+    "preset": "Wear a layout",
+    "press": "Press a toolbar button",
+    "alt": "Right-click a toolbar button",
+    "select": "Select a button to edit",
+    "move": "Move a button",
+    "hide": "Hide a button",
+    "add": "Add a button",
+    "set": "Change a button",
+    "relabel": "Rename a button",
+    "reset-button": "Reset a button",
+    "reset-all": "Reset the layout",
+    "undo": "Undo a layout change",
+    "redo": "Redo a layout change",
+    "resize": "Resize panels",
+    "tab": "Show a tab",
+    "profile-save": "Save a profile",
+    "profile-apply": "Wear a profile",
+    "profile-delete": "Delete a profile",
+    "queue-play": "Play from the queue"
+  },
+  "cmdPreset": {
+    "hifi-rack": "Layout: Hi-Fi Rack",
+    "minimal": "Layout: Minimal",
+    "lyrics-first": "Layout: Lyrics First",
+    "library-manager": "Layout: Library Manager",
+    "turntable": "Layout: Turntable",
+    "cassette-deck": "Layout: Cassette Deck",
+    "pocket": "Layout: Pocket",
+    "big-screen": "Layout: Big Screen"
+  },
+  "preset": {
+    "hifi-rack": "Hi-Fi Rack",
+    "minimal": "Minimal",
+    "lyrics-first": "Lyrics First",
+    "library-manager": "Library Manager",
+    "turntable": "Turntable",
+    "cassette-deck": "Cassette Deck",
+    "pocket": "Pocket",
+    "big-screen": "Big Screen"
+  },
+  "panel": {
+    "rack": "Rack",
+    "transport": "Transport",
+    "art": "Disc",
+    "nowplaying": "Now playing",
+    "lyrics": "Lyrics",
+    "queue": "Queue",
+    "library": "Library",
+    "eq": "Equaliser",
+    "meters": "Meters",
+    "spectrum": "Spectrum",
+    "waveform": "Position"
+  },
+  "wrench": {
+    "label": "LAYOUT",
+    "title": "Edit the layout: move, rename and repoint buttons (Ctrl+Shift+L)"
+  },
+  "edit": {
+    "title": "Edit the layout",
+    "preset": "Layout",
+    "undo": "Undo",
+    "redo": "Redo",
+    "resetAll": "Reset all",
+    "done": "Done",
+    "hint": "Drag a button to another toolbar or onto the face. Click a button to change it. Drag the yellow borders to resize panels.",
+    "none": "Click a button to change it.",
+    "hide": "Hide",
+    "reset": "Reset this button"
+  },
+  "tray": {
+    "hidden": "Hidden buttons",
+    "empty": "None",
+    "commands": "Commands without a button"
+  },
+  "profile": {
+    "title": "Profiles (theme, layout and keys)",
+    "name": "Profile name",
+    "save": "Save",
+    "wear": "Wear",
+    "delete": "Delete"
+  },
+  "field": {
+    "label": "Label",
+    "none": "(none)",
+    "cmd": "Press runs",
+    "alt": "Right-click",
+    "then": "Then runs",
+    "shape": "Shape",
+    "fill": "Fill",
+    "texture": "Texture",
+    "icon": "Icon",
+    "width": "Width",
+    "where": "Sits in"
+  },
+  "shape": {
+    "square": "Square",
+    "round": "Round",
+    "pill": "Pill"
+  },
+  "fill": {
+    "metal": "Metal",
+    "accent": "Accent",
+    "glass": "Glass",
+    "dark": "Dark",
+    "danger": "Warning"
+  },
+  "texture": {
+    "none": "Plain",
+    "brushed": "Brushed",
+    "grain": "Grain",
+    "lines": "Lines"
+  },
+  "icon": {
+    "none": "None",
+    "play": "Play",
+    "pause": "Pause",
+    "stop": "Stop",
+    "prev": "Previous",
+    "next": "Next",
+    "shuffle": "Shuffle",
+    "repeat": "Repeat",
+    "eq": "Equaliser",
+    "heart": "Heart",
+    "star": "Star",
+    "list": "List",
+    "mic": "Note",
+    "disc": "Disc",
+    "folder": "Folder",
+    "search": "Search"
+  },
+  "bar": {
+    "tray": "The tray (hidden)",
+    "face": "The face",
+    "chin": "The chin",
+    "main": "Main toolbar",
+    "other": "Toolbar {id}"
+  },
+  "note": {
+    "refused": "That cannot be done: {why}",
+    "profileSaved": "Profile saved: {name}",
+    "profileWorn": "Wearing profile {name}"
+  },
+  "lyrics": {
+    "none": "Lyrics appear here when the playing song has them."
+  },
+  "queue": {
+    "empty": "The queue is empty.",
+    "row": "{title} · {artist}"
+  }
+}

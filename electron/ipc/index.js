@@ -9,6 +9,7 @@ import { registerDialogIpc } from './dialog.js';
 import { registerLabelsIpc } from './labels.js';
 import { registerThemeIpc } from './theme.js';
 import { registerPlaylistsIpc } from './playlists.js';
+import { registerLayoutIpc } from './layout.js';
 
 export function registerIpc() {
   registerAppIpc();
@@ -21,4 +22,5 @@ export function registerIpc() {
   registerLabelsIpc();
   registerThemeIpc();
   registerPlaylistsIpc();
+  registerLayoutIpc();
 }
