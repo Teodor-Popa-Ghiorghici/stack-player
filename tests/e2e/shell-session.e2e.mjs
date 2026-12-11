@@ -1,0 +1,81 @@
+/* B01: crash-safe session and portable mode. */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { writeFileSync, existsSync, mkdtempSync, rmSync, readdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { launch, newProfile, PORTABLE_BASE } from './helpers.mjs';
+import { makeWav } from '../../src/main/app/wav-fixture.js';
+
+/** @param {import('playwright').Page} page */
+const shellState = (page) =>
+  page
+    .waitForFunction(() => /** @type {any} */ (window).__stack?.shell, null, { timeout: 15000 })
+    .then(() => page.evaluate(() => /** @type {any} */ (window).__stack.shell()));
+
+test('kill -9 then relaunch restores queue, track and position within 2 s', async () => {
+  const profile = newProfile();
+  const a = join(profile, 'a.wav');
+  const b = join(profile, 'b.wav');
+  writeFileSync(a, makeWav({ seconds: 5 }));
+  writeFileSync(b, makeWav({ seconds: 60 }));
+  const first = await launch({ profile, args: [a, b] });
+  await shellState(first.page);
+  await first.page.evaluate(() => /** @type {any} */ (window).__stack.run('shell.next'));
+  await first.page.evaluate(() => /** @type {any} */ (window).__stack.run('shell.volume', 0.5));
+  await first.page.waitForTimeout(3300);
+  const before = await shellState(first.page);
+  first.app.process().kill('SIGKILL');
+  await new Promise((r) => first.app.process().once('exit', r));
+
+  const t0 = Date.now();
+  const second = await launch({ profile });
+  try {
+    const after = await shellState(second.page);
+    assert.deepEqual(after.queue, [a, b]);
+    assert.equal(after.index, 1);
+    assert.equal(after.state, 'paused', 'restored paused');
+    assert.equal(after.volume, 0.5);
+    assert.ok(
+      after.pos <= before.pos + 0.1 && before.pos - after.pos <= 2,
+      `position ${after.pos} within 2 s of ${before.pos}`,
+    );
+    assert.ok(Date.now() - t0 < 15000);
+  } finally {
+    await second.app.close();
+  }
+});
+
+test('portable mode keeps everything in ./data and nothing in the OS profile', async () => {
+  const marker = join(PORTABLE_BASE, 'portable');
+  const data = join(PORTABLE_BASE, 'data');
+  const fakeHome = mkdtempSync(join(tmpdir(), 'stack-home-'));
+  const appData = join(fakeHome, 'appdata');
+  assert.ok(!existsSync(marker), 'no stray portable marker before the test');
+  writeFileSync(marker, '');
+  try {
+    const { app, page } = await launch({
+      env: {
+        STACK_USER_DATA: '',
+        HOME: fakeHome,
+        XDG_CONFIG_HOME: appData,
+        APPDATA: appData,
+        LOCALAPPDATA: join(fakeHome, 'local'),
+      },
+    });
+    try {
+      await shellState(page);
+      await page.evaluate(() => /** @type {any} */ (window).__stack.run('shell.volume', 0.25));
+    } finally {
+      await app.close();
+    }
+    assert.ok(existsSync(join(data, 'settings.json')), 'settings written beside the exe');
+    assert.ok(existsSync(join(data, 'logs', 'stack.log')), 'log written beside the exe');
+    const leaked = existsSync(appData) ? readdirSync(appData) : [];
+    assert.deepEqual(leaked, [], 'nothing in the OS app-data folder');
+  } finally {
+    rmSync(marker, { force: true });
+    rmSync(data, { recursive: true, force: true });
+    rmSync(fakeHome, { recursive: true, force: true });
+  }
+});

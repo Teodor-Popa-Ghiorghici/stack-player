@@ -4,3 +4,7 @@ node_modules/
 /fixtures/
 *.log
 .DS_Store
+
+# B01: portable-mode marker and data folder (e2e creates and removes them)
+/portable
+/data/
