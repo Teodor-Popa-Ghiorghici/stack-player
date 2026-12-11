@@ -47,7 +47,7 @@ test('offline, sandboxed, locked to stack://app/, settings persist', async () =>
     }));
     assert.equal(sec.require, 'undefined');
     assert.equal(sec.process, 'undefined');
-    assert.equal(sec.bridge, 'dialog,keys,labels,layout,library,log,platform,playlists,quit,settings,shell,testMode,theme,version');
+    assert.equal(sec.bridge, 'a11y,dialog,keys,labels,layout,library,log,platform,playlists,quit,settings,shell,testMode,theme,version');
     assert.ok(sec.frozen);
 
     const csp = await page.evaluate(async () =>

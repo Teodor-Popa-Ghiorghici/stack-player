@@ -1,6 +1,7 @@
 /* Sandboxed preload (must be CommonJS). The renderer gets this explicit, frozen
    surface and nothing else. New areas add one namespace each, additively. */
 const { contextBridge, ipcRenderer } = require('electron');
+const { webFrame } = require('electron');
 
 const cfg = ipcRenderer.sendSync('stack:app:config');
 
@@ -76,6 +77,10 @@ contextBridge.exposeInMainWorld(
     layout: Object.freeze({
       load: () => ipcRenderer.invoke('stack:layout:load'),
       save: (all) => ipcRenderer.invoke('stack:layout:save', all),
+    }),
+    /* B22: the UI scale is the window's own zoom, so canvases and layout stay sharp */
+    a11y: Object.freeze({
+      zoom: (f) => webFrame.setZoomFactor(Math.max(0.75, Math.min(2, Number(f) || 1))),
     }),
   }),
 );

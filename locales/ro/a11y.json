@@ -1,0 +1,46 @@
+{
+  "cmd": {
+    "scale-up": "Interfață mai mare",
+    "scale-down": "Interfață mai mică",
+    "scale-reset": "Interfață la mărimea normală",
+    "tab-key": "Tasta Tab mută focusul (oprit: comută între player și bibliotecă)",
+    "motion": "Mai puțină mișcare",
+    "announce": "Anunță schimbarea piesei"
+  },
+  "region": {
+    "face": "Comenzile playerului",
+    "shelf": "Raft",
+    "live": "Anunțuri"
+  },
+  "knob": {
+    "eq": "Egalizator {band}",
+    "pre": "Atenuare",
+    "vol": "Volum",
+    "bal": "Balans",
+    "width": "Lățime stereo",
+    "speed": "Viteză",
+    "room": "Cât de mult ecou"
+  },
+  "value": {
+    "db": "{v, number, ::.0} dB",
+    "percent": "{v, number, percent}",
+    "centre": "Centru",
+    "left": "Stânga {v, number, percent}",
+    "right": "Dreapta {v, number, percent}",
+    "speed": "viteză {v, number, percent}",
+    "position": "{pos, duration} din {dur, duration}"
+  },
+  "band": "{hz, number, integer} Hz",
+  "bandK": "{khz, number} kHz",
+  "scrub": "Poziția în disc",
+  "row": {
+    "disc": "{n, number, integer}. {title}{hasArtist, select, yes {, {artist}} other {}}",
+    "dir": "Dosarul {name}, {count, plural, one {# disc} few {# discuri} other {# de discuri}}",
+    "back": "Înapoi la raft"
+  },
+  "search": "Caută pe raft",
+  "announce": {
+    "track": "Acum se aude: {title}{hasArtist, select, yes {, de {artist}} other {}}",
+    "scale": "Interfață la {v, number, integer} %"
+  }
+}
