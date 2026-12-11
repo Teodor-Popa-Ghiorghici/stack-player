@@ -235,6 +235,7 @@ export function createLegacyEngine(o = {}) {
         if (i < 0 || i >= q.length) return;
         q.splice(i, 1);
         if (i < idx) idx--;
+        if (idx >= q.length) idx = q.length - 1;
         upNext = -1;
         emitQueue();
       },

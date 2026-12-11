@@ -19,7 +19,7 @@ const hash = (s) => {
 };
 /** @param {string} p */
 const dirOf = (p) => {
-  const s = p.split('/');
+  const s = p.split(/[\\/]/);
   return s.length > 1 ? s[s.length - 2] : '';
 };
 
