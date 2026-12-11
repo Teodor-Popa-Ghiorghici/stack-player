@@ -1,6 +1,7 @@
 /* B16: the playlist methods the library service adds (service.js spreads them in;
-   methods.js and the renderer's client list them). Changes emit 'changed' so open
-   lists, the sidebar and smart playlists redraw; `playlists: true` says which kind. */
+   methods.js lists them). Changes emit 'playlists' ({tracks: true} when plays or ratings
+   changed), not 'changed': open lists and smart playlists redraw, but the face's shelf,
+   which reloads every track on 'changed', is left alone. */
 import { playlistStore } from './store.js';
 import { playlistReads } from './reads.js';
 import { playlistFiles } from './files.js';
@@ -8,7 +9,7 @@ export { PLAYLIST_METHODS } from './methods.js';
 
 /** @typedef {import('../db.js').Db} Db */
 
-/** @param {Db} db @param {{emit?: (event: 'changed', data: any) => void, now?: () => number}} [o] */
+/** @param {Db} db @param {{emit?: (event: any, data: any) => void, now?: () => number}} [o] */
 export function playlistMethods(db, o = {}) {
   const now = o.now || Date.now;
   const emit = o.emit || (() => {});
@@ -16,7 +17,7 @@ export function playlistMethods(db, o = {}) {
   const reads = playlistReads(db, store, now);
   const files = playlistFiles(db, store, reads);
   /** @template T @param {T} r @param {boolean} [tracks] did tracks' data change (plays, ratings) */
-  const changed = (r, tracks = false) => (emit('changed', { added: 0, removed: 0, updated: tracks ? 1 : 0, playlists: true }), r);
+  const changed = (r, tracks = false) => (emit('playlists', { tracks }), r);
 
   return {
     plList: store.rows,

@@ -47,7 +47,7 @@ test('smart playlist "rated 4+, not played in 90 days" follows plays and ratings
     assert.ok(play > 0);
     assert.ok(!titles().includes(ids[2]));
     assert.equal(pm.plTracks(id).total, 5);
-    assert.ok(events.some(([e, d]) => e === 'changed' && d.updated === 1), 'a play tells open lists to redraw');
+    assert.ok(events.some(([e, d]) => e === 'playlists' && d.tracks), 'a play tells open lists to redraw');
     /* time passes: 91 days later it is forgotten again */
     now += 91 * DAY;
     assert.equal(pm.plTracks(id).total, 6);

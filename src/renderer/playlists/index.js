@@ -92,6 +92,8 @@ export function mountPlaylists(o) {
   const log = createListeningLog({ engine: o.engine, settings: o.settings, api: P.api, log: o.bridge.log });
   offs.push(o.engine.events.on('track', () => bar?.draw()));
 
+  /** @type {(() => void) | null} */
+  let offLib = null;
   return {
     P,
     log,
@@ -100,10 +102,19 @@ export function mountPlaylists(o) {
       const L = o.ui();
       const bottom = L?.root.querySelector('.lb-bottom');
       if (bottom && !bar) bar = createBar(P, /** @type {HTMLElement} */ (bottom));
+      /* playlist edits, plays and ratings: redraw the lists (smart ones are live), not the face */
+      /** @type {ReturnType<typeof setTimeout> | undefined} */
+      let later;
+      offLib?.();
+      offLib = /** @type {any} */ (o.library().events).on('playlists', () => {
+        clearTimeout(later);
+        later = setTimeout(() => void P.redraw(), 250);
+      });
       return P.redraw();
     },
     destroy() {
       offs.forEach((f) => f());
+      offLib?.();
       log.destroy();
       P.transport.destroy();
     },

@@ -13,7 +13,7 @@ import { editor } from './edits.js';
 import { toSlash, isUnder } from '../../shared/library-model/paths.js';
 import { playlistMethods } from './playlists/index.js';
 
-/** @typedef {(event: 'changed' | 'scan', data: any) => void} Emit */
+/** @typedef {(event: 'changed' | 'scan' | 'playlists', data: any) => void} Emit */
 
 /**
  * @param {{dir: string, emit?: Emit, workers?: number, watchDelay?: number, log?: (lvl: string, msg: string, data?: object) => void}} o
