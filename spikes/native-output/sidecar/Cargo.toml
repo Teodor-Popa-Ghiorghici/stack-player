@@ -1,0 +1,21 @@
+[package]
+name = "stack-out"
+version = "0.0.1"
+edition = "2021"
+publish = false
+description = "B08 spike: bit-perfect output sidecar for The Stack (throwaway)"
+
+[dependencies]
+
+[target.'cfg(target_os = "linux")'.dependencies]
+alsa = "0.12"
+
+[target.'cfg(windows)'.dependencies]
+wasapi = "0.28"
+
+[profile.release]
+opt-level = 3
+lto = true
+strip = true
+codegen-units = 1
+panic = "abort"
