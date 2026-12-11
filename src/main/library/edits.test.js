@@ -84,3 +84,22 @@ test('autosort moves files into genre folders, keeps ids, and moves back', async
     await s.done();
   }
 });
+
+test('an edit keeps sort tags it does not touch; an artist edit carries a derived album artist; undo is exact; .. is refused', async () => {
+  const s = await setup(10);
+  try {
+    const t = s.lib.tracks({ limit: 1 }).items[0];
+    const db = /** @type {any} */ (s.lib);
+    const before = s.lib.artists().items.map((a) => a.name);
+    const u1 = db.edit([t.id], { genre: 'Other' });
+    const u2 = db.edit([t.id], { artist: 'Renamed Artist' });
+    assert.ok(s.lib.artists().items.some((a) => a.name === 'Renamed Artist'), 'the artists view follows the artist edit');
+    db.unedit(u2);
+    db.unedit(u1);
+    assert.deepEqual(s.lib.artists().items.map((a) => a.name), before);
+    const r = await s.lib.moveFiles([{ id: t.id, from: t.path, to: `${s.music}/../outside/x.mp3` }]);
+    assert.equal(r.failed[0].error, 'bad folder name');
+  } finally {
+    await s.done();
+  }
+});

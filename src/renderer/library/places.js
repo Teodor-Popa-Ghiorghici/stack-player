@@ -54,7 +54,7 @@ const once = (fn) => {
  * @param {string} id
  * @param {{lib: import('../../contracts/library.js').Library, t: (k: string, p?: any) => string,
  *   sort: () => {sort: import('../../contracts/library.js').SortKey, desc: boolean},
- *   queue: () => Track[]}} d
+ *   queue: () => Track[], roots?: () => string[]}} d
  * @returns {Place}
  */
 export function placeFor(id, d) {
@@ -163,7 +163,8 @@ function folderPlace(id, path, d) {
     id,
     title: path ? path.slice(path.lastIndexOf('/') + 1) || path : d.t('library:place.folders'),
     subtitle: path || undefined,
-    parent: path ? (parentOf(path) ? `folder:${parentOf(path)}` : 'folders') : null,
+    /* a library folder's Back is the folders list, never its parent on disk */
+    parent: path ? (parentOf(path) && !(d.roots?.() || []).includes(path) ? `folder:${parentOf(path)}` : 'folders') : null,
     layout: path ? 'table' : 'list',
     sortable: !!path,
     query: path ? { folder: path } : undefined,
@@ -185,7 +186,7 @@ function folderPlace(id, path, d) {
  * @param {string} id @param {string} text @param {Parameters<typeof placeFor>[1]} d @returns {Place} */
 function searchPlace(id, text, d) {
   const res = once(async () => {
-    const r = await d.lib.search(text, 300);
+    const r = await d.lib.search(text, 200);
     /** @type {Item[]} */
     const out = [];
     /* a few artists and albums on top, so the tracks are on the first screen too */

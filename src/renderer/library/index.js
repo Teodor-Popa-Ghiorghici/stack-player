@@ -56,6 +56,7 @@ export function mountLibrary(o) {
       t,
       sort: sortOf,
       queue: () => engine.queue.list().slice(engine.queue.index() + 1),
+      roots: () => side.roots(),
     },
     onChange: () => {
       bars.setPicked(count(view.selection()));
@@ -76,6 +77,10 @@ export function mountLibrary(o) {
     pickFiles: o.pickFiles,
     setTab: o.setTab,
     showing: () => root.style.display !== 'none',
+    typing: () => {
+      const a = document.activeElement;
+      return !!a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT');
+    },
     /** Picked rows as tracks; the keyboard's row when nothing is picked. */
     async pickedTracks() {
       let items = await view.picked();

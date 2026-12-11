@@ -12,6 +12,10 @@ import { el, cmdButton } from './dom.js';
 /** @typedef {import('./places.js').Place} Place */
 
 const ROW_H = 28;
+/** @param {Item | undefined} it */
+const keyOf = (it) =>
+  !it ? '' : it.type === 'track' ? `t${it.track.id}` : it.type === 'album' ? `a${it.album.id}` : it.type === 'artist' ? `r${it.artist.id}`
+    : it.type === 'facet' ? `f${it.facet.key}` : it.type === 'folder' ? `d${it.folder.path}` : `c${it.disc}`;
 const TILE_H = 236;
 
 /**
@@ -147,15 +151,32 @@ export function createView(o) {
       if (to) open(to, { push: false });
     },
     /** The data changed under the place: reload its rows, keep scroll and selection. */
-    reload() {
-      const s = selection;
-      const f = focus;
-      open(place.id, { push: false, keep: true });
-      selection = s;
-      focus = f;
-      pager.ready().then(() => {
+    /** @param {string} [to] another place with the same layout (the next search keystroke) */
+    reload(to) {
+      /* the new rows load beside the old ones and swap in at once: the list keeps its
+         height, so the scroll stays where it was */
+      const id = to || place.id;
+      const from = place.id;
+      const fresh = placeFor(id, o.deps);
+      const next = createPager({ fetch: fresh.fetch });
+      const was = sel.indices(selection, 200).map((i) => /** @type {[number, string]} */ ([i, keyOf(pager.get(i))]));
+      if (to && to !== from) selection = sel.empty();
+      return next.ready().then(async () => {
+        if (place.id !== from) return;
+        place = fresh;
+        if (to && to !== from) scroller.scrollTop = 0;
+        pager = next;
+        pager.onChange(() => list?.refresh());
+        /* the picks stay only if the same rows are still under them */
+        if (was.length) {
+          await pager.ensure(was[0][0], was[was.length - 1][0] + 1);
+          if (!was.every(([i, k]) => keyOf(pager.get(i)) === k)) selection = sel.empty();
+        }
         selection = sel.clamp(selection, total());
-        repaint();
+        if (focus >= total()) focus = -1;
+        list?.refresh();
+        o.onChange();
+        buildHead();
       });
     },
     rebuild: build,

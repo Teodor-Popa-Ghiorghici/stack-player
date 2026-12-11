@@ -143,9 +143,23 @@ export function createLibraryService(o) {
       const r = /** @type {any} */ (db.prepare('SELECT stars FROM ratings WHERE track_id = ?').get(Number(id)));
       return { plays: p.n, lastPlayed: p.last ?? null, rating: r?.stars ?? null };
     },
-    edit: ed.edit,
-    unedit: ed.unedit,
-    label: ed.label,
+    /** @param {string[]} ids @param {import('./edits.js').InfoFields} f */
+    edit(ids, f) {
+      const r = ed.edit(ids, f);
+      emit('changed', { added: 0, removed: 0, updated: r.length });
+      return r;
+    },
+    /** @param {import('./edits.js').EditUndo[]} list */
+    unedit(list) {
+      ed.unedit(list);
+      emit('changed', { added: 0, removed: 0, updated: list.length });
+    },
+    /** @param {string[]} ids @param {string} name @param {boolean} on */
+    label(ids, name, on) {
+      const r = ed.label(ids, name, on);
+      emit('changed', { added: 0, removed: 0, updated: r.length });
+      return r;
+    },
     facets: ed.facets,
     labelsOf: ed.labelsOf,
     info: ed.info,

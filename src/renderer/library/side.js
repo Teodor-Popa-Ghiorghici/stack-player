@@ -27,11 +27,14 @@ export function createSide(o) {
   const heading = (key) => el('h4', null, o.t(`library:side.${key}`));
 
   let gen = 0;
+  /** @type {string[]} the library folders, as the sidebar last read them */
+  let rootPaths = [];
   async function render() {
     const g = ++gen;
     const lib = o.lib();
     const [labels, roots] = await Promise.all([lib.facets ? lib.facets('label').catch(() => []) : [], lib.folders().catch(() => [])]);
     if (g !== gen) return;
+    rootPaths = roots.map((f) => f.path);
     const kids = [heading('library'), ...VIEWS.map((v) => entry(v, o.t(`library:place.${v}`)))];
     kids.push(heading('sources'), ...SOURCES.map((s) => entry(s, o.t(`library:place.${s}`), s === 'queue' ? o.queued() : null)));
     if (labels.length) kids.push(heading('labels'), ...labels.map((l) => entry(`label:${l.key}`, l.name, l.trackCount)));
@@ -51,5 +54,5 @@ export function createSide(o) {
     if (droppable(placeOf(ev))) ev.preventDefault();
   });
   root.addEventListener('drop', (ev) => commands.run('library.drop', placeOf(ev)));
-  return { root, render, mark };
+  return { root, render, mark, roots: () => rootPaths };
 }

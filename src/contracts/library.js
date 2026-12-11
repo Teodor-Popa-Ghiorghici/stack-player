@@ -11,6 +11,7 @@ import { createBus } from './events.js';
  * @property {string} artist
  * @property {string} album
  * @property {string} [albumArtist]
+ * @property {string} [albumId]   B10: the Album id it belongs to
  * @property {number} [trackNo]
  * @property {number} [discNo]
  * @property {number} [year]

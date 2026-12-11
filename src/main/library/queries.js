@@ -23,7 +23,7 @@ const ORDER = /** @type {Record<string, string>} */ ({
   plays: '(SELECT COUNT(*) FROM plays p WHERE p.track_id = t.id), t.id',
 });
 
-const TRACK_COLS = `t.id, t.path, t.title, t.artist, t.album, t.album_artist, t.track_no, t.disc_no,
+const TRACK_COLS = `t.id, t.album_key, t.path, t.title, t.artist, t.album, t.album_artist, t.track_no, t.disc_no,
   t.year, t.genre, t.duration, t.codec, t.sample_rate, t.bit_depth, t.channels, t.cover_id,
   r.stars, g.track_gain, g.track_peak, g.album_gain, g.album_peak`;
 const TRACK_FROM = `tracks t LEFT JOIN ratings r ON r.track_id = t.id LEFT JOIN replaygain g ON g.track_id = t.id`;
@@ -33,6 +33,8 @@ export function toTrack(r) {
   /** @type {Track} */
   const t = { id: String(r.id), path: r.path, title: r.title, artist: r.artist, album: r.album, duration: r.duration };
   if (r.album_artist && r.album_artist !== r.artist) t.albumArtist = r.album_artist;
+  /* B10: the album a track is in, for the album editor */
+  if (r.album_key) t.albumId = r.album_key;
   if (r.track_no != null) t.trackNo = r.track_no;
   if (r.disc_no != null) t.discNo = r.disc_no;
   if (r.year != null) t.year = r.year;

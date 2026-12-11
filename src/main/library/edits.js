@@ -11,7 +11,7 @@ import { toSlash, folderOf, nameOf, isUnder } from '../../shared/library-model/p
 /** @typedef {import('./db.js').Db} Db */
 /** @typedef {{title?: string, artist?: string, album?: string, albumArtist?: string, genre?: string, year?: number | null,
  *   trackNo?: number | null, discNo?: number | null, composer?: string}} InfoFields */
-/** @typedef {{id: string, before: InfoFields, edit: string | null}} EditUndo */
+/** @typedef {{id: string, before: InfoFields, edit: string | null, raw: any[]}} EditUndo */
 /** @typedef {{id: string, from: string, to: string}} Move */
 
 const FIELDS = ['title', 'artist', 'album', 'albumArtist', 'genre', 'year', 'trackNo', 'discNo', 'composer'];
@@ -48,19 +48,27 @@ export function editor(db, roots) {
     year: r.year, trackNo: r.track_no, discNo: r.disc_no, composer: JSON.parse(r.extra || '{}').composer || '',
   });
 
-  /** Writes fields onto a row, keys and search text included. @param {any} r @param {InfoFields} f */
+  /** Writes fields onto a row, keys and search text included. Sort keys change only with
+   * the field they sort (a genre edit keeps a SORTARTIST tag's order). An album artist that
+   * the scanner took from the artist follows an artist edit.
+   * @param {any} r @param {InfoFields} f */
   function apply(r, f) {
     const v = { ...valuesOf(r), ...f };
+    if ('artist' in f && !('albumArtist' in f) && r.album_artist === r.artist) v.albumArtist = v.artist;
     const extra = { ...JSON.parse(r.extra || '{}') };
     if (v.composer) extra.composer = v.composer;
     else delete extra.composer;
     const albumArtist = v.albumArtist || v.artist || '';
-    upd.run(v.title || nameOf(r.path), v.artist || '', v.album || '', albumArtist, v.genre || null, v.year ?? null, v.trackNo ?? null,
+    const title = v.title || nameOf(r.path);
+    upd.run(title, v.artist || '', v.album || '', albumArtist, v.genre || null, v.year ?? null, v.trackNo ?? null,
       v.discNo ?? null, JSON.stringify(extra), albumKey(albumArtist, v.album || '', r.folder), artistKey(albumArtist),
-      sortKey(v.title || nameOf(r.path)), sortKey(albumArtist), sortKey(v.album || ''), r.id);
+      'title' in f ? sortKey(title) : r.sort_title,
+      albumArtist !== r.album_artist ? sortKey(albumArtist) : r.sort_artist,
+      'album' in f && v.album !== r.album ? sortKey(v.album || '') : r.sort_album, r.id);
     ftsDel.run(r.id);
     fts.run(r.id, fold([v.title, v.artist, v.album, albumArtist !== v.artist ? albumArtist : '', v.composer, nameOf(r.path)].filter(Boolean).join(' ')), String(r.id));
   }
+  const restoreRaw = db.prepare('UPDATE tracks SET album_artist = ?, album_key = ?, artist_key = ?, sort_title = ?, sort_artist = ?, sort_album = ? WHERE id = ?');
 
   return {
     /** @param {string[]} ids @param {InfoFields} fields @returns {EditUndo[]} */
@@ -74,7 +82,10 @@ export function editor(db, roots) {
           if (!r) continue;
           const prev = /** @type {any} */ (getEdit.get(r.id))?.fields ?? null;
           const all = valuesOf(r);
-          undo.push({ id: String(r.id), before: Object.fromEntries(Object.keys(f).map((k) => [k, /** @type {any} */ (all)[k]])), edit: prev });
+          undo.push({
+            id: String(r.id), before: Object.fromEntries(Object.keys(f).map((k) => [k, /** @type {any} */ (all)[k]])), edit: prev,
+            raw: [r.album_artist, r.album_key, r.artist_key, r.sort_title, r.sort_artist, r.sort_album],
+          });
           putEdit.run(r.id, JSON.stringify({ ...JSON.parse(prev || '{}'), ...f }));
           apply(r, f);
         }
@@ -89,6 +100,8 @@ export function editor(db, roots) {
           const r = /** @type {any} */ (getRow.get(Number(u.id)));
           if (!r) continue;
           apply(r, clean(u.before));
+          /* exactly as it was: keys and sort order from the tags, not recomputed */
+          if (Array.isArray(u.raw) && u.raw.length === 6) restoreRaw.run(...u.raw, r.id);
           if (u.edit) putEdit.run(r.id, u.edit);
           else delEdit.run(r.id);
         }
@@ -146,7 +159,7 @@ export function editor(db, roots) {
       for (const m of moves) {
         const r = /** @type {any} */ (getRow.get(Number(m.id)));
         const to = toSlash(m.to);
-        const error = !r ? 'no such track' : toSlash(r.path) !== toSlash(m.from) ? 'track moved since' : !rs.some((root) => isUnder(to, root)) ? 'outside the library folders' : '';
+        const error = to.split('/').some((x) => x === '..' || x === '.') ? 'bad folder name' : !r ? 'no such track' : toSlash(r.path) !== toSlash(m.from) ? 'track moved since' : !rs.some((root) => isUnder(to, root)) ? 'outside the library folders' : '';
         if (error) {
           failed.push({ id: m.id, error });
           continue;

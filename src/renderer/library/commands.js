@@ -13,7 +13,8 @@ const NAV = /** @type {Record<string, string>} */ ({ down: 'ArrowDown', up: 'Arr
 /** @param {import('../../contracts/commands.js').Commands} commands @param {LibraryUi} L @returns {(() => void)[]} */
 export function registerLibraryCommands(commands, L) {
   const { view, engine, settings } = L;
-  const showing = () => L.showing() && !L.dialogs.isOpen();
+  /* a Ctrl key typed into the search box belongs to the box (Ctrl+Z, Ctrl+A) */
+  const showing = () => L.showing() && !L.dialogs.isOpen() && !L.typing();
   /** @type {(() => void)[]} */
   const offs = [];
   /** @param {Omit<import('../../contracts/commands.js').CommandSpec, 'labelKey'>} spec */
@@ -80,6 +81,8 @@ export function registerLibraryCommands(commands, L) {
       const cur = view.place().id;
       if (!cur.startsWith('search:')) beforeSearch = cur;
       if (!q) return view.open(beforeSearch || 'albums', { push: false });
+      /* the next keystroke swaps the rows in place: no rebuild, no flash */
+      if (cur.startsWith('search:')) return view.reload(`search:${q}`);
       return view.open(`search:${q}`, { push: false });
     },
   });
@@ -191,10 +194,10 @@ export function registerLibraryCommands(commands, L) {
     run: (key) => {
       if (settings.get('library.sort') === key) settings.set('library.desc', !settings.get('library.desc'));
       else settings.set('library.sort', key), settings.set('library.desc', false);
-      view.reload();
+      view.open(view.place().id, { push: false });
     },
   });
-  reg({ id: 'library.reverse', run: () => (settings.set('library.desc', !settings.get('library.desc')), view.reload()) });
+  reg({ id: 'library.reverse', run: () => (settings.set('library.desc', !settings.get('library.desc')), view.open(view.place().id, { push: false })) });
   reg({
     id: 'library.toggle-column',
     hidden: true,

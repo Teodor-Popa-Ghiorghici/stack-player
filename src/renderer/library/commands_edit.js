@@ -13,7 +13,8 @@ const NUM = new Set(['year', 'trackNo', 'discNo']);
 
 /** @param {import('../../contracts/commands.js').Commands} commands @param {LibraryUi} L @returns {(() => void)[]} */
 export function registerEditCommands(commands, L) {
-  const showing = () => L.showing() && !L.dialogs.isOpen();
+  /* a Ctrl key typed into the search box belongs to the box (Ctrl+Z, Ctrl+A) */
+  const showing = () => L.showing() && !L.dialogs.isOpen() && !L.typing();
   /** @type {(() => void)[]} */
   const offs = [];
   /** @param {Omit<import('../../contracts/commands.js').CommandSpec, 'labelKey'>} spec */
@@ -72,11 +73,13 @@ export function registerEditCommands(commands, L) {
       const [kind, id] = splitId(L.view.place().id);
       const picked = kind === 'album' ? [] : await L.pickedTracks();
       const albumId = kind === 'album' ? id : null;
-      const albums = new Set(picked.map((t) => `${t.albumArtist || t.artist}\u0000${t.album}`));
-      const t = albumId ? (await L.lib().tracks({ albumId, limit: 5000 })).items : albums.size === 1 ? (await L.lib().search(picked[0].album, 500)).tracks.filter((x) => x.album === picked[0].album && (x.albumArtist || x.artist) === (picked[0].albumArtist || picked[0].artist)) : picked;
+      const ids = [...new Set(picked.map((x) => x.albumId).filter(Boolean))];
+      const one = albumId || (ids.length === 1 ? ids[0] : null);
+      const t = one ? (await L.lib().tracks({ albumId: one, limit: 5000 })).items : picked;
       if (none(t)) return;
       const ch = await form(t, ALBUM, L.t('library:edit.albumTitle'));
       if (ch) await saveInfo(t, ch);
+      /* the album's id follows its name and artist: its old page would be empty */
       if (albumId && ch && Object.keys(ch).length) L.view.open('albums', { push: false });
     },
   });
