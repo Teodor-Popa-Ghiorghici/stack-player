@@ -50,7 +50,7 @@ test('hand-made APO file: spacing, comments, CRLF, OFF, k suffix, BW, unknown ty
   assert.equal(eq.bands.length, 5);
   assert.deepEqual(
     eq.warnings.map((w) => w.line),
-    [10, 11],
+    [8, 10, 11],
   );
 });
 
@@ -92,4 +92,13 @@ test('garbage and empty input give no bands and no throw', () => {
   const eq = parseEqApo('hello\nFilter 1: ON PK Gain 3 dB\nFilter 2: ON PK Fc -5 Hz Gain 1 Q 1\n﻿');
   assert.equal(eq.bands.length, 0);
   assert.equal(eq.warnings.length, 3);
+});
+
+test('short numbers and suspicious frequencies', () => {
+  const eq = parseEqApo(
+    'Filter 1: ON PK Fc 1e3 Hz Gain .5 dB Q .5\nFilter 2: ON PK Fc 1,000 Hz Gain 1 dB Q 1',
+  );
+  assert.deepEqual(eq.bands[0], { type: 'peaking', freq: 1000, gain: 0.5, q: 0.5 });
+  assert.equal(eq.bands[1].freq, 1);
+  assert.match(eq.warnings[0].msg, /below 10 Hz/);
 });

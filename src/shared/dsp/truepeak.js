@@ -1,10 +1,11 @@
-/* True peak by 4x oversampling (BS.1770 annex 2), with a longer Kaiser-windowed sinc than
-   the annex's 48 taps so the error stays well inside EBU Tech 3341's +0.2/-0.4 dB.
-   Phase 0 of the filter is a unit impulse, so original samples pass through exactly. */
+/* True peak by oversampling (BS.1770 annex 2 uses 4x and 12 taps per phase). 48 taps per
+   phase keep the interpolator flat to 0.45 fs (20 kHz at 44.1 kHz): with 16 it already
+   lost 1.8 dB there and under-read treble peaks. Phase 0 of the filter is a unit impulse,
+   so original samples pass through exactly. */
 
 export const OVERSAMPLE = 4;
 /** taps per phase; the detector's latency is TAPS / 2 input samples */
-export const TAPS = 16;
+export const TAPS = 48;
 export const LATENCY = TAPS / 2;
 
 /** @param {number} x */
@@ -19,18 +20,21 @@ function besselI0(x) {
   return sum;
 }
 
-/** @returns {Float64Array[]} OVERSAMPLE phases of TAPS coefficients each */
-function design() {
-  const M = OVERSAMPLE * TAPS;
+/**
+ * @param {number} factor
+ * @returns {Float64Array[]} factor phases of TAPS coefficients each
+ */
+function design(factor) {
+  const M = factor * TAPS;
   const c = M / 2;
   const beta = 8;
-  const phases = Array.from({ length: OVERSAMPLE }, () => new Float64Array(TAPS));
+  const phases = Array.from({ length: factor }, () => new Float64Array(TAPS));
   for (let m = 0; m < M; m++) {
-    const t = (m - c) / OVERSAMPLE;
+    const t = (m - c) / factor;
     const sinc = t === 0 ? 1 : Math.sin(Math.PI * t) / (Math.PI * t);
     const r = (m - c) / c;
     const w = besselI0(beta * Math.sqrt(Math.max(0, 1 - r * r))) / besselI0(beta);
-    phases[m % OVERSAMPLE][Math.floor(m / OVERSAMPLE)] = sinc * w;
+    phases[m % factor][Math.floor(m / factor)] = sinc * w;
   }
   /* unity DC gain per phase: a constant signal must not ripple */
   for (const p of phases) {
@@ -40,14 +44,19 @@ function design() {
   return phases;
 }
 
-const PHASES = design();
+/** @type {Map<number, Float64Array[]>} */
+const designs = new Map();
 
 /**
  * Streaming 4x interpolator for one channel. step(x) feeds one input sample and returns
- * the largest absolute value among the 4 interpolated points at positions
- * n - LATENCY + {0, 1/4, 2/4, 3/4}.
+ * the largest absolute value among the interpolated points at positions
+ * n - LATENCY + p / factor, p = 0 .. factor - 1. The meter uses 4x as BS.1770 does; the
+ * limiter uses 8x, whose grid misses a sine's top by at most 0.14 dB instead of 0.54 dB.
+ * @param {number} [factor]
  */
-export function createUpsampler() {
+export function createUpsampler(factor = OVERSAMPLE) {
+  if (!designs.has(factor)) designs.set(factor, design(factor));
+  const PHASES = /** @type {Float64Array[]} */ (designs.get(factor));
   /* doubled ring so the newest TAPS samples are always contiguous: no modulo per tap */
   const hist = new Float64Array(TAPS * 2);
   let pos = 0;
@@ -59,7 +68,7 @@ export function createUpsampler() {
       const base = pos + TAPS; /* newest sample at base, older at base - k */
       pos = (pos + 1) % TAPS;
       let peak = 0;
-      for (let p = 0; p < OVERSAMPLE; p++) {
+      for (let p = 0; p < factor; p++) {
         const h = PHASES[p];
         let y = 0;
         for (let k = 0; k < TAPS; k++) y += h[k] * hist[base - k];

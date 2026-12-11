@@ -119,3 +119,38 @@ test('adversarial noise bursts at +12 dB stay under the ceiling at every setting
     }
   }
 });
+
+/** independent reference: 32x, Hann-tapered sinc over ±64 samples, away from the edges */
+function refPeak(/** @type {Float32Array} */ x) {
+  let m = 0;
+  for (let n = 64; n < x.length - 64; n++)
+    for (let p = 0; p < 32; p++) {
+      let y = 0;
+      for (let k = -64; k <= 64; k++) {
+        const t = p / 32 - k;
+        const s = t === 0 ? 1 : Math.sin(Math.PI * t) / (Math.PI * t);
+        y += x[n + k] * s * (0.5 + 0.5 * Math.cos((Math.PI * t) / 65));
+      }
+      m = Math.max(m, Math.abs(y));
+    }
+  return m;
+}
+
+test('a finer independent meter agrees: treble tones up to 0.45 fs stay under -1 dBTP', () => {
+  const sr = 48000;
+  for (const f of [0.05, 0.23, 0.37, 0.45]) {
+    const x = new Float32Array(9000);
+    for (let n = 0; n < x.length; n++) x[n] = 1.5 * Math.sin(2 * Math.PI * f * n + 0.7);
+    const [y] = run([x], createLimiter({ sampleRate: sr, channels: 1 }));
+    const tp = toDb(refPeak(y.subarray(5000, 6000)));
+    assert.ok(tp <= -1, `${f} fs: ${tp.toFixed(3)} dBTP`);
+  }
+});
+
+test('missing input channels are silence, not a crash', () => {
+  const lim = createLimiter({ sampleRate: 48000, channels: 2 });
+  const out = [new Float32Array(128), new Float32Array(128)];
+  lim.process([], out);
+  lim.process([new Float32Array(128).fill(0.5)], out);
+  assert.ok(out[1].every((v) => v === 0));
+});

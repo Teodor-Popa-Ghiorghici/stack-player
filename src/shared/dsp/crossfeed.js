@@ -66,7 +66,13 @@ export function createCrossfeed(strength, sampleRate) {
      */
     process(left, right) {
       if (!c) return;
-      let [loL, loR, hiL, hiR, xl, xr] = s;
+      /* indexed reads: destructuring a typed array makes an iterator per block */
+      let loL = s[0],
+        loR = s[1],
+        hiL = s[2],
+        hiR = s[3],
+        xl = s[4],
+        xr = s[5];
       for (let n = 0; n < left.length; n++) {
         const l = left[n];
         const r = right[n];

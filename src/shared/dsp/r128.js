@@ -133,7 +133,10 @@ export function createLoudnessMeter(opts) {
         for (let c = 0; c < channels; c++) {
           const x = planar[c];
           const st = z[c];
-          let [s1, s2, h1, h2] = st;
+          let s1 = st[0],
+            s2 = st[1],
+            h1 = st[2],
+            h2 = st[3];
           let sum = 0;
           for (let i = n; i < end; i++) {
             const v = x[i];

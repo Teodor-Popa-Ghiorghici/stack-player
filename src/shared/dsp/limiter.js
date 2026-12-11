@@ -23,15 +23,15 @@ const SLACK = 4;
 /** @param {LimiterOptions} o */
 export function createLimiter(o) {
   const { sampleRate, channels } = o;
-  /* a hair under the ceiling: the box-averaged gain still changes across the few samples
-     that shape an inter-sample peak */
-  const ceiling = Math.pow(10, ((o.ceilingDb ?? -1) - 0.02) / 20);
+  /* under the ceiling by the 8x grid's worst miss (0.14 dB at 0.45 fs) plus a hair for the
+     gain still changing across the samples that shape an inter-sample peak */
+  const ceiling = Math.pow(10, ((o.ceilingDb ?? -1) - 0.16) / 20);
   const L = Math.max(1, Math.round(((o.lookaheadMs ?? 1.5) * sampleRate) / 1000));
   const W = L + 2 * SLACK;
   const latency = TP_LATENCY + L - 1 + SLACK;
   const rel = 1 - Math.exp(-1000 / ((o.releaseMs ?? 80) * sampleRate));
 
-  const ups = Array.from({ length: channels }, () => createUpsampler());
+  const ups = Array.from({ length: channels }, () => createUpsampler(8));
   /* audio delay line per channel */
   const dlen = latency;
   const delay = Array.from({ length: channels }, () => new Float32Array(dlen));
@@ -74,12 +74,15 @@ export function createLimiter(o) {
      * @param {Float32Array[]} output
      */
     process(input, output) {
-      const len = input[0].length;
+      /* a disconnected worklet input arrives as [], a mono source may feed a stereo
+         limiter: missing channels count as silence instead of throwing */
+      const len = output[0].length;
       blockMin = 1;
       for (let n = 0; n < len; n++) {
         let peak = 0;
         for (let c = 0; c < channels; c++) {
-          const p = ups[c].step(input[c][n]);
+          const ic = input[c];
+          const p = ups[c].step(ic ? ic[n] : 0);
           if (p > peak) peak = p;
         }
         const need = peak > ceiling ? ceiling / peak : 1;
@@ -100,7 +103,8 @@ export function createLimiter(o) {
         if (g < blockMin) blockMin = g;
         for (let c = 0; c < channels; c++) {
           const d = delay[c];
-          const x = input[c][n];
+          const ic = input[c];
+          const x = ic ? ic[n] : 0;
           output[c][n] = g === 1 ? d[dpos] : d[dpos] * g;
           d[dpos] = x;
         }

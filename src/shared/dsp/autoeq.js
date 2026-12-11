@@ -24,7 +24,7 @@ const TYPES = {
 };
 
 /* number with optional sign, decimals, exponent; comma decimals from some locales */
-const NUM = '([-+]?\\d+(?:[.,]\\d+)?(?:e[-+]?\\d+)?)';
+const NUM = '([-+]?(?:\\d+(?:[.,]\\d*)?|[.,]\\d+)(?:e[-+]?\\d+)?)';
 const num = (/** @type {string} */ s) => Number(s.replace(',', '.'));
 
 /** @param {string} line */
@@ -56,8 +56,11 @@ export function parseEqApo(text) {
     const body = f[1];
     const head = body.match(/^(on|off)\s+([a-z]+)\b/i);
     if (!head) return warn(`filter without ON/OFF and type: ${body}`);
-    const type = TYPES[head[2].toUpperCase()];
+    const code = head[2].toUpperCase();
+    const type = TYPES[code];
     if (!type) return warn(`unsupported filter type ${head[2]}`);
+    /* APO's LS/HS give a centre frequency, LSC/HSC a corner; both are read as RBJ f0 */
+    if (code === 'LS' || code === 'HS') warn(`${code} read as ${code}C: check the curve`);
     const fc = body.match(new RegExp(`\\bfc\\s*${NUM}\\s*(k?)`, 'i'));
     if (!fc) return warn('filter without Fc');
     const freq = num(fc[1]) * (fc[2] ? 1000 : 1);
@@ -70,6 +73,8 @@ export function parseEqApo(text) {
     /* bandwidth in octaves -> Q (RBJ relation for the analogue prototype) */
     if (!qm && bw) q = 1 / (2 * Math.sinh((Math.LN2 / 2) * num(bw[1])));
     if (!(freq > 0) || !(q >= 0)) return warn('filter with an invalid number');
+    /* "Fc 1,000 Hz" reads as 1 Hz: no real EQ band sits that low */
+    if (freq < 10) warn(`Fc ${freq} Hz is below 10 Hz: check the number`);
     /** @type {Band} */
     const band = { type, freq, gain: gm ? num(gm[1]) : 0, q: q || Math.SQRT1_2 };
     if (head[1].toLowerCase() === 'off') band.on = false;
