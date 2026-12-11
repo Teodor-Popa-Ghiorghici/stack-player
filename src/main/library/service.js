@@ -56,7 +56,7 @@ export function createLibraryService(o) {
         log('error', 'scan failed', { err: String(/** @type {Error} */ (e)?.stack || e) });
         return null;
       }
-      log('info', 'scan', { roots: todo.length, ...sum });
+      log('info', 'scan', { roots: todo.length, workers: pool.size(), ...sum });
       if (sum.added || sum.removed || sum.updated || sum.moved)
         emit('changed', { added: sum.added, removed: sum.removed, updated: sum.updated + sum.moved });
       return sum;
