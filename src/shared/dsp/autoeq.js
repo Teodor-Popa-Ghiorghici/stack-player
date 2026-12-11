@@ -96,7 +96,9 @@ export function formatEqApo(eq) {
   eq.bands.forEach((b, i) => {
     const onOff = b.on === false ? 'OFF' : 'ON';
     const gain = b.type.endsWith('pass') ? '' : ` Gain ${r(b.gain, 2)} dB`;
-    out.push(`Filter ${i + 1}: ${onOff} ${code[b.type]} Fc ${r(b.freq, 2)} Hz${gain} Q ${r(b.q, 3)}`);
+    out.push(
+      `Filter ${i + 1}: ${onOff} ${code[b.type]} Fc ${r(b.freq, 2)} Hz${gain} Q ${r(b.q, 3)}`,
+    );
   });
   return out.join('\n') + '\n';
 }

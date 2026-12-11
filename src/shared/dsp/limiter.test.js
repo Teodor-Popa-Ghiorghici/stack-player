@@ -98,3 +98,24 @@ test('in-place processing works (input and output the same arrays)', () => {
   }
   assert.ok(toDb(truePeak([L, R])) <= -1);
 });
+
+test('adversarial noise bursts at +12 dB stay under the ceiling at every setting', () => {
+  for (const sr of [44100, 48000]) {
+    for (const lookaheadMs of [0.5, 5]) {
+      for (const releaseMs of [5, 200]) {
+        const r = rng(sr + lookaheadMs);
+        const len = sr;
+        const L = new Float32Array(len);
+        const R = new Float32Array(len);
+        for (let n = 0; n < len; n++) {
+          const burst = n % 4000 < 200 ? 8 : 0.5;
+          L[n] = (r() - 0.5) * burst;
+          R[n] = n % 7 === 0 ? 4 : r() - 0.5;
+        }
+        const lim = createLimiter({ sampleRate: sr, channels: 2, lookaheadMs, releaseMs });
+        const tp = toDb(truePeak(run([L, R], lim)));
+        assert.ok(tp <= -1, `${sr} Hz ${lookaheadMs} ms ${releaseMs} ms: ${tp}`);
+      }
+    }
+  }
+});

@@ -6,7 +6,8 @@ import { chainDb, createChain } from './biquad.js';
 
 /* The three sample files in testdata/ are synthetic, written in the AutoEq / Equalizer APO
    format for these tests; they are not measurements of real headphones. */
-const read = (/** @type {string} */ f) => readFileSync(new URL(`./testdata/${f}`, import.meta.url), 'utf8');
+const read = (/** @type {string} */ f) =>
+  readFileSync(new URL(`./testdata/${f}`, import.meta.url), 'utf8');
 const FILES = ['autoeq-open-back.txt', 'autoeq-iem.txt', 'apo-handmade.txt'];
 
 /**
@@ -61,7 +62,10 @@ for (const file of FILES) {
         if (b.on === false || b.freq < 20) continue;
         const want = measuredDb(bands, b.freq, sr);
         const got = chainDb(bands, b.freq, sr);
-        assert.ok(Math.abs(got - want) <= 0.1, `${b.type} ${b.freq} Hz: curve ${got}, measured ${want}`);
+        assert.ok(
+          Math.abs(got - want) <= 0.1,
+          `${b.type} ${b.freq} Hz: curve ${got}, measured ${want}`,
+        );
       }
     });
   }

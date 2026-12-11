@@ -47,6 +47,7 @@ export function headroomDb(bands, sampleRate, opts = {}) {
  * @param {number} [userPreampDb]
  */
 export function autoPreampDb(bands, sampleRate, userPreampDb = 0) {
+  /* 0 - x, not -x: no headroom must read 0, not -0 */
   const need = 0 - headroomDb(bands, sampleRate);
-  return Math.min(userPreampDb, need) + 0; /* + 0 turns -0 into 0 */
+  return Math.min(userPreampDb, need);
 }

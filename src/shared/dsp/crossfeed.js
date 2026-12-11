@@ -13,12 +13,14 @@
  * @property {number} gain   output trim that keeps mono at unity
  */
 
-/* strength 1..3 are bs2b's presets: default, Chu Moy, Jan Meier */
+/* strength 1..3 are bs2b's presets from lightest to strongest: Jan Meier, Chu Moy, and
+   bs2b's default. feedDb is how far the cross path sits under the direct one in the
+   bass, so a larger number is a lighter effect. */
 /** @type {Readonly<Record<number, CrossfeedLevel>>} */
 export const CROSSFEED_LEVELS = Object.freeze({
-  1: { fc: 700, feedDb: 4.5 },
+  1: { fc: 650, feedDb: 9.5 },
   2: { fc: 700, feedDb: 6.0 },
-  3: { fc: 650, feedDb: 9.5 },
+  3: { fc: 700, feedDb: 4.5 },
 });
 
 /**

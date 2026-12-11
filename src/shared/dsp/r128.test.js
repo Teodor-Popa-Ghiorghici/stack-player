@@ -10,7 +10,8 @@ import { tones } from './testdata/signals.js';
 function measure(sr, planar, weights) {
   const m = createLoudnessMeter({ sampleRate: sr, channels: planar.length, weights });
   /* feed in odd-sized chunks so sub-block bookkeeping across pushes is exercised */
-  for (let i = 0; i < planar[0].length; i += 1237) m.push(planar.map((c) => c.subarray(i, i + 1237)));
+  for (let i = 0; i < planar[0].length; i += 1237)
+    m.push(planar.map((c) => c.subarray(i, i + 1237)));
   return m;
 }
 const stereo = (/** @type {Float32Array} */ x) => [x, x];
@@ -27,9 +28,23 @@ for (const sr of [44100, 48000, 96000]) {
     }
   });
   test(`3341 cases 3-5: gating (${sr} Hz)`, () => {
-    const c3 = tones(sr, [[10, -36], [60, -23], [10, -36]]);
-    const c4 = tones(sr, [[10, -72], [10, -36], [60, -23], [10, -36], [10, -72]]);
-    const c5 = tones(sr, [[20, -26], [20.1, -20], [20, -26]]);
+    const c3 = tones(sr, [
+      [10, -36],
+      [60, -23],
+      [10, -36],
+    ]);
+    const c4 = tones(sr, [
+      [10, -72],
+      [10, -36],
+      [60, -23],
+      [10, -36],
+      [10, -72],
+    ]);
+    const c5 = tones(sr, [
+      [20, -26],
+      [20.1, -20],
+      [20, -26],
+    ]);
     for (const x of [c3, c4, c5]) near(measure(sr, stereo(x)).integrated(), -23);
   });
 }
@@ -56,7 +71,16 @@ test('3341 case 9: short-term constant after 3 s', () => {
 test('3341 case 10: max short-term of each segment', () => {
   const sr = 48000;
   for (let i = 0; i < 20; i++) {
-    const m = measure(sr, stereo(tones(sr, [[i * 0.15, null], [3, -23], [1, null]])));
+    const m = measure(
+      sr,
+      stereo(
+        tones(sr, [
+          [i * 0.15, null],
+          [3, -23],
+          [1, null],
+        ]),
+      ),
+    );
     near(m.maxShortTerm(), -23);
   }
 });
@@ -78,7 +102,16 @@ test('3341 case 12: momentary constant after 1 s', () => {
 test('3341 case 13: max momentary of each segment', () => {
   const sr = 48000;
   for (let i = 0; i < 20; i++) {
-    const m = measure(sr, stereo(tones(sr, [[i * 0.02, null], [0.4, -23], [1, null]])));
+    const m = measure(
+      sr,
+      stereo(
+        tones(sr, [
+          [i * 0.02, null],
+          [0.4, -23],
+          [1, null],
+        ]),
+      ),
+    );
     near(m.maxMomentary(), -23);
   }
 });
@@ -87,10 +120,37 @@ test('3342 loudness range cases 1-4', () => {
   const sr = 48000;
   /** @type {[[number, number][], number][]} */
   const cases = [
-    [[[20, -20], [20, -30]], 10],
-    [[[20, -20], [20, -15]], 5],
-    [[[20, -40], [20, -20]], 20],
-    [[[20, -50], [20, -35], [20, -20], [20, -35], [20, -50]], 15],
+    [
+      [
+        [20, -20],
+        [20, -30],
+      ],
+      10,
+    ],
+    [
+      [
+        [20, -20],
+        [20, -15],
+      ],
+      5,
+    ],
+    [
+      [
+        [20, -40],
+        [20, -20],
+      ],
+      20,
+    ],
+    [
+      [
+        [20, -50],
+        [20, -35],
+        [20, -20],
+        [20, -35],
+        [20, -50],
+      ],
+      15,
+    ],
   ];
   for (const [segs, want] of cases) near(measure(sr, stereo(tones(sr, segs))).range(), want, 1);
 });
@@ -106,7 +166,15 @@ test('album loudness gates over all blocks together', () => {
   const sr = 48000;
   const a = measure(sr, stereo(tones(sr, [[10, -20]])));
   const b = measure(sr, stereo(tones(sr, [[30, -26]])));
-  const both = measure(sr, stereo(tones(sr, [[10, -20], [30, -26]])));
+  const both = measure(
+    sr,
+    stereo(
+      tones(sr, [
+        [10, -20],
+        [30, -26],
+      ]),
+    ),
+  );
   near(albumLoudness([a.blocks(), b.blocks()]), both.integrated(), 0.05);
 });
 

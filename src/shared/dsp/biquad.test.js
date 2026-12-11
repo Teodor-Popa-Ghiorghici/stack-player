@@ -1,6 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { coefficients, coefsDb, chainDb, curve, createChain, logFreqs, BAND_TYPES } from './biquad.js';
+import {
+  coefficients,
+  coefsDb,
+  chainDb,
+  curve,
+  createChain,
+  logFreqs,
+  BAND_TYPES,
+} from './biquad.js';
 
 const sr = 48000;
 const near = (/** @type {number} */ a, /** @type {number} */ b, tol = 0.01) =>
@@ -72,7 +80,9 @@ test('bands above Nyquist are clamped, not NaN; bad Q falls back to Butterworth'
   const v = db({ type: 'peaking', freq: 30000, gain: 6, q: 1 }, 1000);
   assert.ok(Number.isFinite(v));
   near(db({ type: 'lowpass', freq: 1000, gain: 0, q: 0 }, 1000), -3.0103, 1e-3);
-  assert.throws(() => coefficients(/** @type {any} */ ({ type: 'notch', freq: 1, gain: 0, q: 1 }), sr));
+  assert.throws(() =>
+    coefficients(/** @type {any} */ ({ type: 'notch', freq: 1, gain: 0, q: 1 }), sr),
+  );
 });
 
 test('reset clears filter memory', () => {
