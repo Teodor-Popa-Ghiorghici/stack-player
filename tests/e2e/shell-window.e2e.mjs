@@ -3,36 +3,43 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { writeFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { launch, newProfile } from './helpers.mjs';
+import { launch, newProfile, closeApp, readLog } from './helpers.mjs';
 
-test('frameless + close-to-tray: title bar shown, closing hides instead of quitting', async () => {
-  const profile = newProfile();
-  writeFileSync(
-    join(profile, 'settings.json'),
-    JSON.stringify({ app: { _v: 2, frame: 'frameless', closeToTray: true } }),
-  );
-  const { app, page, consoleErrors } = await launch({ profile });
-  try {
-    await page.waitForSelector('.shell-titlebar button[data-command="shell.close"]');
-    const frameless = await app.evaluate(({ BrowserWindow }) => {
-      const w = BrowserWindow.getAllWindows()[0];
-      return { visible: w.isVisible(), bounds: w.getBounds() };
-    });
-    assert.equal(frameless.visible, true);
-    await page.click('.shell-titlebar button[data-command="shell.close"]');
-    await page.waitForTimeout(500);
-    const after = await app.evaluate(({ BrowserWindow }) =>
-      BrowserWindow.getAllWindows().map((w) => w.isVisible()),
+test(
+  'frameless + close-to-tray: title bar shown, closing hides instead of quitting',
+  { timeout: 90000 },
+  async () => {
+    const profile = newProfile();
+    writeFileSync(
+      join(profile, 'settings.json'),
+      JSON.stringify({ app: { _v: 2, frame: 'frameless', closeToTray: true } }),
     );
-    assert.deepEqual(after, [false], 'window hidden, app still running');
-    assert.deepEqual(consoleErrors, []);
-  } finally {
-    await app.evaluate(({ app }) => app.quit()).catch(() => {});
-    await app.close().catch(() => {});
-  }
-});
+    const { app, page, consoleErrors, logFile } = await launch({ profile });
+    try {
+      await page.waitForSelector('.shell-titlebar button[data-command="shell.close"]');
+      const frameless = await app.evaluate(({ BrowserWindow }) => {
+        const w = BrowserWindow.getAllWindows()[0];
+        return { visible: w.isVisible(), bounds: w.getBounds() };
+      });
+      assert.equal(frameless.visible, true);
+      await page.click('.shell-titlebar button[data-command="shell.close"]');
+      await page.waitForTimeout(500);
+      const after = await app.evaluate(({ BrowserWindow }) =>
+        BrowserWindow.getAllWindows().map((w) => w.isVisible()),
+      );
+      assert.deepEqual(after, [false], 'window hidden, app still running');
+      assert.deepEqual(consoleErrors, []);
+    } finally {
+      /* close-to-tray is on, so quit through the app; the window close alone only hides */
+      void app.evaluate(({ app }) => setTimeout(() => app.quit(), 50)).catch(() => {});
+      const res = await closeApp(app);
+      if (res !== 'closed') console.error(readLog(logFile).slice(-15));
+      assert.equal(res, 'closed', 'quit with close-to-tray on exits the app');
+    }
+  },
+);
 
-test('window geometry and maximized state are saved per display', async () => {
+test('window geometry and maximized state are saved per display', { timeout: 90000 }, async () => {
   const profile = newProfile();
   const one = await launch({ profile });
   await one.app.evaluate(({ BrowserWindow }) => {
@@ -47,7 +54,7 @@ test('window geometry and maximized state are saved per display', async () => {
     w.maximize();
     return new Promise((r) => setTimeout(() => r(w.isMaximized()), 300));
   });
-  await one.app.close();
+  assert.equal(await closeApp(one.app), 'closed');
   const saved = JSON.parse(readFileSync(join(profile, 'window.json'), 'utf8'));
   assert.equal(saved.v, 2);
   const entry = saved.byDisplay[saved.last];
@@ -61,6 +68,6 @@ test('window geometry and maximized state are saved per display', async () => {
     });
     assert.deepEqual(st, { max });
   } finally {
-    await two.app.close();
+    await closeApp(two.app);
   }
 });

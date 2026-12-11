@@ -5,7 +5,7 @@ import { spawn } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
-import { launch, newProfile, ROOT, APP_EXE, SANDBOX_ARGS } from './helpers.mjs';
+import { launch, newProfile, closeApp, ROOT, APP_EXE, SANDBOX_ARGS } from './helpers.mjs';
 import { makeWav } from '../../src/main/app/wav-fixture.js';
 
 /** @param {import('playwright').Page} page */
@@ -14,7 +14,7 @@ export const shellState = (page) =>
     .waitForFunction(() => /** @type {any} */ (window).__stack?.shell, null, { timeout: 15000 })
     .then(() => page.evaluate(() => /** @type {any} */ (window).__stack.shell()));
 
-test('launching with a file path plays it', async () => {
+test('launching with a file path plays it', { timeout: 90000 }, async () => {
   const profile = newProfile();
   writeFileSync(join(profile, 'tone.wav'), makeWav({ seconds: 30 }));
   const { app, page, consoleErrors } = await launch({ profile, args: [join(profile, 'tone.wav')] });
@@ -28,11 +28,11 @@ test('launching with a file path plays it', async () => {
     assert.ok(t1 - t0 > 0.2, `clock moves (${t0} -> ${t1})`);
     assert.deepEqual(consoleErrors, []);
   } finally {
-    await app.close();
+    await closeApp(app);
   }
 });
 
-test('a second launch enqueues into the first window and exits', async () => {
+test('a second launch enqueues into the first window and exits', { timeout: 90000 }, async () => {
   const profile = newProfile();
   writeFileSync(join(profile, 'tone.wav'), makeWav({ seconds: 30 }));
   writeFileSync(join(profile, 'second.wav'), makeWav({ seconds: 5 }));
@@ -67,6 +67,6 @@ test('a second launch enqueues into the first window and exits', async () => {
     assert.equal(st.index, 0, 'the playing track keeps playing');
     assert.equal(st.state, 'playing');
   } finally {
-    await app.close();
+    await closeApp(app);
   }
 });

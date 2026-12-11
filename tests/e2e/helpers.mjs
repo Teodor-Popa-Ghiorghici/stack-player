@@ -60,3 +60,15 @@ export const SANDBOX_ARGS = noSandbox ? ['--no-sandbox'] : [];
 export const APP_EXE = EXE;
 /** Folder where a "portable" marker is looked for: beside the packaged exe, or the repo root. */
 export const PORTABLE_BASE = EXE ? dirname(EXE) : ROOT;
+
+/** Closes the app, and kills it if it has not exited within ms: a hung quit then fails
+ * one spec instead of stalling the whole run. @param {import('playwright').ElectronApplication} app */
+export async function closeApp(app, ms = 15000) {
+  const proc = app.process();
+  let timer;
+  const timedOut = new Promise((r) => (timer = setTimeout(() => r('timeout'), ms)));
+  const res = await Promise.race([app.close().then(() => 'closed'), timedOut]).catch(() => 'error');
+  clearTimeout(timer);
+  if (res !== 'closed' && proc.exitCode === null) proc.kill('SIGKILL');
+  return res;
+}
