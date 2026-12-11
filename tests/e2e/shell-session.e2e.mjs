@@ -52,6 +52,12 @@ test('portable mode keeps everything in ./data and nothing in the OS profile', a
   const fakeHome = mkdtempSync(join(tmpdir(), 'stack-home-'));
   const appData = join(fakeHome, 'appdata');
   assert.ok(!existsSync(marker), 'no stray portable marker before the test');
+  /* Windows reads the known-folder path, not the APPDATA we pass: check the real one too */
+  const osDir = join(
+    process.platform === 'win32' ? process.env.APPDATA || appData : appData,
+    'The Stack',
+  );
+  const osBefore = existsSync(osDir);
   writeFileSync(marker, '');
   try {
     const { app, page } = await launch({
@@ -65,6 +71,8 @@ test('portable mode keeps everything in ./data and nothing in the OS profile', a
     });
     try {
       await shellState(page);
+      const userData = await app.evaluate(({ app }) => app.getPath('userData'));
+      assert.equal(userData, data);
       await page.evaluate(() => /** @type {any} */ (window).__stack.run('shell.volume', 0.25));
     } finally {
       await app.close();
@@ -73,6 +81,7 @@ test('portable mode keeps everything in ./data and nothing in the OS profile', a
     assert.ok(existsSync(join(data, 'logs', 'stack.log')), 'log written beside the exe');
     const leaked = existsSync(appData) ? readdirSync(appData) : [];
     assert.deepEqual(leaked, [], 'nothing in the OS app-data folder');
+    if (!osBefore) assert.ok(!existsSync(osDir), `${osDir} was not created`);
   } finally {
     rmSync(marker, { force: true });
     rmSync(data, { recursive: true, force: true });
