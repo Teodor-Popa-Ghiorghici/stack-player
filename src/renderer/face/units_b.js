@@ -112,11 +112,17 @@ export function createUnitsB(X) {
     /* the flags share the line left of the rate; each gets an even share when words run long */
     const rate = X.F.t('face:lcd.rate', { khz: Math.round(X.engine.ctx.sampleRate / 100) / 10 });
     const room = w - 18 - MEAS(rate, 7), share = room / flags.length;
+    /* B19 (G6): the gift spaced the flags six pixels a letter; when the words fit that way
+       they are placed exactly so (the Hi-Fi Rack matches the gift), else by measure */
+    const keys = flags.map(f => ({ k: 'face:lcd.' + f[0] }));
+    const step = keys.map(k => X.prims.lab(k).length * 6 + 6);
+    const lastEnd = step.slice(0, -1).reduce((a, b) => a + b, 0) + MEAS(keys[keys.length - 1], 7);
+    const gift = lastEnd <= w - 16 - MEAS(rate, 7) && keys.every((k, i) => MEAS(k, 7) <= step[i] - 2);
     let fx = x + 6;
-    flags.forEach(f => {
-      const k = { k: 'face:lcd.' + f[0] }, fw = Math.min(MEAS(k, 7), share - 4);
-      TXT(k, fx, y + h - 5, f[1] ? P.lcdOn : P.lcdOff, 7, 'left', { x: fx, y: y + h - 13, w: fw, h: 10, max: share - 4 });
-      fx += Math.min(MEAS(k, 7) + 6, share);
+    flags.forEach((f, i) => {
+      const k = keys[i], max = gift ? step[i] - 2 : share - 4, fw = Math.min(MEAS(k, 7), max);
+      TXT(k, fx, y + h - 5, f[1] ? P.lcdOn : P.lcdOff, 7, 'left', { x: fx, y: y + h - 13, w: fw, h: 10, max });
+      fx += gift ? step[i] : Math.min(MEAS(k, 7) + 6, share);
     });
     TXT(rate, x + w - 6, y + h - 5, P.lcdDim, 7, 'right');
   }
