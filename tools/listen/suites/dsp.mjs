@@ -16,13 +16,13 @@ export async function run(ctx) {
   for (const f of m.files.filter((/** @type {any} */ x) => x.kind === 'sweep')) {
     const r = await renderLegacy(ctx.page, join(ctx.fixtures, 'sweeps', f.file));
     if ('error' in r) {
-      rows.push({ file: f.file, status: ctx.known(`dsp:${f.file}`, 'unsupported') });
+      rows.push({ file: f.file, status: ctx.known(`dsp:${f.file}`, ['unsupported']) });
       continue;
     }
     const input = logSweep(f.sampleRate, f.seconds).channels[0];
     const resp = magnitudeResponse(input, r.channels[0], f.sampleRate, bandCentres(20, Math.min(20000, f.sampleRate * 0.4)));
     const dev = Math.max(...resp.map((b) => Math.abs(b.db)));
-    rows.push({ file: f.file, bands: resp.length, 'max dev dB': dev, status: dev <= 0.2 ? 'pass' : ctx.known(`dsp:${f.file}`, `FAIL ${dev.toFixed(2)} dB`) });
+    rows.push({ file: f.file, bands: resp.length, 'max dev dB': dev, status: dev <= 0.2 ? 'pass' : ctx.known(`dsp:${f.file}`, [`${dev.toFixed(2)} dB`]) });
   }
   rows.push({ file: 'EQ presets, AutoEq, crossfeed, width, mono, balance, polarity, swap', status: 'pending (B07, B09)' });
   return { cols: COLS, rows };

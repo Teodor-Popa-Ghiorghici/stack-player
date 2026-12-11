@@ -45,7 +45,7 @@ export async function run(ctx) {
       if (!f.lossless) worst = Math.max(worst, nullTest(r.channels, (await renderFfmpeg(path)).channels).residualDb);
     }
     if (error) {
-      rows.push({ format: name, status: ctx.known(`gapless:${name}`, 'unsupported') });
+      rows.push({ format: name, status: ctx.known(`gapless:${name}`, ['unsupported']) });
       continue;
     }
     const joined = concat(parts);
@@ -67,7 +67,7 @@ export async function run(ctx) {
       if (!(worst < -140)) problems.push(`residual ${worst.toFixed(1)} dB`);
     } else if (!(worst < -90)) problems.push(`residual ${worst.toFixed(1)} dB vs reference decoder`);
     row['residual dB'] = worst;
-    row.status = problems.length ? ctx.known(`gapless:${name}`, `FAIL ${problems.join('; ')}`) : 'pass';
+    row.status = problems.length ? ctx.known(`gapless:${name}`, problems) : 'pass';
     rows.push(row);
   }
   rows.push({ format: 'engine queue + tap, crossfade, smart crossfade', status: 'pending (B09)' });

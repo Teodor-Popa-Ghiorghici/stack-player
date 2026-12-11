@@ -30,7 +30,7 @@ export async function run(ctx) {
     const ref = await renderFfmpeg(path);
     const got = await renderLegacy(ctx.page, path);
     if ('error' in got) {
-      rows.push({ file: f.file, rate: info.sampleRate, ch: info.channels, status: ctx.known(`decode:${f.label}`, 'unsupported') });
+      rows.push({ file: f.file, rate: info.sampleRate, ch: info.channels, status: ctx.known(`decode:${f.label}`, ['unsupported']) });
       continue;
     }
     const n = nullTest(got.channels, ref.channels, { maxLag: f.lossless ? 0 : 4096 });
@@ -58,7 +58,7 @@ export async function run(ctx) {
       'source frames': f.frames,
       'residual dB': n.residualDb,
       lag: n.lag,
-      status: problems.length ? ctx.known(`decode:${f.label}`, `FAIL ${problems.join(', ')}`) : 'pass',
+      status: problems.length ? ctx.known(`decode:${f.label}`, problems) : 'pass',
     });
   }
   return { cols: COLS, rows };

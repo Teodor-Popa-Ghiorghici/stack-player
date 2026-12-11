@@ -17,22 +17,22 @@ export async function run(ctx) {
     for (const file of t.files) {
       const r = await renderLegacy(ctx.page, join(ctx.fixtures, 'loudness', file));
       if ('error' in r) {
-        rows.push({ file, target: t.target, status: ctx.known(`loudness:${file}`, 'unsupported') });
+        rows.push({ file, target: t.target, status: ctx.known(`loudness:${file}`, ['unsupported']) });
         continue;
       }
       const l = integratedLufs(r);
       const ok = Math.abs(l - t.target) < 0.1;
-      rows.push({ file, target: t.target, LUFS: l, 'peak dBFS': peakDb(r.channels), 'true peak dBTP': truePeakDb(r.channels), status: ok ? 'pass' : ctx.known(`loudness:${file}`, `FAIL ${(l - t.target).toFixed(2)} LU off`) });
+      rows.push({ file, target: t.target, LUFS: l, 'peak dBFS': peakDb(r.channels), 'true peak dBTP': truePeakDb(r.channels), status: ok ? 'pass' : ctx.known(`loudness:${file}`, [`${(l - t.target).toFixed(2)} LU off`]) });
     }
   }
   for (const file of e.hot.files) {
     const r = await renderLegacy(ctx.page, join(ctx.fixtures, 'edges', file));
     if ('error' in r) {
-      rows.push({ file, status: ctx.known(`loudness:${file}`, 'unsupported') });
+      rows.push({ file, status: ctx.known(`loudness:${file}`, ['unsupported']) });
       continue;
     }
     const tp = truePeakDb(r.channels);
-    rows.push({ file, target: 'tp > +2.5', 'peak dBFS': peakDb(r.channels), 'true peak dBTP': tp, status: tp > 2.5 ? 'pass' : ctx.known(`loudness:${file}`, 'FAIL intersample peaks lost') });
+    rows.push({ file, target: 'tp > +2.5', 'peak dBFS': peakDb(r.channels), 'true peak dBTP': tp, status: tp > 2.5 ? 'pass' : ctx.known(`loudness:${file}`, ['intersample peaks lost']) });
   }
   rows.push({ file: 'ReplayGain modes off/track/album/auto, limiter, clip indicator', status: 'pending (B12)' });
   return { cols: COLS, rows };
