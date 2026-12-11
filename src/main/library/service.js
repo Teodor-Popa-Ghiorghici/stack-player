@@ -9,6 +9,7 @@ import { scan } from './scanner.js';
 import { createPool } from './pool.js';
 import { createWatcher } from './watch.js';
 import { rebuildAggregates } from './write.js';
+import { editor } from './edits.js';
 import { toSlash, isUnder } from '../../shared/library-model/paths.js';
 
 /** @typedef {(event: 'changed' | 'scan', data: any) => void} Emit */
@@ -33,6 +34,16 @@ export function createLibraryService(o) {
   /** @type {Set<string>} */
   const pending = new Set();
   const watcher = createWatcher((root) => void queueScan([root]), o.watchDelay);
+  /* B10: info edits, labels, facets, file moves */
+  const ed = editor(db, () => rootList());
+  /* B10: albums and artists appear while a long scan runs, not only at its end */
+  let lastAgg = Date.now();
+  const onBatch = () => {
+    if (Date.now() - lastAgg < 2000) return;
+    tx(db, () => rebuildAggregates(db, rootList()));
+    lastAgg = Date.now();
+    emit('changed', { added: 0, removed: 0, updated: 0 });
+  };
 
   const rootList = () => /** @type {{path: string}[]} */ (db.prepare('SELECT path FROM roots ORDER BY path').all()).map((r) => r.path);
 
@@ -50,8 +61,10 @@ export function createLibraryService(o) {
         sum = await scan({
           db, pool, coverDir, roots: todo, allRoots: rootList(),
           onProgress: (p) => emit('scan', p),
+          onBatch,
           shouldStop: () => stop,
         });
+        if (sum.updated || sum.moved) ed.reapply();
       } catch (e) {
         log('error', 'scan failed', { err: String(/** @type {Error} */ (e)?.stack || e) });
         return null;
@@ -128,6 +141,18 @@ export function createLibraryService(o) {
       const p = /** @type {any} */ (db.prepare('SELECT COUNT(*) AS n, MAX(at) AS last FROM plays WHERE track_id = ?').get(Number(id)));
       const r = /** @type {any} */ (db.prepare('SELECT stars FROM ratings WHERE track_id = ?').get(Number(id)));
       return { plays: p.n, lastPlayed: p.last ?? null, rating: r?.stars ?? null };
+    },
+    edit: ed.edit,
+    unedit: ed.unedit,
+    label: ed.label,
+    facets: ed.facets,
+    labelsOf: ed.labelsOf,
+    info: ed.info,
+    /** @param {import('./edits.js').Move[]} moves */
+    async moveFiles(moves) {
+      const r = await ed.moveFiles(moves);
+      if (r.done.length) emit('changed', { added: 0, removed: 0, updated: r.done.length });
+      return r;
     },
     idle: () => running,
     async close() {
