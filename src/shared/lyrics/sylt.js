@@ -2,7 +2,7 @@
    frame body bytes after the 10-byte frame header. Layout: encoding (1), language (3),
    timestamp format (1: MPEG frames, 2: ms), content type (1), descriptor (terminated),
    then repeated [text (terminated), time (4 bytes, big-endian)]. */
-import { MAX_LINES, lineText } from './text.js';
+import { MAX_LINES, MAX_LINE_CHARS, cleanText, lineText } from './text.js';
 
 /** @typedef {import('../../contracts/lyrics.js').LyricDoc} LyricDoc */
 /** @typedef {import('../../contracts/lyrics.js').LyricLine} LyricLine */
@@ -23,9 +23,9 @@ export function parseSylt(bytes, opts = {}) {
   const problems = [];
   let perSecond = 1000;
   if (format === 1) {
-    if (!opts.framesPerSecond)
+    if (!(Number.isFinite(opts.framesPerSecond) && Number(opts.framesPerSecond) > 0))
       return { doc: null, problems: ['MPEG frame timestamps need a frame rate'] };
-    perSecond = opts.framesPerSecond;
+    perSecond = Number(opts.framesPerSecond);
   } else if (format !== 2) return { doc: null, problems: ['unknown timestamp format'] };
 
   let pos = 6;
@@ -78,7 +78,7 @@ function toLines(items) {
   let group = [];
   const flush = () => {
     if (!group.length) return;
-    const words = group.map((g) => ({ t: g.t, text: g.text.replace(/[\r\n]/g, '') }));
+    const words = group.map((g) => ({ t: g.t, text: cleanText(g.text).slice(0, MAX_LINE_CHARS) }));
     const text = lineText(
       words
         .map((w) => w.text)

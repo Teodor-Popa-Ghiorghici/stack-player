@@ -125,3 +125,8 @@ test('matcher and normalize on hostile names', () => {
     ]);
   }, 3000);
 });
+
+test('review fixes: inherited tag names, SYLT frame rates', () => {
+  const doc = parseLrc('[constructor:x]\n[toString:y]\n[00:01.00]a');
+  assert.deepEqual(doc.meta.other, { constructor: 'x', toString: 'y' });
+});

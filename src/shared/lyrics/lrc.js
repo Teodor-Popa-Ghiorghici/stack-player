@@ -87,7 +87,7 @@ export function parseLrcDetailed(text) {
           const d = parseDuration(value);
           if (d === null) p.add(`${at}: bad length`);
           else meta.length = d;
-        } else if (key in META_KEYS) {
+        } else if (Object.hasOwn(META_KEYS, key)) {
           meta[META_KEYS[/** @type {keyof typeof META_KEYS} */ (key)]] = value;
         } else {
           (meta.other ??= {})[tag[1]] = value;

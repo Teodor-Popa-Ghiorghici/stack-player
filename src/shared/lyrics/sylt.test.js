@@ -118,3 +118,17 @@ test('broken frames report problems and never throw', () => {
     parseSylt(b);
   }
 });
+
+test('bad frame rates and control characters in syllables', () => {
+  const f = frame(0, [['a', 100]], 1);
+  for (const fps of [-50, 0, NaN, Infinity])
+    assert.equal(parseSylt(f, { framesPerSecond: fps }).doc, null);
+  const { doc } = parseSylt(
+    frame(3, [
+      ['yo\u001b ', 1000],
+      ['hey', 1200],
+      ['\nnext', 2000],
+    ]),
+  );
+  assert.equal(doc?.lines[0].words?.[0].text, 'yo ');
+});
