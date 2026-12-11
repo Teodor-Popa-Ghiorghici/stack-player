@@ -12,6 +12,7 @@ Web Audio stays as the Shared mode and carries all DSP.**
 | Play latency | spawn to first device write 7 to 12 ms measured; device buffer 200 ms ALSA, about 2 periods (6 to 20 ms) WASAPI | about the same | today's |
 | Gapless | same format: device stays open, next track's PCM joins the queue (1 open for 2 tracks, hash proves no inserted samples); format change: drain and reopen (an audible gap is unavoidable in exclusive mode) | same | yes (Web Audio scheduling) |
 | Device lost, unplug | write error becomes a `device-lost` event; app reopens or falls back to Shared with a message | same, but a hung driver call blocks Electron main | handled by Chromium |
+| Device switch | stop (`X`), restart the sidecar on the new device (spawn under 15 ms) and resend PCM from the current position | same, reopen in-process | `setSinkId` |
 | Sleep / wake | ALSA: `try_recover` handles suspend (ESTRPIPE); WASAPI: invalidated client, reopen (not yet run on hardware) | same | handled by Chromium |
 | Crash isolation | driver crash kills only the sidecar; app restarts it | takes the whole app down | n/a |
 | Packaging | one 380 KB binary (Linux, stripped, links libasound) in `resources/bin/` | one .node per OS/arch, N-API so no Electron rebuild | 0 |
