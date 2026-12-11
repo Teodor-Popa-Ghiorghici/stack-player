@@ -25,14 +25,19 @@ export function writeLogs(dir, logFile, consoleEntries) {
       }
     });
   const ipc = lines.filter((l) => typeof l.src === 'string' && l.src.startsWith('ipc'));
-  writeFileSync(join(dir, 'ipc.jsonl'), ipc.map((l) => JSON.stringify(l)).join('\n') + (ipc.length ? '\n' : ''));
+  writeFileSync(
+    join(dir, 'ipc.jsonl'),
+    ipc.map((l) => JSON.stringify(l)).join('\n') + (ipc.length ? '\n' : ''),
+  );
   writeFileSync(
     join(dir, 'console.jsonl'),
     consoleEntries.map((c) => JSON.stringify(c)).join('\n') + (consoleEntries.length ? '\n' : ''),
   );
   return lines
     .filter((l) => l.lvl === 'error')
-    .map((l) => (l.src === 'renderer' ? String(l.msg) : `${l.src}: ${l.msg}${l.err ? ` ${l.err}` : ''}`));
+    .map((l) =>
+      l.src === 'renderer' ? String(l.msg) : `${l.src}: ${l.msg}${l.err ? ` ${l.err}` : ''}`,
+    );
 }
 
 /**

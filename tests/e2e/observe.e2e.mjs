@@ -25,7 +25,9 @@ function observe(args) {
     encoding: 'utf8',
     timeout: 120000,
   });
-  const report = existsSync(join(out, 'report.md')) ? readFileSync(join(out, 'report.md'), 'utf8') : '';
+  const report = existsSync(join(out, 'report.md'))
+    ? readFileSync(join(out, 'report.md'), 'utf8')
+    : '';
   return { code: r.status, out, report, stderr: r.stderr };
 }
 
@@ -43,7 +45,10 @@ test('a planted console.error fails the run; known.json makes it pass', () => {
   assert.match(readFileSync(join(bad.out, 'console.jsonl'), 'utf8'), /observe-planted-error/);
 
   const known = join(tmp, 'known.json');
-  writeFileSync(known, JSON.stringify([{ pattern: 'observe-planted-error', reason: 'planted by the B03 spec' }]));
+  writeFileSync(
+    known,
+    JSON.stringify([{ pattern: 'observe-planted-error', reason: 'planted by the B03 spec' }]),
+  );
   const ok = observe([sc, '--no-sheet', '--known', known]);
   assert.equal(ok.code, 0, ok.report + ok.stderr);
   assert.match(ok.report, /Tolerated \(known.json\): 1/);

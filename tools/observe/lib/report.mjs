@@ -30,9 +30,7 @@ export function renderReport(r) {
     `## Console errors: ${r.errors.length}`,
     '',
     ...r.errors.map((e) => `- ${oneLine(e)}`),
-    ...(r.tolerated.length
-      ? ['', `Tolerated (known.json): ${r.tolerated.length}`, '']
-      : []),
+    ...(r.tolerated.length ? ['', `Tolerated (known.json): ${r.tolerated.length}`, ''] : []),
     ...r.tolerated.map((t) => `- ${oneLine(t.message)} (${t.reason})`),
     '',
     `## Visual diff: ${r.diffs.filter((d) => d.status === 'changed').length} changed`,

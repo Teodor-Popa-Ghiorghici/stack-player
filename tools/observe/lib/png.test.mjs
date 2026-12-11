@@ -43,7 +43,12 @@ test('decodes RGB rows with every filter type', () => {
     h.write(t, 4, 'latin1');
     return Buffer.concat([h, b, Buffer.alloc(4)]);
   };
-  const png = Buffer.concat([sig, ch('IHDR', ihdr), ch('IDAT', deflateSync(raw)), ch('IEND', Buffer.alloc(0))]);
+  const png = Buffer.concat([
+    sig,
+    ch('IHDR', ihdr),
+    ch('IDAT', deflateSync(raw)),
+    ch('IEND', Buffer.alloc(0)),
+  ]);
   const d = decodePng(png);
   /* row 0 raw; row 1 sub; row 2 up; row 3 average; row 4 paeth (all zero deltas = predictor) */
   assert.deepEqual([...d.data.subarray(0, 4)], [10, 20, 30, 255]);
@@ -59,7 +64,9 @@ test('diff passes on noise under tolerance and fails on a real change', () => {
   const a = img(100, 100, () => [100, 100, 100, 255]);
   const noisy = img(100, 100, (x) => [100 + (x % 3), 100, 100, 255]);
   assert.equal(diffImages(a, noisy).pass, true);
-  const changed = img(100, 100, (x, y) => (x < 10 && y < 10 ? [255, 0, 0, 255] : [100, 100, 100, 255]));
+  const changed = img(100, 100, (x, y) =>
+    x < 10 && y < 10 ? [255, 0, 0, 255] : [100, 100, 100, 255],
+  );
   const d = diffImages(a, changed);
   assert.equal(d.changed, 100);
   assert.equal(d.pass, false);

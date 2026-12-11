@@ -35,12 +35,16 @@ async function exec(step, ctx) {
         return step.optional
           ? { status: 'skip', note: 'not registered yet' }
           : { status: 'fail', note: 'command not registered' };
-      await page.evaluate(([c, a]) => /** @type {any} */ (window).__stack.run(c, a), [id, step.args]);
+      await page.evaluate(
+        ([c, a]) => /** @type {any} */ (window).__stack.run(c, a),
+        [id, step.args],
+      );
       return { status: 'pass', note: Array.isArray(step.command) ? id : undefined };
     }
     case 'click': {
       const loc = page.locator(`[data-testid="${step.click}"]`);
-      if (step.optional && (await loc.count()) === 0) return { status: 'skip', note: 'not on screen' };
+      if (step.optional && (await loc.count()) === 0)
+        return { status: 'skip', note: 'not on screen' };
       await loc.first().click({ timeout });
       return { status: 'pass' };
     }
@@ -81,9 +85,14 @@ async function exec(step, ctx) {
     case 'quit': {
       const closed = new Promise((r) => ctx.app.once('close', () => r(true)));
       page.evaluate(() => /** @type {any} */ (window).__stack.run('app.quit')).catch(() => {});
-      const ok = await Promise.race([closed, new Promise((r) => setTimeout(() => r(false), timeout))]);
+      const ok = await Promise.race([
+        closed,
+        new Promise((r) => setTimeout(() => r(false), timeout)),
+      ]);
       ctx.closed = !!ok;
-      return ok ? { status: 'pass' } : { status: 'fail', note: `still running after ${timeout} ms` };
+      return ok
+        ? { status: 'pass' }
+        : { status: 'fail', note: `still running after ${timeout} ms` };
     }
   }
   return { status: 'fail', note: 'unknown step' };

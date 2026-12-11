@@ -50,11 +50,11 @@ export async function launchObserved(o = {}) {
       if (w.isFullScreen()) w.setFullScreen(false);
       w.setContentSize(s.width, s.height);
     }, o.size);
-    await r.page.waitForFunction(
-      (s) => innerWidth === s.width && innerHeight === s.height,
-      o.size,
-      { timeout: 3000 },
-    ).catch(() => {});
+    await r.page
+      .waitForFunction((s) => innerWidth === s.width && innerHeight === s.height, o.size, {
+        timeout: 3000,
+      })
+      .catch(() => {});
   }
   return { ...r, launchToReadyMs, console, errors };
 }

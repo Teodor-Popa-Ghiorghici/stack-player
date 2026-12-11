@@ -5,11 +5,13 @@ import { relative } from 'node:path';
 import { parseObserveArgs, USAGE } from './lib/args.mjs';
 import { runObserve, ROOT } from './lib/runner.mjs';
 
+/* bare `npm run observe` (the nightly job) means the tour */
 const argv = process.argv.slice(2);
-if (argv.includes('--help') || argv.includes('-h') || !argv.length) {
+if (argv.includes('--help') || argv.includes('-h')) {
   console.log(USAGE);
-  process.exit(argv.length ? 0 : 2);
+  process.exit(0);
 }
+if (!argv.some((a) => !a.startsWith('-'))) argv.unshift('tour');
 let args;
 try {
   args = parseObserveArgs(argv);

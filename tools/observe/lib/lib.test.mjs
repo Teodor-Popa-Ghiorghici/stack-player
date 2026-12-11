@@ -1,12 +1,27 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseObserveArgs } from './args.mjs';
-import { stepKind, stepLabel, pickCommand, matchState, expandSteps, loadScenario } from './scenario.mjs';
+import {
+  stepKind,
+  stepLabel,
+  pickCommand,
+  matchState,
+  expandSteps,
+  loadScenario,
+} from './scenario.mjs';
 import { checkKnown, splitErrors, uniq } from './known.mjs';
 import { renderReport } from './report.mjs';
 
 test('args: defaults, settings, size and errors', () => {
-  const a = parseObserveArgs(['tour', '--set', 'app.lang=de', '--set', 'eq.on=true', '--size', '1920x1080']);
+  const a = parseObserveArgs([
+    'tour',
+    '--set',
+    'app.lang=de',
+    '--set',
+    'eq.on=true',
+    '--size',
+    '1920x1080',
+  ]);
   assert.equal(a.scenario, 'tour');
   assert.deepEqual(a.set, { app: { lang: 'de' }, eq: { on: true } });
   assert.deepEqual(a.size, { width: 1920, height: 1080 });
@@ -35,8 +50,17 @@ test('steps: kinds, labels, command candidates, state matching', () => {
   assert.ok(!matchState({ path: 'missing.deep', gt: 0 }, st));
   assert.ok(matchState({ path: 'a.b', equals: [1] }, st));
   assert.ok(matchState((s) => s.pos === 3, st));
-  assert.deepEqual(expandSteps({ name: 't', steps: ({ commandIds }) => commandIds.map((c) => ({ command: c })) }, { commandIds: ['a.b'] }), [{ command: 'a.b' }]);
-  assert.throws(() => expandSteps({ name: 't', steps: [{ nope: 1 }] }, { commandIds: [] }), /exactly one/);
+  assert.deepEqual(
+    expandSteps(
+      { name: 't', steps: ({ commandIds }) => commandIds.map((c) => ({ command: c })) },
+      { commandIds: ['a.b'] },
+    ),
+    [{ command: 'a.b' }],
+  );
+  assert.throws(
+    () => expandSteps({ name: 't', steps: [{ nope: 1 }] }, { commandIds: [] }),
+    /exactly one/,
+  );
 });
 
 test('scenarios shipped with the harness load and expand', async () => {
@@ -44,9 +68,14 @@ test('scenarios shipped with the harness load and expand', async () => {
     const sc = await loadScenario(name);
     assert.equal(sc.name, name);
     const steps = expandSteps(sc, { commandIds: ['app.quit', 'view.library', 'dialog.settings'] });
-    assert.ok(steps.some((s) => s.screenshot), `${name} takes screenshots`);
+    assert.ok(
+      steps.some((s) => s.screenshot),
+      `${name} takes screenshots`,
+    );
   }
-  const tour = expandSteps(await loadScenario('tour'), { commandIds: ['app.quit', 'view.library', 'dialog.settings'] });
+  const tour = expandSteps(await loadScenario('tour'), {
+    commandIds: ['app.quit', 'view.library', 'dialog.settings'],
+  });
   assert.ok(tour.some((s) => s.command === 'view.library'));
   assert.ok(tour.some((s) => s.command === 'dialog.settings'));
   assert.ok(!tour.some((s) => s.command === 'app.quit'));

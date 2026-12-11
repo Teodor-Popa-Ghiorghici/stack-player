@@ -20,7 +20,9 @@ const stamp = (d) => d.toISOString().replace(/[-:]/g, '').replace('T', '-').slic
 export async function runObserve(a) {
   const sc = await loadScenario(a.scenario);
   const platform = process.platform === 'win32' ? 'windows' : process.platform;
-  const dir = resolve(a.out || join(ROOT, 'artifacts', 'observe', `${sc.name}-${stamp(new Date())}`));
+  const dir = resolve(
+    a.out || join(ROOT, 'artifacts', 'observe', `${sc.name}-${stamp(new Date())}`),
+  );
   mkdirSync(dir, { recursive: true });
   const known = checkKnown(
     JSON.parse(readFileSync(a.known || join(ROOT, 'tools', 'observe', 'known.json'), 'utf8')),
@@ -47,7 +49,12 @@ export async function runObserve(a) {
         step.optional && step.wait !== undefined && prevSkipped
           ? /** @type {const} */ ({ status: 'skip', note: 'previous step skipped' })
           : await runStep(step, ctx);
-      results.push({ n: i + 1, label: stepLabel(step), ms: Math.round(performance.now() - t), ...o });
+      results.push({
+        n: i + 1,
+        label: stepLabel(step),
+        ms: Math.round(performance.now() - t),
+        ...o,
+      });
     }
     if (!ctx.closed) {
       perf = await run.page.evaluate(() => /** @type {any} */ (window).__stack.perf());
@@ -74,7 +81,9 @@ export async function runObserve(a) {
   /** @type {string | null} */
   let sheet = null;
   if (a.sheet && ctx.shots.length) {
-    const flags = new Map(diffs.filter((d) => d.status === 'changed').map((d) => [d.name, 'changed']));
+    const flags = new Map(
+      diffs.filter((d) => d.status === 'changed').map((d) => [d.name, 'changed']),
+    );
     sheet = makeSheet(
       dir,
       `${sc.name} · ${platform} · ${pass ? 'PASS' : 'FAIL'}`,

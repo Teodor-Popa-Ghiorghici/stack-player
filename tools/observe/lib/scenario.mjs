@@ -29,7 +29,8 @@ const KINDS = ['command', 'click', 'key', 'wait', 'screenshot', 'sleep', 'evalua
 /** @param {Step} s @returns {string} */
 export function stepKind(s) {
   const k = KINDS.filter((x) => s[/** @type {keyof Step} */ (x)] !== undefined);
-  if (k.length !== 1) throw new Error(`a step needs exactly one of ${KINDS.join(', ')}: ${show(s)}`);
+  if (k.length !== 1)
+    throw new Error(`a step needs exactly one of ${KINDS.join(', ')}: ${show(s)}`);
   return k[0];
 }
 
