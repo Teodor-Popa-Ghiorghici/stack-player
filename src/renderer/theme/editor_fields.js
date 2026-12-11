@@ -54,7 +54,10 @@ export function tokenRows(theme, t) {
     out.append(el('h3', 'th-group', t(`theme:group.${g}`)));
     for (const tk of TOKENS.filter((x) => x.group === g)) {
       const row = el('label', 'th-row');
-      row.append(el('code', 'th-name', tk.name)); // i18n-ok: token id
+      /* a token's id is a name in the theme file, not a word: zxx = no language */
+      const id = el('code', 'th-name', tk.name); // i18n-ok: token id
+      id.lang = 'zxx'; id.translate = false;
+      row.append(id);
       const path = ['tokens', tk.name], v = all[tk.name];
       if (tk.kind === 'ink' || tk.kind === 'color') row.append(...colour(path, String(v)));
       else if (tk.kind === 'font') { const i = input(path, 'text'); i.value = String(v); i.className += ' th-wide'; row.append(i); }
