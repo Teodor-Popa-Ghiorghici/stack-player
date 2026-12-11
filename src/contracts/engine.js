@@ -34,6 +34,7 @@ import { createBus } from './events.js';
  * @property {(stage: string, key: string, value: unknown) => void} setParam   DSP parameters by stage id
  * @property {(v: number) => void} setVolume   0..1, linear
  * @property {import('./events.js').Bus<EngineEvents & Record<string, unknown>>} events
+ * @property {() => boolean} [willPlay]   playing, or loading a track that will play (B09)
  */
 
 /**

@@ -47,6 +47,7 @@ export function createEngine(o = {}) {
   /** @type {Track | null} */
   let cur = null;
   let seq = 0;
+  let wantPlay = false; /* a play asked for while the track loads */
   const peaks = createPeaks(source, client);
   /** @type {ReturnType<typeof setInterval> | null} */
   let ticker = null;
@@ -135,20 +136,17 @@ export function createEngine(o = {}) {
   /** @param {Track} track @param {boolean} [autoplay] */
   async function start(track, autoplay = false) {
     const my = ++seq;
+    wantPlay = autoplay;
     cur = track;
     events.emit('track', { track, index: q.index() });
     setState('loading');
     /* the DSP chain's filters need 44.1 kHz or more; a lower-rate file is resampled to it */
     const r = await voices.open(track, 0, async (rate) => (await output(rate && rate < 44100 ? 44100 : rate)).ctx.sampleRate);
     if (my !== seq) return;
-    if (r.error) {
-      setState('error');
-      events.emit('error', { message: `${track.title}: ${r.error}` });
-      return;
-    }
+    if (r.error) return void (setState('error'), events.emit('error', { message: `${track.title}: ${r.error}` }));
     peaks.fetch(track);
     setState('paused');
-    if (autoplay) await e.play();
+    if (wantPlay) await e.play();
   }
 
   /** @param {number} i @param {boolean} autoplay */
@@ -171,7 +169,7 @@ export function createEngine(o = {}) {
     events,
     load: (track) => start(track),
     async play() {
-      if (!cur) return;
+      if (!cur || (st === 'loading' && (wantPlay = true))) return;
       if (st !== 'playing') mark = { what: 'play', t: performance.now() };
       if (st === 'ended') await start(cur);
       if (st === 'error') return;
@@ -182,7 +180,7 @@ export function createEngine(o = {}) {
       events.emit('played', { track: cur });
     },
     pause() {
-      if (st !== 'playing') return;
+      if (st !== 'playing') return void (wantPlay = false);
       voices.pause();
       setState('paused');
     },
@@ -195,6 +193,8 @@ export function createEngine(o = {}) {
     },
     clock: () => voices.clock(),
     state: () => st,
+    /** playing, or loading a track that will play */
+    willPlay: () => st === 'playing' || (st === 'loading' && wantPlay),
     current: () => cur,
     queue: {
       async set(tracks, startAt = 0) {
