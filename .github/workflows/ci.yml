@@ -79,3 +79,10 @@ jobs:
           name: listen-${{ matrix.name }}
           path: artifacts/listen/
           if-no-files-found: ignore
+      # B01: real installers (Windows NSIS + portable, Linux AppImage + deb); the deb is
+      # installed and its desktop entry checked
+      - name: Installers
+        run: if [ "$RUNNER_OS" = "Linux" ]; then npm run dist:linux; else npm run dist:win; fi
+      - name: Install the deb
+        if: runner.os == 'Linux'
+        run: bash build/check-deb.sh

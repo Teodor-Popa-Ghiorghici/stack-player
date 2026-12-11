@@ -1,61 +1,60 @@
-/* Remembers the window's size, position and fullscreen state between runs. */
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+/* Remembers size, position, maximized and fullscreen state per display. The pure
+   rules are in window-place.js; this file reads displays and the window. */
+import { readFileSync, writeFileSync, mkdirSync, renameSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { screen } from 'electron';
+import { normalizeState, pickPlacement, remember, displayKey } from './window-place.js';
 
-export const MIN_W = 640;
-export const MIN_H = 400;
+export { MIN_W, MIN_H } from './window-place.js';
 
-/** @typedef {{width?: number, height?: number, x?: number, y?: number, fullscreen?: boolean}} WinState */
-
-/** @param {string} file @returns {WinState} */
+/** @param {string} file */
 export function loadWindowState(file) {
+  /** @type {unknown} */
+  let raw = null;
   try {
-    const s = JSON.parse(readFileSync(file, 'utf8'));
-    const ok = (/** @type {unknown} */ n) => typeof n === 'number' && Number.isFinite(n);
-    if (!ok(s.width) || !ok(s.height)) return {};
-    /* drop a saved position that is no longer on any display */
-    const onScreen =
-      ok(s.x) &&
-      ok(s.y) &&
-      screen.getAllDisplays().some((d) => {
-        const b = d.workArea;
-        return (
-          s.x < b.x + b.width - 40 &&
-          s.x + s.width > b.x + 40 &&
-          s.y >= b.y - 10 &&
-          s.y < b.y + b.height - 40
-        );
-      });
-    return {
-      width: Math.max(MIN_W, s.width),
-      height: Math.max(MIN_H, s.height),
-      ...(onScreen ? { x: s.x, y: s.y } : {}),
-      fullscreen: s.fullscreen === true,
-    };
+    raw = JSON.parse(readFileSync(file, 'utf8'));
   } catch {
-    return {};
+    /* first run or unreadable: defaults */
   }
+  const displays = screen.getAllDisplays();
+  const st = normalizeState(raw, displays);
+  return { st, place: pickPlacement(st, displays, screen.getPrimaryDisplay()) };
 }
 
-/** @param {string} file @param {Electron.BrowserWindow} win @param {Electron.Rectangle} normal */
-export function saveWindowState(file, win, normal) {
+/** @param {string} file @param {import('./window-place.js').WinState} st */
+function write(file, st) {
   try {
     mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(file, JSON.stringify({ ...normal, fullscreen: win.isFullScreen() }));
+    writeFileSync(file + '.tmp', JSON.stringify(st));
+    renameSync(file + '.tmp', file);
   } catch {
     /* losing window geometry is harmless */
   }
 }
 
-/** Tracks the windowed bounds, so quitting from fullscreen or maximized restores them.
- * @param {Electron.BrowserWindow} win @param {string} file */
-export function trackWindowState(win, file) {
+/**
+ * Tracks the windowed bounds, so quitting from fullscreen or maximized restores them,
+ * and saves on close. @param {Electron.BrowserWindow} win @param {string} file
+ * @param {import('./window-place.js').WinState} st
+ */
+export function trackWindowState(win, file, st) {
   let normal = win.getBounds();
   const track = () => {
     if (!win.isFullScreen() && !win.isMaximized() && !win.isMinimized()) normal = win.getBounds();
   };
   win.on('resize', track);
   win.on('move', track);
-  win.on('close', () => saveWindowState(file, win, normal));
+  const save = () => {
+    if (win.isDestroyed()) return;
+    const key = displayKey(screen.getDisplayMatching(normal));
+    st = remember(st, key, {
+      ...normal,
+      maximized: win.isMaximized(),
+      fullscreen: win.isFullScreen(),
+    });
+    write(file, st);
+  };
+  /* 'close' can be cancelled (close-to-tray, flush on quit); saving twice is harmless */
+  win.on('close', save);
+  return save;
 }

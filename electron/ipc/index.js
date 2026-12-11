@@ -4,6 +4,7 @@ import { registerLogIpc } from './log.js';
 import { registerSettingsIpc } from './settings.js';
 import { registerKeysIpc } from './keys.js';
 import { registerLibraryIpc } from './library.js';
+import { registerShellIpc } from './shell.js';
 
 export function registerIpc() {
   registerAppIpc();
@@ -11,4 +12,5 @@ export function registerIpc() {
   registerSettingsIpc();
   registerKeysIpc();
   registerLibraryIpc();
+  registerShellIpc();
 }

@@ -10,6 +10,7 @@
  * @property {(lvl: 'debug' | 'info' | 'warn' | 'error', msg: string, data?: Record<string, unknown>) => void} log
  * @property {import('../contracts/settings.js').SettingsBackend} settings
  * @property {KeysBridge} [keys]  B11
+ * @property {ShellBridge} [shell]  B01; absent outside Electron
  */
 
 /**
@@ -18,6 +19,16 @@
  * @property {(all: unknown) => Promise<void>} save
  * @property {(list: {accel: string, id: string}[]) => Promise<string[]>} setGlobal  returns refused accels
  * @property {(fn: (id: string) => void) => () => void} onGlobal
+ */
+/**
+ * @typedef {object} ShellBridge
+ * @property {() => Promise<any[]>} listen   open requests queued before the renderer listened
+ * @property {(fn: (p: any) => void) => void} onOpen
+ * @property {(fn: (action: string) => void) => void} onAction   tray items, global media keys
+ * @property {(fn: () => void) => void} onFlush   main is about to close the window
+ * @property {() => void} flushed
+ * @property {(prefs: Record<string, unknown>, labels: Record<string, string>) => void} prefs
+ * @property {(what: 'minimize' | 'maximize' | 'close') => void} window
  */
 
 /** @type {Bridge} */

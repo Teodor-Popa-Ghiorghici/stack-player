@@ -1,0 +1,28 @@
+{
+  "cmd": {
+    "play": "Play",
+    "pause": "Pause",
+    "toggle": "Play / pause",
+    "next": "Next track",
+    "prev": "Previous track",
+    "stop": "Stop",
+    "seek": "Seek",
+    "volume": "Volume",
+    "open": "Open files",
+    "minimize": "Minimize window",
+    "maximize": "Maximize or restore window",
+    "close": "Close window",
+    "closeToTray": "Close to tray",
+    "frameless": "Frameless window (after restart)",
+    "globalMediaKeys": "Grab media keys from other apps (after restart)",
+    "openWhileRunning": "Opening a file while playing adds it to the queue"
+  },
+  "tray": {
+    "tip": "The Stack",
+    "show": "Show The Stack",
+    "quit": "Quit"
+  },
+  "titlebar": {
+    "label": "Window controls"
+  }
+}

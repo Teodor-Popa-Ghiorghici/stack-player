@@ -16,8 +16,8 @@ files:
   - src/**
   - locales/**
   - themes/**
-  - "!**/*.test.js"
-  - "!**/README.md"
+  - '!**/*.test.js'
+  - '!**/README.md'
 
 asar: true
 compression: normal
@@ -26,6 +26,10 @@ artifactName: The-Stack-${version}-${os}-${arch}.${ext}
 win:
   target:
     - target: nsis
+      arch: [x64]
+    # one .exe that runs from anywhere; put a file named "portable" beside it to keep
+    # settings in ./data (electron/portable.js)
+    - target: portable
       arch: [x64]
   # unsigned for now; signing can be added later without moving userData
 
@@ -49,3 +53,72 @@ linux:
   synopsis: Offline music player
   description: The Stack - an offline, customizable music player for local files.
   maintainer: Teodor Popa-Ghiorghici <noreply@users.noreply.github.com>
+  # folders dropped on the launcher; the audio types come from fileAssociations
+  # (electron-builder 26 lists those twice in MimeType=, which is harmless)
+  mimeTypes: [inode/directory]
+  desktop:
+    entry:
+      StartupWMClass: the-stack
+
+portable:
+  artifactName: The-Stack-${version}-portable.${ext}
+
+# Open with / double-click. Mirrors src/main/app/kinds.js (keep both in step).
+# NSIS registers them per user; Linux gets MimeType= in the .desktop file.
+fileAssociations:
+  - ext: [mp3]
+    name: MP3 audio
+    mimeType: audio/mpeg
+    role: Viewer
+  - ext: [flac]
+    name: FLAC audio
+    mimeType: audio/flac
+    role: Viewer
+  - ext: [wav]
+    name: WAV audio
+    mimeType: audio/x-wav
+    role: Viewer
+  - ext: [ogg, oga]
+    name: Ogg audio
+    mimeType: audio/ogg
+    role: Viewer
+  - ext: [opus]
+    name: Opus audio
+    mimeType: audio/x-opus+ogg
+    role: Viewer
+  - ext: [m4a, aac, alac]
+    name: AAC / ALAC audio
+    mimeType: audio/mp4
+    role: Viewer
+  - ext: [aif, aiff]
+    name: AIFF audio
+    mimeType: audio/x-aiff
+    role: Viewer
+  - ext: [wv]
+    name: WavPack audio
+    mimeType: audio/x-wavpack
+    role: Viewer
+  - ext: [ape]
+    name: Monkey's Audio
+    mimeType: audio/x-ape
+    role: Viewer
+  - ext: [dsf, dff]
+    name: DSD audio
+    mimeType: audio/x-dsf
+    role: Viewer
+  - ext: [mka]
+    name: Matroska audio
+    mimeType: audio/x-matroska
+    role: Viewer
+  - ext: [m3u8, m3u]
+    name: Playlist
+    mimeType: audio/x-mpegurl
+    role: Viewer
+  - ext: [lrc]
+    name: Synced lyrics
+    mimeType: application/x-lrc
+    role: Viewer
+  - ext: [stacktheme]
+    name: The Stack theme
+    mimeType: application/x-stacktheme
+    role: Editor

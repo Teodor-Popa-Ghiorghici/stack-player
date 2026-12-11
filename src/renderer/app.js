@@ -109,3 +109,6 @@ mountPalette({
   library: () => lib.current,
   keyHint: (id) => (keys.store.keymap().byId.get(id) || []).slice(0, 1).map(keys.label).join(''),
 });
+
+import { mountShell } from './shell/index.js';
+ready.then(() => mountShell(ctx)).catch((e) => bridge.log('error', `shell: ${e?.stack || e}`));
