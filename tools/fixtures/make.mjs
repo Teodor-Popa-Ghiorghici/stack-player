@@ -33,18 +33,19 @@ if (!ffmpeg) {
   process.exit(1);
 }
 
-/** Every generator source plus the listen lib files they import. */
+/** Every generator source plus the listen lib and app DSP files they import. */
 function sourceHash() {
   const h = createHash('sha256');
   const walk = (/** @type {string} */ d) => {
     for (const f of readdirSync(d).sort()) {
       const p = join(d, f);
       if (statSync(p).isDirectory()) walk(p);
-      else if (/\.mjs$/.test(f) && !/\.test\.mjs$/.test(f)) h.update(relative(ROOT, p)).update(readFileSync(p));
+      else if (/\.m?js$/.test(f) && !/\.test\.m?js$/.test(f)) h.update(relative(ROOT, p)).update(readFileSync(p));
     }
   };
   walk(HERE);
   walk(join(ROOT, 'tools', 'listen', 'lib'));
+  walk(join(ROOT, 'src', 'shared', 'dsp'));
   return h.digest('hex');
 }
 

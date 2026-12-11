@@ -19,7 +19,7 @@ unchanged sets are skipped. All sets build in about 3 s; 20 000 library tracks i
 
 ## Analyzers (`tools/listen/lib/`, pure, tested)
 wav io, fft, `level` (peak, 4x true peak, RMS, DC), `loudness` (BS.1770 integrated and
-short-term; local copy until B07's `src/shared/dsp/r128.js`), `clicks` (per-block LPC
+short-term, through the app's own `src/shared/dsp/r128.js`), `clicks` (per-block LPC
 residual vs block median), `gaps` (silence runs, join checks), `nulltest` (with lag search
 and gain), `response` (sweep magnitude, 1/3 octave), `format` (effective bit depth).
 CLI: `node tools/listen/analyze.mjs out.wav [--ref ref.wav] [--joins a,b] [--max-lag n] [--json]`.
