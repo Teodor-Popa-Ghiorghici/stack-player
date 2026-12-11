@@ -11,6 +11,8 @@
  * @property {import('../contracts/settings.js').SettingsBackend} settings
  * @property {KeysBridge} [keys]  B11
  * @property {ShellBridge} [shell]  B01; absent outside Electron
+ * @property {import('../shared/library-model/client.js').LibraryBridge} [library]  B05
+ * @property {{folder: () => Promise<string | null>}} [dialog]  B10: the system folder picker
  */
 
 /**

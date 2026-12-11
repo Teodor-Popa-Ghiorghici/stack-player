@@ -3,7 +3,7 @@
    against a built app. On Linux as root or in CI the Chromium sandbox is disabled
    for the test run only (containers cannot set up its namespaces). */
 import { _electron as electron } from 'playwright';
-import { mkdtempSync, readFileSync, existsSync } from 'node:fs';
+import { mkdtempSync, readFileSync, existsSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,10 +17,13 @@ export function newProfile() {
 }
 
 /**
- * @param {{profile?: string, args?: string[], env?: Record<string, string>}} [o]
+ * @param {{profile?: string, args?: string[], env?: Record<string, string>, firstRun?: boolean}} [o]
  */
 export async function launch(o = {}) {
   const profile = o.profile || newProfile();
+  /* B10: a new profile skips "Where is your music?" unless the spec asks for it */
+  const settings = join(profile, 'settings.json');
+  if (!o.firstRun && !existsSync(settings)) writeFileSync(settings, JSON.stringify({ library: { _v: 1, firstRun: 'done' } }));
   const logFile = join(profile, 'e2e.log');
   const app = await electron.launch({
     ...(EXE ? { executablePath: EXE } : {}),

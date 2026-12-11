@@ -1,7 +1,7 @@
 /* The shelf on the face: what the list is showing, its folders, and how it is drawn
    (the gift's apps/hifi/index.js "what the list is showing right now" and drawList). */
 import { HFP } from '../../shared/palette/inks.js';
-import { matches, fold } from '../legacy/shelf.js';
+import { matches, fold } from '../../shared/shelf/shelf.js';
 
 /** @param {any} X  the face's scope (face/index.js) */
 export function createList(X) {

@@ -13,6 +13,7 @@ import { createBus } from './events.js';
  * @property {() => boolean} [toggled]  for on/off commands; undefined means not a toggle
  * @property {() => boolean} [when]     B11: keys run it only while true (its scope, e.g. the face is showing)
  * @property {boolean} [hidden]         B11: needs arguments or serves one widget; not offered in the palette or keys editor
+ * @property {string} [scope]          B10: a screen whose `when` excludes the others' ('face', 'library'): the same key in two scopes is no conflict
  */
 
 /**
@@ -24,6 +25,7 @@ import { createBus } from './events.js';
  * @property {boolean} enabled
  * @property {boolean | undefined} toggled
  * @property {boolean} [hidden]
+ * @property {string} [scope]
  */
 
 /**
@@ -56,6 +58,7 @@ export function createCommands() {
     enabled: s.enabled ? !!s.enabled() : true,
     toggled: s.toggled ? !!s.toggled() : undefined,
     ...(s.hidden ? { hidden: true } : {}),
+    ...(s.scope ? { scope: s.scope } : {}),
   });
 
   return {

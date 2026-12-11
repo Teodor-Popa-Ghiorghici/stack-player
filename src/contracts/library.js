@@ -104,8 +104,21 @@ export function createFakeLibrary(data) {
   }
   const artistList = [...artists.values()].map(({ albums: _a, ...rest }) => rest);
 
+  /* B10: the same query a page at a time sorts once, not once per page */
+  /** @type {Map<string, Track[]>} */
+  const memo = new Map();
   /** @param {Query} q */
   function filtered(q) {
+    const key = JSON.stringify({ ...q, offset: 0, limit: 0 });
+    let l = memo.get(key);
+    if (!l) {
+      if (memo.size > 20) memo.clear();
+      memo.set(key, (l = sortedFor(q)));
+    }
+    return l;
+  }
+  /** @param {Query} q */
+  function sortedFor(q) {
     let l = tracks;
     if (q.albumId) l = l.filter((t) => albumId(t) === q.albumId);
     if (q.artistId) l = l.filter((t) => artistId(t.albumArtist || t.artist) === q.artistId);

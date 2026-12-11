@@ -1,16 +1,16 @@
-/* THE STACK: the tab strip, the rack face (PLAYER) and the shelf laid out (LIBRARY), as the
-   gift's apps/hifi/index.js put them together. The shelf is read through the library contract:
-   the app's library plus the files imported by hand this session (imports.js). */
+/* THE STACK: the tab strip, the rack face (PLAYER) and the library screen (LIBRARY, B10).
+   The face's shelf is read through the library contract: the app's library plus the files
+   imported by hand this session (imports.js). */
 import { mountFace } from '../face/index.js';
-import { createLibrary } from './lib_ui.js';
+import { mountLibrary } from './index.js';
 import { createImports } from './imports.js';
 import { loadAll } from './shelf_source.js';
-import { thumbUrl } from '../face/art.js';
 
 /**
  * @param {{root: HTMLElement, engine: any, settings: import('../../contracts/settings.js').Settings,
  *   imports: ReturnType<typeof createImports>, library: () => import('../../contracts/library.js').Library,
- *   t: (key: string) => string}} o
+ *   t: (key: string, p?: any) => string, commands: import('../../contracts/commands.js').Commands,
+ *   pickFolder: () => Promise<string | null>}} o
  */
 export function mountStack(o) {
   const { root, engine, settings, imports } = o;
@@ -43,26 +43,16 @@ export function mountStack(o) {
     },
   });
   const S = face.S;
-  lib = createLibrary(root, {
-    S,
-    say: face.say,
-    persist: face.persist,
-    play: (/** @type {number} */ i, /** @type {number[]} */ order) =>
-      face.transport.playAt(i, order),
-    toggle: () => face.transport.toggle(),
-    skip: (/** @type {number} */ d) => face.transport.skip(d),
-    seek: (/** @type {number} */ t) => face.transport.seek(t),
-    setVol: (/** @type {number} */ v) => {
-      S.vol = Math.max(0, Math.min(1, v));
-      face.persist();
-    },
+  lib = mountLibrary({
+    host: root,
+    commands: o.commands,
+    settings,
+    t: o.t,
+    engine,
+    library: o.library,
+    pickFolder: o.pickFolder,
     pickFiles: () => face.pickFiles(),
-    importFiles: (/** @type {File[]} */ f) => importFiles(f),
-    thumb: thumbUrl,
-    setTab: (/** @type {string} */ id) => setTab(id),
-    upNext: () => engine.queue.list().slice(engine.queue.index() + 1),
-    queueAdd: (/** @type {number[]} */ idxs, /** @type {boolean} */ next) =>
-      engine.queue.add(face.transport.tracksOf(idxs), next ? engine.queue.index() + 1 : undefined),
+    setTab: (id) => setTab(id),
   });
 
   /** @param {string} id */
@@ -73,14 +63,29 @@ export function mountStack(o) {
     lib.root.style.display = id === 'library' ? '' : 'none';
     if (id === 'library') {
       lib.setTheme(face.P);
-      lib.refresh();
       lib.focus();
     }
   }
-  tPlayer.addEventListener('click', () => setTab('player'));
-  tLib.addEventListener('click', () => setTab('library'));
+  tPlayer.addEventListener('click', () => o.commands.run('face.show-player').catch(console.error));
+  tLib.addEventListener('click', () => o.commands.run('face.show-library').catch(console.error));
 
+  /** @type {any} */
+  let attached = null;
+  /** @type {(() => void) | null} */
+  let offChanged = null;
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let shelfTimer;
   async function reload() {
+    if (attached !== o.library()) {
+      attached = o.library();
+      lib.attach();
+      offChanged?.();
+      /* the face's shelf follows the library, at most every 2 s while a scan runs */
+      offChanged = attached.events.on('changed', () => {
+        clearTimeout(shelfTimer);
+        shelfTimer = setTimeout(() => void reload(), 2000);
+      });
+    }
     S.loading = 1;
     const [mainDiscs, mine] = await Promise.all([
       loadAll(o.library(), 'library'),
@@ -88,7 +93,6 @@ export function mountStack(o) {
     ]);
     face.setList(mainDiscs.concat(mine));
     S.loading = 0;
-    lib.refresh();
   }
   /** @param {File[]} files */
   async function importFiles(files) {
@@ -107,15 +111,8 @@ export function mountStack(o) {
       await face.transport.playAt(first);
     }
   }
-  /* the library tab's own frame (its mini player), driven from the face's loop */
-  const tick = () => {
-    if (!stopped) {
-      lib.frame();
-      requestAnimationFrame(tick);
-    }
-  };
-  let stopped = false;
-  requestAnimationFrame(tick);
+  /* the library's now-playing line, four times a second while it shows */
+  const tick = setInterval(() => lib.frame(), 250);
   setTab(S.tab === 'library' ? 'library' : 'player');
   return {
     face,
@@ -124,7 +121,8 @@ export function mountStack(o) {
     setTab,
     importFiles,
     destroy() {
-      stopped = true;
+      clearInterval(tick);
+      offChanged?.();
       face.destroy();
       lib.destroy();
     },

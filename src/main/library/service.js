@@ -55,6 +55,7 @@ export function createLibraryService(o) {
       pending.clear();
       if (!todo.length) return null;
       stop = false;
+      lastAgg = 0;
       pool ??= createPool(coverDir, o.workers);
       let sum;
       try {

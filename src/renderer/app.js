@@ -8,9 +8,10 @@ import { createTestHook } from '../contracts/testhook.js';
 import { SCHEMAS } from '../shared/settings/schema/index.js';
 import { createFakeLibrary } from '../contracts/library.js';
 import { createLegacyEngine } from './engine/legacy/engine.js';
-import { createImports } from './legacy/imports.js';
-import { mountStack } from './legacy/stack.js';
-import { registerFaceCommands } from './legacy/commands.js';
+import { createImports } from './library/imports.js';
+import { mountStack } from './library/stack.js';
+import { registerFaceCommands } from './face/commands.js';
+import { selectLibrary } from '../shared/library-model/client.js';
 
 performance.mark('stack:boot');
 
@@ -33,7 +34,8 @@ const i18n = createI18n({
    Files imported by hand are read from memory; the fake library's tracks play as silence. */
 const imports = createImports();
 const engine = createLegacyEngine({ source: (t) => imports.bytes(t), log: bridge.log });
-/* the app's library: empty until B05; tests hand it a FakeLibrary (legacy.load-fake-library) */
+/* the app's library: B10 picks the database or the fixture at boot (library.source); tests
+   may hand it a FakeLibrary (legacy.load-fake-library) */
 const lib = { current: createFakeLibrary({ tracks: [] }) };
 /** @type {ReturnType<typeof mountStack> | null} */
 let stack = null;
@@ -51,7 +53,13 @@ commands.register({
 async function boot() {
   await settings.ready();
   await i18n.setLang(settings.get('app.lang'));
-  await i18n.load(['app', 'face']);
+  await i18n.load(['app', 'face', 'library']);
+  lib.current = await selectLibrary({
+    source: settings.get('library.source'),
+    bridge: bridge.library,
+    fakeData: () => fetch('../../fixtures/library-fake.json').then((r) => (r.ok ? r.json() : null), () => null),
+  });
+  void (/** @type {any} */ (lib.current).watch?.(settings.get('library.watch')));
   render();
   await stack?.reload();
   performance.mark('stack:ready');
@@ -64,7 +72,10 @@ function render() {
   h1.className = 'sr-only';
   h1.textContent = i18n.t('app:title');
   root.replaceChildren(h1);
-  stack = mountStack({ root, engine, settings, imports, library: () => lib.current, t: i18n.t });
+  stack = mountStack({
+    root, engine, settings, imports, commands, library: () => lib.current, t: i18n.t,
+    pickFolder: async () => (bridge.dialog ? bridge.dialog.folder() : null),
+  });
   registerFaceCommands({ commands, engine, stack, lib, testMode: bridge.testMode });
   root.setAttribute('aria-busy', 'false');
   document.title = i18n.t('app:title');
@@ -112,3 +123,7 @@ mountPalette({
 
 import { mountShell } from './shell/index.js';
 ready.then(() => mountShell(ctx)).catch((e) => bridge.log('error', `shell: ${e?.stack || e}`));
+
+/* B10: "Where is your music?" on the very first run */
+import { mountFirstRun } from './firstrun/index.js';
+ready.then(() => mountFirstRun({ commands, settings, t: i18n.t, library: () => lib.current, host: document.body })).catch((e) => bridge.log('error', `firstrun: ${e?.stack || e}`));
