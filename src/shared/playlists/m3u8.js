@@ -74,6 +74,7 @@ export function parse(text, dir) {
   const entries = [];
   /** @type {{title?: string, artist?: string, duration?: number}} */
   let info = {};
+  /** @type {string | null} */
   let name = null;
   let skipped = 0;
   for (const raw of text.replace(/^﻿/, '').split(/\r\n|\r|\n/)) {

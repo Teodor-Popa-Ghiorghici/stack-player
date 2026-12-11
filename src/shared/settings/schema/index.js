@@ -5,6 +5,7 @@ import keys from './keys.js';
 import palette from './palette.js';
 import library from './library.js';
 import labels from './labels.js';
+import playlists from './playlists.js';
 
 /** @type {import('../migrate.js').AreaSchema[]} */
-export const SCHEMAS = [app, face, keys, palette, library, labels];
+export const SCHEMAS = [app, face, keys, palette, library, labels, playlists];

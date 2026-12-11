@@ -154,3 +154,12 @@ if (bridge.testMode)
     if (r.clipped.length || r.untranslated.length || r.squeezed.length) throw new Error(`words: ${JSON.stringify(r)}`);
     return r.measured;
   };
+
+/* B16: playlists, smart playlists, ratings, shuffle modes, sleep timer, history, year in
+   review. Mounted before boot draws the library, so a playlist can be the place it opens on. */
+import { mountPlaylists } from './playlists/index.js';
+void i18n.load(['playlists']);
+const playlists = mountPlaylists({ commands, settings, i18n, engine, bridge, library: () => lib.current, ui: () => stack?.lib.L ?? null });
+ready.then(() => playlists.attach()).catch((e) => bridge.log('error', `playlists: ${e?.stack || e}`));
+if (bridge.testMode)
+  /** @type {any} */ (globalThis).__stack.playlists = () => ({ transport: playlists.P.transport.state(), log: playlists.log.state(), rows: playlists.P.rows });

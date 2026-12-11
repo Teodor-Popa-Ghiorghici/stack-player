@@ -33,7 +33,8 @@
     "year": "AN",
     "duration": "DURATĂ",
     "format": "FORMAT",
-    "rating": "NOTĂ"
+    "rating": "NOTĂ",
+    "played": "ASCULTAT"
   },
   "sort": {
     "label": "ORDINE",

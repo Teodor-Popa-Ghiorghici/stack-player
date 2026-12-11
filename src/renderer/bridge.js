@@ -14,6 +14,7 @@
  * @property {import('../shared/library-model/client.js').LibraryBridge} [library]  B05
  * @property {{folder: () => Promise<string | null>}} [dialog]  B10: the system folder picker
  * @property {{load: () => Promise<unknown>, save: (all: unknown) => Promise<void>}} [labels]  B14: labels.json
+ * @property {{open: () => Promise<string | null>, save: (kind: 'playlist' | 'listens', name: string) => Promise<string | null>}} [playlists]  B16: file pickers
  */
 
 /**

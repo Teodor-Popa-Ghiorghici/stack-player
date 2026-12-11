@@ -57,5 +57,10 @@ contextBridge.exposeInMainWorld(
       load: () => ipcRenderer.invoke('stack:labels:load'),
       save: (all) => ipcRenderer.invoke('stack:labels:save', all),
     }),
+    /* B16: pickers for playlist files and the listening-log export */
+    playlists: Object.freeze({
+      open: () => ipcRenderer.invoke('stack:playlists:open'),
+      save: (kind, name) => ipcRenderer.invoke('stack:playlists:save', kind, name),
+    }),
   }),
 );
