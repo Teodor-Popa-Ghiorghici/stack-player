@@ -74,7 +74,11 @@ test('tour writes a contact sheet; a changed screen fails the baseline diff', ()
   assert.match(same.report, /home: same/);
 
   const sc = scenario('tour', [
-    { evaluate: "document.body.style.background = '#ff00ff'" },
+    {
+      /* an overlay, since the app's own UI covers the body */
+      evaluate:
+        "(() => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:0;top:0;width:400px;height:300px;background:#f0f;z-index:2147483647'; document.body.append(d); })()",
+    },
     { sleep: 100 },
     { screenshot: 'home' },
   ]);
