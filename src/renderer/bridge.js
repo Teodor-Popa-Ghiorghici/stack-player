@@ -9,7 +9,16 @@
  * @property {() => void} quit
  * @property {(lvl: 'debug' | 'info' | 'warn' | 'error', msg: string, data?: Record<string, unknown>) => void} log
  * @property {import('../contracts/settings.js').SettingsBackend} settings
+ * @property {KeysBridge} [keys]  B11
  * @property {ShellBridge} [shell]  B01; absent outside Electron
+ */
+
+/**
+ * @typedef {object} KeysBridge
+ * @property {() => Promise<unknown>} load
+ * @property {(all: unknown) => Promise<void>} save
+ * @property {(list: {accel: string, id: string}[]) => Promise<string[]>} setGlobal  returns refused accels
+ * @property {(fn: (id: string) => void) => () => void} onGlobal
  */
 /**
  * @typedef {object} ShellBridge

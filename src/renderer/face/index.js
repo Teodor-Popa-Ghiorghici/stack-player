@@ -64,6 +64,14 @@ export function mountFace(o) {
 
   /** @type {any} */
   const X = { F, cv, wrap, search, pick, say, persist, engine, settings, listen, slot: null, setTab: o.setTab, onTheme: o.onTheme, importFiles: o.importFiles };
+  /* every action runs as a command (face/commands.js). The registry arrives after the
+     face is mounted (registerFaceCommands sets X.cmd); a failure is logged, never thrown
+     into an event handler. */
+  X.cmd = null;
+  X.commands = {
+    run: (/** @type {string} */ id, /** @type {any} */ args) =>
+      X.cmd ? X.cmd.run(id, args).catch((/** @type {any} */ e) => console.error(`command ${id} failed: ${e?.message || e}`)) : Promise.resolve(),
+  };
   X.fit = () => {
     const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
     if (r.width < 8) return;
@@ -143,7 +151,7 @@ export function mountFace(o) {
   setTimeout(() => cv.focus(), 40);
 
   return {
-    S, cv, wrap, setList, say, preset: X.knobs.preset, persist, transport: X.transport, view: X.list.view,
+    S, cv, wrap, setList, say, preset: X.knobs.preset, scope: X, persist, transport: X.transport, view: X.list.view,
     pickFiles: () => { S.trayDir = 1; pick.click(); },
     get P() { return F.P; },
     /** @param {string} id */

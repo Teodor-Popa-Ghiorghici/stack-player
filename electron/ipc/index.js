@@ -2,11 +2,13 @@
 import { registerAppIpc } from './app.js';
 import { registerLogIpc } from './log.js';
 import { registerSettingsIpc } from './settings.js';
+import { registerKeysIpc } from './keys.js';
 import { registerShellIpc } from './shell.js';
 
 export function registerIpc() {
   registerAppIpc();
   registerLogIpc();
   registerSettingsIpc();
+  registerKeysIpc();
   registerShellIpc();
 }

@@ -53,6 +53,8 @@ jobs:
         run: npm run verify
       - name: End to end (source tree)
         run: eval $XV npm run e2e
+      - name: Observe tour and perf budget table (B03)
+        run: eval $XV npm run observe -- tour && eval $XV npm run perf -- --idle 5
       - name: Pack (unpacked app)
         run: npm run pack
       - name: End to end (packaged app)

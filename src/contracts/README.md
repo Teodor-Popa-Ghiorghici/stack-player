@@ -15,3 +15,4 @@ working implementation or fake, so an area can be built before the real thing ex
 | testhook.js | `createTestHook()` → `window.__stack` when STACK_TEST=1 | tap: B04 |
 
 Optional fields may be added in any PR. Breaking changes go in their own PR, merged first.
+- testhook.js `commandIds()` (optional, B03): registered command ids, used by the observe tour and perf probes.
