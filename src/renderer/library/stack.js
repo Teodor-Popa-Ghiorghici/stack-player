@@ -80,11 +80,21 @@ export function mountStack(o) {
       attached = o.library();
       lib.attach();
       offChanged?.();
-      /* the face's shelf follows the library, at most every 2 s while a scan runs */
-      offChanged = attached.events.on('changed', () => {
+      /* the face's shelf (every track) follows the library once a scan ends, not on each
+         batch: reading 20,000 tracks mid-scan would slow the scan and every search */
+      let scanning = false;
+      const later = () => {
         clearTimeout(shelfTimer);
-        shelfTimer = setTimeout(() => void reload(), 2000);
-      });
+        shelfTimer = setTimeout(() => void reload(), 1000);
+      };
+      const offs = [
+        attached.events.on('changed', () => !scanning && later()),
+        attached.events.on('scan', (/** @type {any} */ p) => {
+          scanning = p?.phase !== 'finish';
+          if (!scanning) later();
+        }),
+      ];
+      offChanged = () => offs.forEach((f) => f());
     }
     S.loading = 1;
     const [mainDiscs, mine] = await Promise.all([

@@ -26,7 +26,7 @@ test('first run: pick a folder, albums while scanning, accented and Japanese sea
   const profile = newProfile();
   const music = join(profile, 'Music');
   mkdirSync(music);
-  await makeLibrary(music, 3000);
+  await makeLibrary(music, 8000);
   const { app, page, consoleErrors } = await launch({ profile, firstRun: true });
   try {
     await page.waitForSelector('.firstrun button.on');
@@ -42,7 +42,7 @@ test('first run: pick a folder, albums while scanning, accented and Japanese sea
     await run(page, 'firstrun.pick-folder', music);
     assert.equal(await page.locator('.firstrun').count(), 0, 'the first-run screen is gone');
     await page.waitForFunction(() => !!document.querySelector('.lb-status')?.textContent, null, { timeout: 60000 });
-    await page.waitForFunction(() => document.querySelector('.lb-head .count')?.textContent === '300 ITEMS', null, { timeout: 120000 });
+    await page.waitForFunction(() => document.querySelector('.lb-head .count')?.textContent === '800 ITEMS', null, { timeout: 120000 });
     const samples = await page.evaluate(() => (clearInterval(/** @type {any} */ (window).__sampler), /** @type {any} */ (window).__samples));
     console.log('samples', JSON.stringify(samples.filter((/** @type {any} */ s, /** @type {number} */ i) => i % 5 === 0)));
     assert.ok(samples.some((/** @type {any} */ s) => s.tiles > 0 && s.scanning), 'album tiles were on screen while the scan ran');
