@@ -59,6 +59,7 @@ export function decodeWav(bytes) {
   if (buf.toString('ascii', 0, 4) !== 'RIFF' || buf.toString('ascii', 8, 12) !== 'WAVE')
     throw new Error('not a RIFF/WAVE file');
   let o = 12;
+  /** @type {{tag: number, nch: number, sampleRate: number, bits: number} | null} */
   let fmt = null;
   while (o + 8 <= buf.length) {
     const id = buf.toString('ascii', o, o + 4);

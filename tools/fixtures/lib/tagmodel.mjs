@@ -66,6 +66,7 @@ export function toId3(t) {
     ['TCMP', t.compilation === undefined ? undefined : t.compilation ? '1' : '0'],
     ['TSOP', t.artistSort], ['TSOA', t.albumSort], ['TSO2', t.albumArtistSort], ['TSOT', t.titleSort],
   ]; // prettier-ignore
+  /** @type {{id: string, text?: string, desc?: string}[]} */
   const out = f.filter(([, v]) => v !== undefined).map(([id, v]) => ({ id, text: String(v) }));
   for (const [k, v] of rg(t)) out.push({ id: 'TXXX', desc: k, text: v });
   if (t.comment !== undefined) out.push({ id: 'COMM', desc: '', text: t.comment });
