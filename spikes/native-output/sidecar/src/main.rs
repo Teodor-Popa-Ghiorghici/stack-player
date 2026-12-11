@@ -69,6 +69,8 @@ fn run(dev: &str, rx: Receiver<Msg>, force32: bool) -> Result<(), String> {
     let mut tracks = 0u32;
     let mut bytes = 0u64;
     let mut first = true;
+    // Pipe chunks need not end on a frame boundary; the device only takes whole frames.
+    let mut carry: Vec<u8> = Vec::new();
     for m in rx {
         match m {
             Msg::Format(f) => {
@@ -89,7 +91,13 @@ fn run(dev: &str, rx: Receiver<Msg>, force32: bool) -> Result<(), String> {
             }
             Msg::Data(d) => {
                 let s = sink.as_mut().ok_or("data before format")?;
-                if let Err(e) = s.write(&d) {
+                let f = cur.ok_or("data before format")?;
+                let fb = f.channels as usize * f.container as usize;
+                carry.extend_from_slice(&d);
+                let whole = carry.len() / fb * fb;
+                let rest = carry.split_off(whole);
+                let chunk = std::mem::replace(&mut carry, rest);
+                if let Err(e) = s.write(&chunk) {
                     ev(format!(r#"{{"ev":"error","code":"device-lost","msg":"{e}"}}"#));
                     sink = None;
                     cur = None;
@@ -110,6 +118,7 @@ fn run(dev: &str, rx: Receiver<Msg>, force32: bool) -> Result<(), String> {
                 if let Some(mut s) = sink.take() {
                     s.drop_now();
                 }
+                carry.clear();
                 cur = None;
                 ev(r#"{"ev":"released"}"#.into());
             }

@@ -72,6 +72,7 @@ impl Sink for AlsaSink {
         let io = self.pcm.io_bytes();
         while !buf.is_empty() {
             match io.writei(buf) {
+                Ok(0) => return Err("device accepted no frames".into()),
                 Ok(n) => buf = &buf[n * frame..],
                 // Underrun or resume after suspend (sleep/wake): recover and keep going.
                 Err(e) => self.pcm.try_recover(e, true).map_err(|e| e.to_string())?,
