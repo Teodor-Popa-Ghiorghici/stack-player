@@ -41,13 +41,12 @@ test('portable base per packaging', () => {
     }),
     'D:\\usb',
   );
+  const appdir = '/tmp/.mount_TheStaX';
+  const env = { APPIMAGE: '/usb/The-Stack.AppImage', APPDIR: appdir };
   assert.equal(
-    portableBase({
-      env: { APPIMAGE: '/usb/The-Stack.AppImage' },
-      execPath,
-      packaged: true,
-      root: '',
-    }),
+    portableBase({ env, execPath: `${appdir}/the-stack`, packaged: true, root: '' }),
     '/usb',
   );
+  /* variables leaked from another AppImage do not count */
+  assert.equal(portableBase({ env, execPath, packaged: true, root: '' }), base);
 });

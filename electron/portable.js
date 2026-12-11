@@ -14,7 +14,9 @@ import { dirname, join } from 'node:path';
 export function portableBase({ env, execPath, packaged, root }) {
   if (!packaged) return root;
   if (env.PORTABLE_EXECUTABLE_DIR) return env.PORTABLE_EXECUTABLE_DIR;
-  if (env.APPIMAGE) return dirname(env.APPIMAGE);
+  /* only when this executable is the AppImage's own payload, not when the deb was
+     started from inside some other AppImage that leaked its variables */
+  if (env.APPIMAGE && env.APPDIR && execPath.startsWith(env.APPDIR)) return dirname(env.APPIMAGE);
   return dirname(execPath);
 }
 

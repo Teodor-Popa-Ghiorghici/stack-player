@@ -82,7 +82,8 @@ export async function mountShell(ctx) {
     bridge.log('info', 'opened', { mode: p.mode, tracks: p.tracks.length, op: plan.op });
   };
 
-  await session.restore();
+  /* a broken saved session must never stop open requests from arriving */
+  await session.restore().catch((e) => bridge.log('error', `session restore: ${e}`));
   /* requests are applied in order: launch args first, then any second instance */
   let chain = Promise.resolve();
   const enqueue = (/** @type {OpenPayload} */ p) => {
