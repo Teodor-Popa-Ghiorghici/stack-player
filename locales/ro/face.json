@@ -1,0 +1,159 @@
+{
+  "tab": {
+    "player": "PLAYER",
+    "library": "BIBLIOTECĂ"
+  },
+  "cmd": {
+    "toggle": "Redă sau pauză",
+    "next": "Discul următor",
+    "prev": "Discul anterior",
+    "stop": "Oprește",
+    "eqPreset": "Presetare EQ",
+    "openFolder": "Deschide un dosar pe panou",
+    "playRow": "Redă un rând din lista panoului",
+    "tab": "Comută între player și bibliotecă",
+    "loadFake": "Încarcă o bibliotecă falsă (teste)"
+  },
+  "unit": {
+    "transport": "HOLYTRON CDP-1  ·  TRANSPORT CD / DVD",
+    "amp": "HOLYTRON IA-8  ·  AMPLIFICATOR INTEGRAT / EGALIZATOR GRAFIC",
+    "analyser": "HOLYTRON SA-3  ·  ANALIZOR DE SPECTRU ÎN TIMP REAL"
+  },
+  "btn": {
+    "prev": "|<<",
+    "play": ">",
+    "pause": "||",
+    "stop": "[ ]",
+    "next": ">>|",
+    "shuffle": "AMS",
+    "repeat": "REP",
+    "repeatOne": "RP1",
+    "fade": "TRANZ",
+    "auto": "AUTO",
+    "eqOn": "EQ  ACT",
+    "eqBypassed": "EQ OCOL",
+    "loud": "LOUD",
+    "bass": "BAS+",
+    "mono": "MONO",
+    "scan": "CRT",
+    "roomsel": "CAMERĂ: {room}",
+    "ab": "A/B — ȚINE PT. OCOLIRE"
+  },
+  "noise": {
+    "off": "ZGOMOT",
+    "crackle": "PÂRÂIT",
+    "hiss": "FÂȘÂIT"
+  },
+  "knob": {
+    "trim": "TRIM",
+    "vol": "VOL",
+    "bal": "BAL",
+    "width": "LĂȚIME",
+    "speed": "VITEZĂ",
+    "room": "CAMERĂ",
+    "centre": "C",
+    "left": "S{n}",
+    "right": "D{n}"
+  },
+  "room": {
+    "dry": "SEC",
+    "booth": "CABINĂ",
+    "room": "CAMERĂ",
+    "hall": "SALĂ",
+    "plate": "PLACĂ"
+  },
+  "meter": {
+    "left": "S",
+    "right": "D",
+    "vu": "VU",
+    "phase": "FAZĂ"
+  },
+  "style": {
+    "mirrored": "OGLINDIT",
+    "bargraph": "BARE",
+    "scope": "OSCILOSCOP"
+  },
+  "readout": {
+    "pre": "PRE {db}dB   {speed}%"
+  },
+  "status": {
+    "hover": "{name}  —  {artist}{hasAlbum, select, yes {  —  {album}} other {}}",
+    "disc": "DISCUL {n} DIN {total}",
+    "empty": "ÎNCARCĂ UN DISC CA SĂ ÎNCEPI"
+  },
+  "tray": {
+    "open": "LASĂ UN FIȘIER SAU ÎNCARCĂ",
+    "closed": "SERTAR"
+  },
+  "lcd": {
+    "noDisc": "NICIUN DISC",
+    "reading": "SE CITEȘTE...",
+    "rate": "{khz}kHz",
+    "play": "REDĂ",
+    "eq": "EQ",
+    "loud": "LOUD",
+    "mono": "MONO",
+    "repeat": "REP",
+    "shuffle": "AMS"
+  },
+  "sort": {
+    "shelf": "RAFT",
+    "title": "TITLU",
+    "artist": "ARTIST",
+    "length": "DURATĂ"
+  },
+  "list": {
+    "search": "CAUTĂ",
+    "shelf": "RAFT  {n}",
+    "dragHint": "TRAGE CA SĂ REORDONEZI",
+    "tabHint": "TAB = BIBLIOTECĂ",
+    "back": "◄ .. ÎNAPOI LA RAFT",
+    "empty": "SERTAR GOL",
+    "noMatch": "NIMIC NU SE POTRIVEȘTE"
+  },
+  "note": {
+    "shuffle": "AMESTECARE {state, select, on {PORNITĂ} other {OPRITĂ}}",
+    "fade": "TRANZIȚIE ÎNTRE DISCURI {state, select, on {PORNITĂ} other {OPRITĂ}}",
+    "autoplay": "REDARE AUTOMATĂ {state, select, on {PORNITĂ} other {OPRITĂ}}",
+    "repeat": "{mode, select, all {REPETĂ TOT} one {REPETĂ UNA} other {FĂRĂ REPETARE}}",
+    "eq": "{state, select, on {EGALIZATOR ÎN CIRCUIT} other {EGALIZATOR OCOLIT}}",
+    "loudness": "LOUDNESS {state, select, on {PORNIT} other {OPRIT}}",
+    "bass": "BAS AMPLIFICAT {state, select, on {PORNIT} other {OPRIT}}",
+    "mono": "{state, select, on {SUMĂ MONO} other {STEREO}}",
+    "noise": "ZGOMOT DE SUPRAFAȚĂ: {noise}",
+    "room": "CAMERĂ: {room}",
+    "preset": "PRESETARE EQ {n} — {preset}{wasOut, select, yes { · EQ ÎN CIRCUIT} other {}}",
+    "eqFlat": "EQ PLAT.",
+    "eqSaved": "EQ SALVAT CU {name}",
+    "search": "SCRIE CA SĂ CAUȚI — ESC GOLEȘTE",
+    "sort": "ORDONAT DUPĂ {order}",
+    "nothingToPlay": "NIMIC DE ACOLO NU POATE FI REDAT.",
+    "added": "{count, plural, one {UN DISC PE RAFT.} few {# DISCURI PE RAFT.} other {# DE DISCURI PE RAFT.}}"
+  },
+  "preset": {
+    "1": "PLAT",
+    "2": "LOUDNESS",
+    "3": "BAS PUTERNIC",
+    "4": "VOCE",
+    "5": "ÎN V",
+    "6": "PREZENȚĂ",
+    "7": "CLUB",
+    "8": "AER",
+    "9": "BANDĂ CALDĂ"
+  },
+  "chin": {
+    "load": "ÎNCARCĂ",
+    "save": "SALVEAZĂ",
+    "flat": "PLAT"
+  },
+  "hint": {
+    "play": "{a} REDARE",
+    "seek": "{a} {b} DERULARE",
+    "discs": "{a}/{b} DISCURI",
+    "eq": "{a}-{b} EQ",
+    "bypass": "{a} OCOLIRE",
+    "library": "{a} BIBLIOTECĂ",
+    "drop": "LASĂ FIȘIERE PE EL",
+    "sep": " · "
+  }
+}

@@ -52,5 +52,10 @@ contextBridge.exposeInMainWorld(
     dialog: Object.freeze({
       folder: () => ipcRenderer.invoke('stack:dialog:folder'),
     }),
+    /* B14: labels.json, the personal label overlay */
+    labels: Object.freeze({
+      load: () => ipcRenderer.invoke('stack:labels:load'),
+      save: (all) => ipcRenderer.invoke('stack:labels:save', all),
+    }),
   }),
 );

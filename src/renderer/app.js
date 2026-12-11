@@ -127,3 +127,30 @@ ready.then(() => mountShell(ctx)).catch((e) => bridge.log('error', `shell: ${e?.
 /* B10: "Where is your music?" on the very first run */
 import { mountFirstRun } from './firstrun/index.js';
 ready.then(() => mountFirstRun({ commands, settings, t: i18n.t, library: () => lib.current, host: document.body })).catch((e) => bridge.log('error', `firstrun: ${e?.stack || e}`));
+
+/* B14: languages and personal labels (right-click > Rename). After a change of language
+   or label the screen is relabelled in place; the library's rows are drawn again and the
+   chin's key hint is rebuilt from the user's keymap. */
+import { mountLabels } from './labels/index.js';
+const labels = mountLabels({ commands, settings, i18n, bridge, ready });
+Promise.all([ready, keys.loaded]).then(() => {
+  const X = stack?.face.scope;
+  if (!X) return;
+  X.keyOf = (/** @type {string} */ id) => (keys.store.keymap().byId.get(id) || []).slice(0, 1).map(keys.label).join('');
+  /* rows and tiles keep their nodes while their identity holds: forget it so they are drawn in the new words */
+  labels.after(() => (X.relabelChin?.(), document.querySelectorAll('.lb [data-key]').forEach((e) => delete (/** @type {HTMLElement} */ (e)).dataset.key), stack?.lib.refresh()));
+  keys.store.events.on('changed', () => X.relabelChin?.());
+  X.relabelChin?.();
+}).catch((e) => bridge.log('error', `labels: ${e?.stack || e}`));
+/* B14 tests: the face's words as drawn last frame (key, text, width, room, squeeze) */
+if (bridge.testMode)
+  /** @type {any} */ (globalThis).__stack.faceLabels = () =>
+    (stack?.face.scope.F.labels || []).map((/** @type {any} */ l) => ({ key: l.key, text: l.text, w: l.w, max: l.max, squeeze: l.squeeze, x: l.x, y: l.y, bw: l.bw, bh: l.bh }));
+/* B14 tests: every word whole and translated (observe scenario `labels`) */
+import { checkWords } from './labels/check.js';
+if (bridge.testMode)
+  /** @type {any} */ (globalThis).__stack.checkWords = (/** @type {number} */ min) => {
+    const r = checkWords({ lang: i18n.lang(), faceLabels: () => (/** @type {any} */ (globalThis)).__stack.faceLabels(), minSqueeze: min });
+    if (r.clipped.length || r.untranslated.length || r.squeezed.length) throw new Error(`words: ${JSON.stringify(r)}`);
+    return r.measured;
+  };

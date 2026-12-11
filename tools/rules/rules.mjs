@@ -70,20 +70,14 @@ export function checkFile(rel, text) {
         }
       }
     }
-    if (rel.startsWith('src/renderer/') && isCode) {
-      if (
-        /\.(textContent|innerText|innerHTML|placeholder|title|ariaLabel)\s*=\s*(['"`])(?!\2)[^'"`]*[A-Za-z]{2}/.test(
-          l,
-        ) ||
-        /setAttribute\(\s*['"](aria-label|title|placeholder|alt)['"]\s*,\s*['"`][^'"`]*[A-Za-z]{2}/.test(
-          l,
-        )
-      )
+    if (rel.startsWith('src/renderer/') && isCode && !NO_WORDS.test(rel) && !/i18n-ok|\b(tagName|nodeName)\b/.test(l)) {
+      const hit = STRING_RULES.find((r) => r.test(l));
+      if (hit)
         out.push({
           rule: 'no-hardcoded-strings',
           line,
-          level: 'warn',
-          msg: 'visible text must come from t()',
+          level: 'error',
+          msg: 'visible text must come from t() (a locales/<lang>/<area>.json key)',
         });
     }
   });
@@ -93,8 +87,22 @@ export function checkFile(rel, text) {
   return out;
 }
 
+/* B14 (G4): every visible word comes from t(), so the string rule is an error across
+   src/renderer/. It catches text put into the DOM, drawn on a canvas or said on the
+   face's status line as a literal, and any quoted SHOUTING CAPS word (the rack's style).
+   The engine draws nothing; a line that must hold such a literal (an id, a tag name)
+   says "i18n-ok". */
+const NO_WORDS = /^src\/renderer\/engine\//;
+const STRING_RULES = [
+  /\.(textContent|innerText|innerHTML|placeholder|title|ariaLabel|label)\s*=\s*(['"`])(?!\2)[^'"`]*[A-Za-z]{2}/,
+  /setAttribute\(\s*['"](aria-label|title|placeholder|alt)['"]\s*,\s*['"`][^'"`]*[A-Za-z]{2}/,
+  /\b(fillText|strokeText|TXT|say|alert|confirm)\(\s*['"`](?![a-z][a-zA-Z]*:[\w.-]+['"`])[^'"`]*[A-Za-z]{2}/,
+  /\bnew Option\(\s*['"`][^'"`]*[A-Za-z]{2}/,
+  /(['"`])(?=[^'"`]*[A-Z]{2})[A-Z][A-Z0-9 .,:;!?/&+\-—·…]*[A-Z0-9.!?…]\1/,
+];
+
 /* B11: the face, keys and palette are on commands, so there the handler rule is an error */
-const STRICT_HANDLERS = /^src\/renderer\/(face|keys|palette)\//;
+const STRICT_HANDLERS = /^src\/renderer\/(face|keys|palette|labels)\//;
 
 /* A UI event handler should only translate the event into a command. Heuristic:
    the handler body (up to its closing line) may hold at most one statement besides

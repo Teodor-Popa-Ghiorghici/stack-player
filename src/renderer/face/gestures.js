@@ -14,6 +14,11 @@ export function createGestures(X) {
   /** @param {any} h @param {number} x */
   const scrubTo = (h, x) => ((x - h.x - 2) / (h.w - 4)) * S.dur;
 
+  /** The labels menu for the word under the pointer (B14). @param {MouseEvent} ev @returns {Intent} */
+  function rename(ev) {
+    const l = X.prims.labelAt(at(ev));
+    return l ? { id: 'labels.menu', args: { key: l.key, x: ev.clientX, y: ev.clientY } } : null;
+  }
   /** @param {MouseEvent} ev @returns {Intent} */
   function down(ev) {
     const p = at(ev),
@@ -90,5 +95,5 @@ export function createGestures(X) {
     return { id: ev.key === 'Escape' ? 'face.search-escape' : 'face.search-play' };
   }
 
-  return { down, move, up, wheel, hover, searchKey };
+  return { down, move, up, wheel, hover, searchKey, rename };
 }

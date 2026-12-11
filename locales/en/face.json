@@ -13,5 +13,147 @@
     "playRow": "Play a row of the face's list",
     "tab": "Switch between player and library",
     "loadFake": "Load a fake library (tests)"
+  },
+  "unit": {
+    "transport": "HOLYTRON CDP-1  ·  COMPACT DISC / DVD TRANSPORT",
+    "amp": "HOLYTRON IA-8  ·  INTEGRATED AMPLIFIER / GRAPHIC EQUALISER",
+    "analyser": "HOLYTRON SA-3  ·  REAL TIME SPECTRUM ANALYSER"
+  },
+  "btn": {
+    "prev": "|<<",
+    "play": ">",
+    "pause": "||",
+    "stop": "[ ]",
+    "next": ">>|",
+    "shuffle": "SHF",
+    "repeat": "RPT",
+    "repeatOne": "RP1",
+    "fade": "FADE",
+    "auto": "AUTO",
+    "eqOn": "EQ  ON",
+    "eqBypassed": "EQ BYP",
+    "loud": "LOUD",
+    "bass": "BASS+",
+    "mono": "MONO",
+    "scan": "CRT",
+    "roomsel": "ROOM: {room}",
+    "ab": "A/B — HOLD TO BYPASS"
+  },
+  "noise": {
+    "off": "NOISE",
+    "crackle": "CRACKLE",
+    "hiss": "HISS"
+  },
+  "knob": {
+    "trim": "TRIM",
+    "vol": "VOL",
+    "bal": "BAL",
+    "width": "WIDTH",
+    "speed": "SPEED",
+    "room": "ROOM",
+    "centre": "C",
+    "left": "L{n}",
+    "right": "R{n}"
+  },
+  "room": {
+    "dry": "DRY",
+    "booth": "BOOTH",
+    "room": "ROOM",
+    "hall": "HALL",
+    "plate": "PLATE"
+  },
+  "meter": {
+    "left": "L",
+    "right": "R",
+    "vu": "VU",
+    "phase": "PHASE"
+  },
+  "style": {
+    "mirrored": "MIRRORED",
+    "bargraph": "BARGRAPH",
+    "scope": "SCOPE"
+  },
+  "readout": {
+    "pre": "PRE {db}dB   {speed}%"
+  },
+  "status": {
+    "hover": "{name}  —  {artist}{hasAlbum, select, yes {  —  {album}} other {}}",
+    "disc": "DISC {n} OF {total}",
+    "empty": "LOAD A DISC TO BEGIN"
+  },
+  "tray": {
+    "open": "DROP A FILE OR LOAD DISC",
+    "closed": "DISC TRAY"
+  },
+  "lcd": {
+    "noDisc": "NO DISC",
+    "reading": "READING...",
+    "rate": "{khz}kHz",
+    "play": "PLAY",
+    "eq": "EQ",
+    "loud": "LOUD",
+    "mono": "MONO",
+    "repeat": "RPT",
+    "shuffle": "SHF"
+  },
+  "sort": {
+    "shelf": "SHELF",
+    "title": "TITLE",
+    "artist": "ARTIST",
+    "length": "LENGTH"
+  },
+  "list": {
+    "search": "SEARCH",
+    "shelf": "SHELF  {n}",
+    "dragHint": "DRAG TO REORDER",
+    "tabHint": "TAB = LIBRARY",
+    "back": "◄ .. BACK TO SHELF",
+    "empty": "TRAY EMPTY",
+    "noMatch": "NOTHING MATCHES"
+  },
+  "note": {
+    "shuffle": "SHUFFLE {state, select, on {ON} other {OFF}}",
+    "fade": "FADE BETWEEN DISCS {state, select, on {ON} other {OFF}}",
+    "autoplay": "AUTOPLAY {state, select, on {ON} other {OFF}}",
+    "repeat": "{mode, select, all {REPEAT ALL} one {REPEAT ONE} other {REPEAT OFF}}",
+    "eq": "{state, select, on {EQUALISER IN CIRCUIT} other {EQUALISER BYPASSED}}",
+    "loudness": "LOUDNESS {state, select, on {ON} other {OFF}}",
+    "bass": "BASS BOOST {state, select, on {ON} other {OFF}}",
+    "mono": "{state, select, on {MONO SUM} other {STEREO}}",
+    "noise": "SURFACE NOISE: {noise}",
+    "room": "ROOM: {room}",
+    "preset": "EQ PRESET {n} — {preset}{wasOut, select, yes { · EQ IN CIRCUIT} other {}}",
+    "eqFlat": "EQ FLAT.",
+    "eqSaved": "EQ SAVED WITH {name}",
+    "search": "TYPE TO SEARCH — ESC CLEARS",
+    "sort": "ORDER BY {order}",
+    "nothingToPlay": "NOTHING THERE THE TRAY CAN PLAY.",
+    "added": "{count, plural, one {# DISC ON THE SHELF.} other {# DISCS ON THE SHELF.}}"
+  },
+  "preset": {
+    "1": "FLAT",
+    "2": "LOUDNESS",
+    "3": "BASS HEAVY",
+    "4": "VOCAL",
+    "5": "V-SHAPE",
+    "6": "PRESENCE",
+    "7": "CLUB",
+    "8": "AIR",
+    "9": "WARM TAPE"
+  },
+  "chin": {
+    "load": "LOAD",
+    "save": "SAVE",
+    "flat": "FLAT"
+  },
+  "hint": {
+    "play": "{a} PLAY",
+    "seek": "{a} {b} SEEK",
+    "discs": "{a}/{b} DISCS",
+    "eq": "{a}-{b} EQ",
+    "bypass": "{a} BYPASS",
+    "library": "{a} LIBRARY",
+    "drop": "DROP FILES ON IT",
+    "sep": " · "
   }
 }

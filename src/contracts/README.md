@@ -7,7 +7,7 @@ working implementation or fake, so an area can be built before the real thing ex
 | --- | --- | --- |
 | events.js | `createBus()`: on/off/once/emit/count | final |
 | commands.js | `createCommands()`: register/run/has/get/list, `ran`/`failed` events | core final; keys and palette B11 |
-| i18n.js | `createI18n({load})`: t, plurals, numbers, fallback, label overlay | basic; B14 completes |
+| i18n.js | `createI18n({load})`: t (ICU messages), fallback, pseudo-locales, label overlay, `dir()` | B14 (src/shared/i18n/) |
 | settings.js | `createSettings({schemas, backend})`: get/set/reset/subscribe/flush; `memoryBackend()` | final |
 | library.js | `Library` type, `createFakeLibrary(data)` (data from tools/fixtures/library-fake.mjs) | B05, B10 |
 | engine.js | `Engine` type, `createNullEngine()`: correct clock and queue, no audio | B02 legacy, B09 real |

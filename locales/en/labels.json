@@ -1,0 +1,26 @@
+{
+  "cmd": {
+    "language": "Language…",
+    "reset-all": "Reset all renamed labels"
+  },
+  "lang": {
+    "en": "Language: English",
+    "ro": "Language: Română"
+  },
+  "menu": {
+    "rename": "RENAME…",
+    "reset": "RESET TO ORIGINAL",
+    "resetAll": "RESET ALL RENAMED LABELS",
+    "language": "LANGUAGE…"
+  },
+  "rename": {
+    "title": "RENAME LABEL",
+    "field": "New name",
+    "original": "Original: {text}",
+    "ok": "RENAME",
+    "cancel": "CANCEL"
+  },
+  "language": {
+    "title": "LANGUAGE"
+  }
+}

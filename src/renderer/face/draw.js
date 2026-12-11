@@ -11,10 +11,13 @@ export function createDraw(X) {
   const { drawSpectrum, drawScope, drawScrub, drawLCD } = X.unitsB;
   const { drawList } = X.list;
   const { fracOf, expOn } = X.knobs;
+  /** @param {string} k @param {Record<string, any>} [p] */
+  const L = (k, p) => ({ k: 'face:' + k, p });
   /* ---- one frame of the whole face -------------------------------------- */
   function draw() {
     X.fit();
     hits.length = 0;
+    X.F.labels.length = 0;
     const t = S.list[S.ix];
     const tint = P.amber;
 
@@ -27,57 +30,59 @@ export function createDraw(X) {
     }
 
     /* ---------- unit one: the transport ---------- */
-    unit(4, 4, 472, 142, 'HOLYTRON CDP-1  ·  COMPACT DISC / DVD TRANSPORT');
+    unit(4, 4, 472, 142, L('unit.transport'));
     drawDisc(66, 80, 44, X.M.amp, X.M.bass);
     drawLCD(128, 18, 200, 58);
-    button('prev', 128, 80, 30, 20, '|<<', false);
-    button('play', 160, 80, 38, 20, S.playing ? '||' : '>', S.playing, tint);
-    button('stop', 200, 80, 28, 20, '[ ]', false);
-    button('next', 230, 80, 30, 20, '>>|', false);
-    button('shuffle', 262, 80, 32, 20, 'SHF', S.shuffle);
-    button('repeat', 296, 80, 32, 20, S.repeat === 2 ? 'RP1' : 'RPT', S.repeat > 0);
+    button('prev', 128, 80, 30, 20, L('btn.prev'), false);
+    button('play', 160, 80, 38, 20, S.playing ? L('btn.pause') : L('btn.play'), S.playing, tint);
+    button('stop', 200, 80, 28, 20, L('btn.stop'), false);
+    button('next', 230, 80, 30, 20, L('btn.next'), false);
+    button('shuffle', 262, 80, 32, 20, L('btn.shuffle'), S.shuffle);
+    button('repeat', 296, 80, 32, 20, S.repeat === 2 ? L('btn.repeatOne') : L('btn.repeat'), S.repeat > 0);
     drawTray(128, 104, 140, 20);
-    button('fade', 270, 104, 28, 20, 'FADE', S.fade);
-    button('auto', 300, 104, 28, 20, 'AUTO', S.auto);
+    button('fade', 270, 104, 28, 20, L('btn.fade'), S.fade);
+    button('auto', 300, 104, 28, 20, L('btn.auto'), S.auto);
     const hv = S.hover >= 0 ? S.list[S.hover] : null;
-    TXT(fitText(S.note || (hv ? hv.name + '  \u2014  ' + hv.artist + (hv.album ? '  \u2014  ' + hv.album : '') : (t ? 'DISC ' + (S.ix + 1) + ' OF ' + S.list.length : 'LOAD A DISC TO BEGIN')), 204, 7),
-        128, 138, S.note ? P.amber : hv ? P.brushHi : P.brush, 7);
+    const status = S.note ? X.prims.lab(S.note)
+      : hv ? X.F.t('face:status.hover', { name: hv.name, artist: hv.artist, album: hv.album || '', hasAlbum: hv.album ? 'yes' : 'no' })
+      : t ? X.F.t('face:status.disc', { n: S.ix + 1, total: S.list.length }) : X.F.t('face:status.empty');
+    TXT(fitText(status, 204, 7), 128, 138, S.note ? P.amber : hv ? P.brushHi : P.brush, 7);
     drawList(336, 16, 136, 124);
 
     /* ---------- unit two: the amplifier ---------- */
-    unit(4, 150, 472, 132, 'HOLYTRON IA-8  ·  INTEGRATED AMPLIFIER / GRAPHIC EQUALISER');
+    unit(4, 150, 472, 132, L('unit.amp'));
     for (let i = 0; i < EQ_BANDS.length; i++) {
       const v = S.eq[i];
       knob('eq' + i, 26 + i * 38, 192, 14, fracOf('eq' + i), EQ_BANDS[i].label,
            (v > 0 ? '+' : '') + v.toFixed(1), expOn() ? P.red : tint);
     }
     const kt = expOn() ? P.red : undefined;
-    knob('pre',   26, 248, 12, fracOf('pre'), 'TRIM', (S.pre > 0 ? '+' : '') + S.pre.toFixed(1), kt);
-    knob('vol',   64, 248, 12, fracOf('vol'), 'VOL', Math.round(S.vol * 100) + '', kt);
-    knob('bal',  102, 248, 12, fracOf('bal'), 'BAL', S.bal === 0 ? 'C' : (S.bal < 0 ? 'L' : 'R') + Math.round(Math.abs(S.bal) * 100), kt);
-    knob('width',140, 248, 12, fracOf('width'), 'WIDTH', Math.round(S.width * 100) + '', kt);
-    knob('speed',178, 248, 12, fracOf('speed'), 'SPEED', S.speed.toFixed(2), kt);
-    knob('room', 216, 248, 12, fracOf('room'), 'ROOM', ROOMS[S.roomIx], kt);
-    button('eqon',  236, 226, 44, 14, S.eqOn ? 'EQ  ON' : 'EQ BYP', S.eqOn);
-    button('loud',  284, 226, 44, 14, 'LOUD', S.loud);
-    button('bass',  236, 243, 44, 14, 'BASS+', S.bassBoost);
-    button('mono',  284, 243, 44, 14, 'MONO', S.mono);
-    button('tex',   236, 260, 44, 14, S.texture === 'off' ? 'NOISE' : S.texture.toUpperCase(), S.texture !== 'off');
-    button('scan',  284, 260, 44, 14, 'CRT', S.scan);
-    drawVU(338, 166, 64, 58, S.vuL, S.peakL, 'L');
-    drawVU(406, 166, 64, 58, S.vuR, S.peakR, 'R');
+    knob('pre',   26, 248, 12, fracOf('pre'), L('knob.trim'), (S.pre > 0 ? '+' : '') + S.pre.toFixed(1), kt);
+    knob('vol',   64, 248, 12, fracOf('vol'), L('knob.vol'), Math.round(S.vol * 100) + '', kt);
+    knob('bal',  102, 248, 12, fracOf('bal'), L('knob.bal'), S.bal === 0 ? L('knob.centre') : L(S.bal < 0 ? 'knob.left' : 'knob.right', { n: Math.round(Math.abs(S.bal) * 100) }), kt);
+    knob('width',140, 248, 12, fracOf('width'), L('knob.width'), Math.round(S.width * 100) + '', kt);
+    knob('speed',178, 248, 12, fracOf('speed'), L('knob.speed'), S.speed.toFixed(2), kt);
+    knob('room', 216, 248, 12, fracOf('room'), L('knob.room'), L('room.' + ROOMS[S.roomIx].toLowerCase()), kt);
+    button('eqon',  236, 226, 44, 14, S.eqOn ? L('btn.eqOn') : L('btn.eqBypassed'), S.eqOn);
+    button('loud',  284, 226, 44, 14, L('btn.loud'), S.loud);
+    button('bass',  236, 243, 44, 14, L('btn.bass'), S.bassBoost);
+    button('mono',  284, 243, 44, 14, L('btn.mono'), S.mono);
+    button('tex',   236, 260, 44, 14, L('noise.' + S.texture), S.texture !== 'off');
+    button('scan',  284, 260, 44, 14, L('btn.scan'), S.scan);
+    drawVU(338, 166, 64, 58, S.vuL, S.peakL, L('meter.left'));
+    drawVU(406, 166, 64, 58, S.vuR, S.peakR, L('meter.right'));
     drawCorr(338, 228, 132, 46);
 
     /* ---------- unit three: the analyser ---------- */
-    unit(4, 286, 472, 96, 'HOLYTRON SA-3  ·  REAL TIME SPECTRUM ANALYSER');
+    unit(4, 286, 472, 96, L('unit.analyser'));
     drawSpectrum(12, 300, 340, 44);
     drawScope(12, 347, 340, 14);
     /* EXP was the gift's hidden buff (stack_lab); without buffs there is only the style button */
-    button('style', 358, 300, 112, 14, ['MIRRORED', 'BARGRAPH', 'SCOPE'][S.style], false);
-    button('roomsel', 358, 318, 112, 14, 'ROOM: ' + ROOMS[S.roomIx], S.roomIx > 0);
-    button('ab', 358, 336, 112, 14, 'A/B — HOLD TO BYPASS', false);
-    TXT('PRE ' + (S.pre > 0 ? '+' : '') + S.pre.toFixed(1) + 'dB   ' + Math.round(S.speed * 100) + '%',
-        358, 358, P.brush, 7);
+    button('style', 358, 300, 112, 14, L('style.' + ['mirrored', 'bargraph', 'scope'][S.style]), false);
+    button('roomsel', 358, 318, 112, 14, L('btn.roomsel', { room: L('room.' + ROOMS[S.roomIx].toLowerCase()) }), S.roomIx > 0);
+    button('ab', 358, 336, 112, 14, L('btn.ab'), false);
+    TXT(L('readout.pre', { db: (S.pre > 0 ? '+' : '') + S.pre.toFixed(1), speed: Math.round(S.speed * 100) }),
+        358, 358, P.brush, 7, 'left', { x: 358, y: 351, w: 112, h: 9, max: 112 });
     drawScrub(12, 364, 458, 14);
 
     /* the glass, if it is switched on */

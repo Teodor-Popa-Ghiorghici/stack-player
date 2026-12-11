@@ -79,7 +79,7 @@ export function createUnitsB(X) {
       }
       const px = x + 2 + (w - 4) * (S.dur ? S.pos / S.dur : 0);
       R(px, y + 1, 1, h - 2, P.white);
-    } else TXT('NO DISC', x + w / 2, y + h / 2 + 3, P.brush, 7, 'center');
+    } else TXT({ k: 'face:lcd.noDisc' }, x + w / 2, y + h / 2 + 3, P.brush, 7, 'center', { x, y, w, h, max: w - 6 });
     hits.push({ k: 'scrub', id: 'scrub', x: x, y: y, w: w, h: h });
   }
 
@@ -88,7 +88,7 @@ export function createUnitsB(X) {
     bevel(x, y, w, h, P.lcd, P.black, P.panelHi);
     R(x + 2, y + 2, w - 4, h - 4, P.lcd);
     const t = S.list[S.ix];
-    const title = t ? t.name : (S.loading ? 'READING...' : 'NO DISC');
+    const title = t ? t.name : X.F.t(S.loading ? 'face:lcd.reading' : 'face:lcd.noDisc');
     /* marquee only when it will not fit, and it pauses at each end */
     g.save(); g.beginPath(); g.rect(x + 4, y + 4, w - 8, 12); g.clip();
     const tw = MEAS(title, 9);
@@ -107,11 +107,18 @@ export function createUnitsB(X) {
     for (let i = 0; i < el.length; i++) { digit(el[i], dx, y + 30, 9, 16, P.lcdOn, P.digOff); dx += el[i] === ':' ? 6 : 11; }
     TXT('/ ' + tot, dx + 4, y + 43, P.lcdDim, 7);
 
-    const flags = [['PLAY', S.playing], ['EQ', S.eqOn], ['LOUD', S.loud], ['MONO', S.mono],
-                   ['RPT', S.repeat > 0], ['SHF', S.shuffle]];
+    const flags = [['play', S.playing], ['eq', S.eqOn], ['loud', S.loud], ['mono', S.mono],
+                   ['repeat', S.repeat > 0], ['shuffle', S.shuffle]];
+    /* the flags share the line left of the rate; each gets an even share when words run long */
+    const rate = X.F.t('face:lcd.rate', { khz: Math.round(X.engine.ctx.sampleRate / 100) / 10 });
+    const room = w - 18 - MEAS(rate, 7), share = room / flags.length;
     let fx = x + 6;
-    flags.forEach(f => { TXT(f[0], fx, y + h - 5, f[1] ? P.lcdOn : P.lcdOff, 7); fx += f[0].length * 6 + 6; });
-    TXT(Math.round(X.engine.ctx.sampleRate / 100) / 10 + 'kHz', x + w - 6, y + h - 5, P.lcdDim, 7, 'right');
+    flags.forEach(f => {
+      const k = { k: 'face:lcd.' + f[0] }, fw = Math.min(MEAS(k, 7), share - 4);
+      TXT(k, fx, y + h - 5, f[1] ? P.lcdOn : P.lcdOff, 7, 'left', { x: fx, y: y + h - 13, w: fw, h: 10, max: share - 4 });
+      fx += Math.min(MEAS(k, 7) + 6, share);
+    });
+    TXT(rate, x + w - 6, y + h - 5, P.lcdDim, 7, 'right');
   }
   return { drawSpectrum, drawScope, drawScrub, drawLCD };
 }
