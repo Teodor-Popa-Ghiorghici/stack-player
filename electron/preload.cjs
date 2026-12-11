@@ -17,5 +17,16 @@ contextBridge.exposeInMainWorld(
       load: () => ipcRenderer.invoke('stack:settings:load'),
       save: (all) => ipcRenderer.invoke('stack:settings:save', all),
     }),
+    /* B11: keys.json and the optional global hotkeys */
+    keys: Object.freeze({
+      load: () => ipcRenderer.invoke('stack:keys:load'),
+      save: (all) => ipcRenderer.invoke('stack:keys:save', all),
+      setGlobal: (list) => ipcRenderer.invoke('stack:keys:global', list),
+      onGlobal: (fn) => {
+        const h = (_e, id) => fn(String(id));
+        ipcRenderer.on('stack:keys:fired', h);
+        return () => ipcRenderer.removeListener('stack:keys:fired', h);
+      },
+    }),
   }),
 );
