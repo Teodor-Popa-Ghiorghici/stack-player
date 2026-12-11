@@ -3,9 +3,24 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { writeFileSync, existsSync, mkdtempSync, rmSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { launch, newProfile, closeApp, PORTABLE_BASE } from './helpers.mjs';
 import { makeWav } from '../../src/main/app/wav-fixture.js';
+
+/**
+ * A crash: the whole process tree dies at once. On Windows, killing only the main
+ * process leaves the GPU and renderer helpers alive holding the test's pipes, and the
+ * spec file never exits; taskkill /T takes the tree.
+ * @param {import('node:child_process').ChildProcess} proc
+ */
+async function hardKill(proc) {
+  const exited = new Promise((r) => proc.once('exit', r));
+  if (process.platform === 'win32')
+    spawnSync('taskkill', ['/pid', String(proc.pid), '/T', '/F'], { stdio: 'ignore' });
+  else proc.kill('SIGKILL');
+  await exited;
+}
 
 /** @param {import('playwright').Page} page */
 const shellState = (page) =>
@@ -28,8 +43,8 @@ test(
     await first.page.evaluate(() => /** @type {any} */ (window).__stack.run('shell.volume', 0.5));
     await first.page.waitForTimeout(3300);
     const before = await shellState(first.page);
-    first.app.process().kill('SIGKILL');
-    await new Promise((r) => first.app.process().once('exit', r));
+    await hardKill(first.app.process());
+    await closeApp(first.app, 3000);
 
     const t0 = Date.now();
     const second = await launch({ profile });
