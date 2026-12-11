@@ -55,8 +55,16 @@ try {
   await probe('playToAudio', () => P.playToAudio(r.page));
   await probe('nextGap', () => P.nextGap(r.page));
   await probe('memory', () => P.memory(r.page, r.app));
-  const pause = pickCommand(P.PAUSE, await commandIds(r.page));
+  /* idle means paused: a toggle-only engine (B02) is toggled only when it is playing */
+  const playing = await r.page.evaluate(
+    () => /** @type {any} */ (window).__stack.state().engine === 'playing',
+  );
+  const pause = pickCommand(
+    playing ? [...P.PAUSE, 'player.toggle'] : P.PAUSE,
+    await commandIds(r.page),
+  );
   if (pause) await r.page.evaluate((c) => /** @type {any} */ (window).__stack.run(c), pause);
+  await r.page.waitForTimeout(500);
   await probe('idleCpu', () => P.idleCpu(r.app, idle));
 } finally {
   await r.app.close().catch(() => {});

@@ -51,7 +51,8 @@ async function record(page, act) {
 export async function playToAudio(page) {
   const play = pickCommand(PLAY, await commandIds(page));
   if (!play) return { value: null, note: 'no play command yet (B02/B09)' };
-  if (!(await tapWorks(page))) return { value: null, note: 'no output tap yet (B04)' };
+  if (!(await tapWorks(page)))
+    return { value: null, note: 'output tap not in the engine yet (B04 follow-up, B09)' };
   const rec = await record(page, async () => {
     await run(page, play);
     await page.waitForTimeout(800);
@@ -68,7 +69,8 @@ export async function nextGap(page) {
   const play = pickCommand(PLAY, ids);
   const next = pickCommand(NEXT, ids);
   if (!play || !next) return { value: null, note: 'no play/next commands yet (B02/B09)' };
-  if (!(await tapWorks(page))) return { value: null, note: 'no output tap yet (B04)' };
+  if (!(await tapWorks(page)))
+    return { value: null, note: 'output tap not in the engine yet (B04 follow-up, B09)' };
   const rec = await record(page, async () => {
     await run(page, play);
     await page.waitForTimeout(500);
