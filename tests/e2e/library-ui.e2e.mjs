@@ -66,7 +66,11 @@ test('first run: pick a folder, albums while scanning, accented and Japanese sea
     const id = await page.locator('.lb-scroll [data-type="track"][data-i="2"]').getAttribute('data-id');
     await page.locator('.lb-scroll [data-type="track"][data-i="2"]').dblclick();
     /* testkit files hold tags, not audio: the engine tries the track and reports an error */
-    await page.waitForFunction(() => ['playing', 'error'].includes(/** @type {any} */ (window).__stack.state().engine), null, { polling: 100 });
+    await page.waitForFunction(() => ['playing', 'error'].includes(/** @type {any} */ (window).__stack.state().engine), null, { polling: 100 }).catch(async (err) => {
+      console.log('# DBG state', JSON.stringify(await page.evaluate(() => /** @type {any} */ (window).__stack.state())));
+      console.log('# DBG log', (await import('node:fs')).readFileSync(join(profile, 'e2e.log'), 'utf8').split('\n').filter((l) => /decode|engine|warn|error/i.test(l)).slice(-15).join('\n# '));
+      throw err;
+    });
     const s = await state(page);
     const third = await page.locator('.lb-scroll [data-i="2"] .c-title').textContent();
     assert.equal(s.face.queue, 10, 'the album is the queue');
