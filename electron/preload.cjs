@@ -67,5 +67,10 @@ contextBridge.exposeInMainWorld(
       exportTheme: (p) => ipcRenderer.invoke('stack:theme:export', p),
       importDialog: (label) => ipcRenderer.invoke('stack:theme:import-dialog', String(label || '')),
     }),
+    /* B19: layout.json, the user's layouts and profiles */
+    layout: Object.freeze({
+      load: () => ipcRenderer.invoke('stack:layout:load'),
+      save: (all) => ipcRenderer.invoke('stack:layout:save', all),
+    }),
   }),
 );

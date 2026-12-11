@@ -1,0 +1,35 @@
+/* Edit mode (B19): the wrench, the side panel, handles on the face's buttons, borders
+   that can be dragged. */
+.em-wrench { position: absolute; top: 3px; right: 6px; z-index: 5; font: inherit; font-size: 15px; padding: 0 10px; height: 22px;
+  background: var(--face-case, #1c1d21); color: var(--face-brush-hi, #9aa0ad); border: 1px solid var(--ui-border, #4a4d56); cursor: pointer; letter-spacing: 1px; }
+#app.stack.lay-editing { margin-right: 300px; }
+.em-wrench:hover { color: var(--ui-text-bright, #e8ecf2); }
+.em-wrench.on { color: var(--ui-on-accent, #000000); background: var(--ui-accent, #ffb43c); }
+.lay-editing .lay-btn { outline: 1px dashed var(--ui-warn, #ffcc00); outline-offset: 1px; cursor: grab; }
+.lay-editing .lay-btn.sel, .em-slot.sel { outline: 2px solid var(--ui-accent, #ffb43c); }
+.lay-editing [data-bar] { min-width: 40px; min-height: 26px; }
+.lay-editing .chindock { display: inline-flex; gap: 6px; padding: 0 6px; outline: 1px dotted var(--ui-border, #4a4d56); }
+.lay-editing .lay-gutter { display: block; cursor: col-resize; background: var(--ui-warn, #ffcc00); opacity: 0.5; }
+.lay-editing .lay-gutter-col { cursor: row-resize; }
+.lay-editing .lay-gutter:hover { opacity: 0.9; }
+.em-slots { position: fixed; z-index: 30; pointer-events: none; outline: 1px dotted var(--ui-warn, #ffcc00); }
+.em-slot { position: absolute; pointer-events: auto; cursor: grab; outline: 1px dashed var(--ui-warn, #ffcc00); background: rgb(255 204 0 / 0.08); }
+.em { position: fixed; top: 0; right: 0; bottom: 0; width: 300px; z-index: 40; overflow: auto; padding: 8px 10px; box-sizing: border-box;
+  background: var(--ui-overlay-bg, #111111); color: var(--ui-overlay-fg, #eeeeee); border-left: 1px solid var(--ui-border, #4a4d56);
+  font-family: var(--font-ui, 'VT323', 'Courier New', monospace); font-size: 16px; }
+.em h2 { font-size: 20px; margin: 0 0 6px; }
+.em h3 { font-size: 16px; margin: 12px 0 4px; color: var(--ui-overlay-hi, #ffb43c); }
+.em button, .em select, .em input { font: inherit; font-size: 15px; background: var(--ui-surface, #1a1a1a); color: var(--ui-text-bright, #ffffff); border: 1px solid var(--ui-border, #4a4d56); }
+.em button { cursor: pointer; padding: 0 8px; }
+.em button:disabled { opacity: 0.45; cursor: default; }
+.em-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0; }
+.em-field { display: grid; grid-template-columns: 96px 1fr; gap: 6px; align-items: center; margin: 3px 0; }
+.em-field select, .em-field input { min-width: 0; }
+.em-hint { color: var(--ui-text-dim, #8a857a); margin: 4px 0; }
+.em-tray { display: flex; flex-wrap: wrap; gap: 4px; }
+.em-cmds { max-height: 220px; overflow: auto; }
+.em-chip { cursor: grab !important; }
+.em-insp { border: 1px solid var(--ui-border, #4a4d56); padding: 6px; margin: 6px 0; }
+.em-toast { position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%); z-index: 50; padding: 6px 14px; display: none;
+  background: var(--ui-overlay-bg, #111111); color: var(--ui-overlay-fg, #eeeeee); border: 1px solid var(--ui-accent, #ffb43c); }
+.em-toast.on { display: block; }

@@ -1,0 +1,154 @@
+{
+  "cmd": {
+    "edit": "Editează aranjamentul",
+    "close": "Ieși din editare",
+    "preset": "Alege un aranjament",
+    "press": "Apasă un buton din bară",
+    "alt": "Clic dreapta pe un buton din bară",
+    "select": "Alege un buton de editat",
+    "move": "Mută un buton",
+    "hide": "Ascunde un buton",
+    "add": "Adaugă un buton",
+    "set": "Schimbă un buton",
+    "relabel": "Redenumește un buton",
+    "reset-button": "Resetează un buton",
+    "reset-all": "Resetează aranjamentul",
+    "undo": "Anulează o schimbare de aranjament",
+    "redo": "Refă o schimbare de aranjament",
+    "resize": "Redimensionează panourile",
+    "tab": "Arată o filă",
+    "profile-save": "Salvează un profil",
+    "profile-apply": "Folosește un profil",
+    "profile-delete": "Șterge un profil",
+    "queue-play": "Redă din coadă"
+  },
+  "cmdPreset": {
+    "hifi-rack": "Aranjament: Rack Hi-Fi",
+    "minimal": "Aranjament: Minimal",
+    "lyrics-first": "Aranjament: Versuri în față",
+    "library-manager": "Aranjament: Bibliotecar",
+    "turntable": "Aranjament: Pick-up",
+    "cassette-deck": "Aranjament: Casetofon",
+    "pocket": "Aranjament: De buzunar",
+    "big-screen": "Aranjament: Ecran mare"
+  },
+  "preset": {
+    "hifi-rack": "Rack Hi-Fi",
+    "minimal": "Minimal",
+    "lyrics-first": "Versuri în față",
+    "library-manager": "Bibliotecar",
+    "turntable": "Pick-up",
+    "cassette-deck": "Casetofon",
+    "pocket": "De buzunar",
+    "big-screen": "Ecran mare"
+  },
+  "panel": {
+    "rack": "Rack",
+    "transport": "Transport",
+    "art": "Disc",
+    "nowplaying": "Acum se aude",
+    "lyrics": "Versuri",
+    "queue": "Coadă",
+    "library": "Bibliotecă",
+    "eq": "Egalizator",
+    "meters": "Indicatoare",
+    "spectrum": "Spectru",
+    "waveform": "Poziție"
+  },
+  "wrench": {
+    "label": "ARANJARE",
+    "title": "Editează aranjamentul: mută, redenumește și redirecționează butoanele (Ctrl+Shift+L)"
+  },
+  "edit": {
+    "title": "Editează aranjamentul",
+    "preset": "Aranjament",
+    "undo": "Anulează",
+    "redo": "Refă",
+    "resetAll": "Resetează tot",
+    "done": "Gata",
+    "hint": "Trage un buton în altă bară sau pe față. Clic pe un buton ca să-l schimbi. Trage marginile galbene ca să redimensionezi panourile.",
+    "none": "Clic pe un buton ca să-l schimbi.",
+    "hide": "Ascunde",
+    "reset": "Resetează butonul"
+  },
+  "tray": {
+    "hidden": "Butoane ascunse",
+    "empty": "Niciunul",
+    "commands": "Comenzi fără buton"
+  },
+  "profile": {
+    "title": "Profiluri (temă, aranjament și taste)",
+    "name": "Numele profilului",
+    "save": "Salvează",
+    "wear": "Folosește",
+    "delete": "Șterge"
+  },
+  "field": {
+    "label": "Etichetă",
+    "none": "(nimic)",
+    "cmd": "Apăsarea rulează",
+    "alt": "Clic dreapta",
+    "then": "Apoi rulează",
+    "shape": "Formă",
+    "fill": "Umplere",
+    "texture": "Textură",
+    "icon": "Pictogramă",
+    "width": "Lățime",
+    "where": "Stă în"
+  },
+  "shape": {
+    "square": "Pătrat",
+    "round": "Rotund",
+    "pill": "Capsulă"
+  },
+  "fill": {
+    "metal": "Metal",
+    "accent": "Accent",
+    "glass": "Sticlă",
+    "dark": "Închis",
+    "danger": "Avertizare"
+  },
+  "texture": {
+    "none": "Simplă",
+    "brushed": "Periată",
+    "grain": "Granulată",
+    "lines": "Linii"
+  },
+  "icon": {
+    "none": "Niciuna",
+    "play": "Redare",
+    "pause": "Pauză",
+    "stop": "Stop",
+    "prev": "Anterior",
+    "next": "Următor",
+    "shuffle": "Amestecare",
+    "repeat": "Repetare",
+    "eq": "Egalizator",
+    "heart": "Inimă",
+    "star": "Stea",
+    "list": "Listă",
+    "mic": "Notă",
+    "disc": "Disc",
+    "folder": "Dosar",
+    "search": "Căutare"
+  },
+  "bar": {
+    "tray": "Tava (ascunse)",
+    "face": "Fața",
+    "chin": "Bara de jos",
+    "main": "Bara principală",
+    "other": "Bara {id}"
+  },
+  "note": {
+    "refused": "Nu se poate: {why}",
+    "profileSaved": "Profil salvat: {name}",
+    "profileWorn": "Se folosește profilul {name}"
+  },
+  "lyrics": {
+    "none": "Versurile apar aici când melodia care se aude le are."
+  },
+  "queue": {
+    "empty": "Coada e goală.",
+    "row": "{title} · {artist}"
+  }
+}

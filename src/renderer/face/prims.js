@@ -18,6 +18,7 @@ import { mix, lum, contrast } from '../../shared/palette/palette.js';
  * @property {number} FS                     text scale (theme token face.textScale)
  * @property {string} font                   the face's font list (theme token font.face)
  * @property {(surface: string, x: number, y: number, w: number, h: number) => void} [texture]  lays a theme texture (B18)
+ * @property {Set<string>} [away]            B19: face buttons moved off the face; their slots stay empty
  */
 
 /* A label is drawn from its key: {k: 'face:btn.stop'} or {k, p: params}. The face records
@@ -111,6 +112,8 @@ export function createPrims(F) {
     if (on) { g.globalAlpha = 0.35; R(x - 2, y - 2, 5, 5, col); g.globalAlpha = 1; }
   }
   function button(id, x, y, w, h, label, active, col) {
+    /* B19: a button moved off the face (to a toolbar or the tray) leaves its slot empty */
+    if (F.away && F.away.has(id)) return;
     bevel(x, y, w, h, active ? F.ACTIVE : P.case_, active ? P.brushHi : P.panel, P.black);
     TXT(label, x + w / 2, y + h / 2 + 3, active ? F.ACTIVE_TEXT : P.brushHi, 7, 'center', { x, y, w, h, max: w - 3 });
     hits.push({ k: 'btn', id: id, x: x, y: y, w: w, h: h });

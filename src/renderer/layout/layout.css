@@ -1,0 +1,38 @@
+/* The layout (B19). Hi-Fi Rack keeps the page as it was; any other layout hides the
+   rack's tabs and chin, draws the face off screen (its parts copy from it) and lays the
+   panels and toolbars out absolutely inside #app. Colours are theme tokens (B18). */
+#app.stack { position: relative; }
+#app.stack.lay-on > .sttabs,
+#app.stack.lay-on > .appbar { display: none; }
+#app.stack.lay-on > .gamepane { position: fixed; left: -20000px; top: 0; width: 1600px; height: 1290px; flex: none; }
+.lay { position: absolute; inset: 0; overflow: hidden; background: var(--ui-bg, #000000); }
+.lay > * { position: absolute; box-sizing: border-box; }
+.lay-panel { overflow: hidden; display: flex; flex-direction: column; border: 1px solid var(--ui-border, #4a4d56); background: var(--ui-bg, #000000); }
+.lay-panel > .lb { flex: 1 1 auto; min-height: 0; height: 100%; }
+.lay-panel > .facepart { display: block; image-rendering: auto; cursor: crosshair; outline: 0; }
+.lay-note { margin: auto; padding: 12px; color: var(--ui-text-dim, #8a857a); text-align: center; }
+.lay-queue { margin: 0; padding: 4px 4px 4px 32px; overflow: auto; flex: 1 1 auto; color: var(--ui-text, #d8d8d8); font-size: 16px; }
+.lay-queue li { padding: 1px 4px; cursor: default; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lay-queue li.on { color: var(--ui-accent, #ffb43c); }
+.lay-queue li:hover { background: var(--ui-selection, #333333); }
+.lay-tabs { display: flex; gap: 2px; padding: 3px 4px 0; background: var(--ui-chrome, #0a0a0c); border-bottom: 1px solid var(--ui-border, #4a4d56); }
+
+/* toolbars and their buttons */
+.lay-bar { display: flex; align-items: center; gap: 6px; padding: 3px 6px; background: var(--ui-chrome, #0a0a0c); overflow: hidden; }
+.lay-bar-col { flex-direction: column; justify-content: flex-start; }
+.chindock { display: contents; }
+.lay .lay-btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 40px; height: 28px; font-size: 18px; }
+.lay-btn.on { background: var(--ui-accent, #ffb43c); color: var(--ui-on-accent, #000000); }
+.lay-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.lay-icon { font-size: 1em; line-height: 1; padding-right: 3px; }
+.lay-shape-round { border-radius: 999px; aspect-ratio: 1; padding: 0 4px; }
+.lay-shape-pill { border-radius: 999px; padding: 0 14px; }
+.lay-shape-square { border-radius: 0; }
+.lay-fill-accent { background: var(--ui-accent, #ffb43c); color: var(--ui-on-accent, #000000); }
+.lay-fill-glass { background: var(--ui-surface, #1a1a1a); color: var(--ui-text-bright, #ffffff); }
+.lay-fill-dark { background: var(--ui-chrome, #0a0a0c); color: var(--ui-text, #d8d8d8); }
+.lay-fill-danger { background: var(--ui-danger, #ff5555); color: var(--ui-on-accent, #000000); }
+.lay-texture-brushed { background-image: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.07) 0 1px, transparent 1px 3px); }
+.lay-texture-grain { background-image: radial-gradient(rgb(0 0 0 / 0.18) 1px, transparent 1px); background-size: 3px 3px; }
+.lay-texture-lines { background-image: repeating-linear-gradient(0deg, rgb(0 0 0 / 0.16) 0 1px, transparent 1px 4px); }
+.lay-gutter { display: none; z-index: 2; }

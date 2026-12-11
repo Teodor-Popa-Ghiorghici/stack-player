@@ -16,6 +16,7 @@ import { createPress } from './press.js';
 import { createTransport } from './transport.js';
 import { attachInput } from './input.js';
 import { attachChin } from './chin.js';
+import { createViews } from './views.js';
 import { initialState, PARAM_KEYS, TRANSPORT_KEYS } from './state.js';
 
 /**
@@ -61,7 +62,7 @@ export function mountFace(o) {
   const rack = resolveTheme(/** @type {any} */ ({ id: 'holytron-rack' }));
   const F = { g, K: 1, P: Object.assign({}, rack.inks), base: rack.inks, album: 'full', LIFT: {}, hits: /** @type {any[]} */ ([]), S,
     t: o.t || ((/** @type {string} */ k) => k), labels: /** @type {any[]} */ ([]),
-    FS: Number(BY_NAME.get('face.textScale')?.def), font: String(BY_NAME.get('font.face')?.def),
+    FS: Number(BY_NAME.get('face.textScale')?.def), font: String(BY_NAME.get('font.face')?.def), away: new Set(),
     /** @type {((surface: string, x: number, y: number, w: number, h: number) => void) | undefined} */ texture: undefined };
   /* a note on the status line is kept as its key, so it follows a change of language */
   /** @param {string} key @param {Record<string, any>} [p] */
@@ -100,6 +101,7 @@ export function mountFace(o) {
   X.press = createPress(X);
   attachChin(X);
   attachInput(X);
+  const views = createViews(X);
 
   /* ---- the engine: what it is doing, and what the face has set ---- */
   /** @type {Map<string, number>} */
@@ -153,7 +155,7 @@ export function mountFace(o) {
     S.tray += (wantTray - S.tray) * Math.min(1, dt * 5);
     if (S.trayDir > 0 && S.tray > 0.98) S.trayDir = 0;
     theme(dt);
-    if (S.tab === 'player') { met.meters(dt); draw(); }
+    if (S.tab === 'player') { met.meters(dt); draw(); for (const v of X.views) v.blit(); }
   }
   raf = requestAnimationFrame(frame);
   setTimeout(() => cv.focus(), 40);
@@ -161,6 +163,17 @@ export function mountFace(o) {
   return {
     S, cv, wrap, setList, say, preset: X.knobs.preset, scope: X, persist, transport: X.transport, view: X.list.view,
     pickFiles: () => { S.trayDir = 1; pick.click(); },
+    /* B19: the layout's hold on the face. part(name, host) shows a part of it in a panel
+       (views.js PARTS); setAway names the buttons moved off it; route says what a press
+       and a right-click on a face button run ({id, args} or null for the default). */
+    part: views.view,
+    get chinDock() { return /** @type {HTMLElement} */ (X.chinDock); },
+    /** @param {Iterable<string>} ids */
+    setAway(ids) { F.away = new Set(ids); },
+    /** @param {{press: (id: string) => any, alt: (id: string) => any}} r */
+    route(r) { X.buttonPress = r.press; X.buttonAlt = r.alt; },
+    /** the face's buttons where they were drawn last frame, in its room's coordinates */
+    buttons: () => F.hits.filter((/** @type {any} */ h) => h.k === 'btn').map((/** @type {any} */ h) => ({ id: h.id, x: h.x, y: h.y, w: h.w, h: h.h })),
     get P() { return F.P; },
     /**
      * Wear a theme (B18): its inks, how much album colour, its face font and text scale,

@@ -7,9 +7,12 @@ export function attachChin(X) {
   const { cv, wrap, search, pick } = X;
   const bar = document.createElement('div');
   bar.className = 'appbar';
-  /* each word carries its key, so the labels area can rename it and relabel it (B14) */
-  const mk = (/** @type {string} */ key) => { const b = document.createElement('button'); b.className = 'appbtn'; b.dataset.labelKey = key; b.style.whiteSpace = 'nowrap'; bar.appendChild(b); return b; };
-  const bLoad = mk('face:chin.load'), bSave = mk('face:chin.save'), bFlat = mk('face:chin.flat');
+  /* B19: the chin's buttons (LOAD, SAVE, FLAT at first) are a toolbar of the layout,
+     drawn into this dock (src/renderer/layout/), so they can be moved, relabelled and pointed elsewhere */
+  const dock = document.createElement('span');
+  dock.className = 'chindock';
+  bar.appendChild(dock);
+  X.chinDock = dock;
   const info = document.createElement('span'); info.className = 'godword';
   bar.appendChild(info);
   wrap.after(bar);
@@ -20,11 +23,7 @@ export function attachChin(X) {
   X.endSearch = () => { S.searching = false; search.style.display = 'none'; cv.focus(); };
   const refocus = () => cv.focus();
 
-  /* ---- the buttons on the chin: each is a command (B11) ---- */
-  bLoad.addEventListener('click', () => X.commands.run('face.load'));
   pick.addEventListener('change', () => X.commands.run('face.import', [...(pick.files || [])]).then(refocus));
-  bSave.addEventListener('click', () => X.commands.run('face.eq-save').then(refocus));
-  bFlat.addEventListener('click', () => X.commands.run('face.eq-flat').then(refocus));
 
   /* drag a file anywhere on the unit and the tray comes out to meet it */
   const stopEv = (/** @type {Event} */ e) => { e.preventDefault(); e.stopPropagation(); };
@@ -47,7 +46,7 @@ export function attachChin(X) {
   });
   search.addEventListener('blur', () => { if (S.searching) { S.searching = false; search.style.display = 'none'; } });
   search.addEventListener('mousedown', (/** @type {MouseEvent} */ ev) => ev.stopPropagation());
-  X.relabelChin = () => relabel(X, [bLoad, bSave, bFlat], info);
+  X.relabelChin = () => relabel(X, info);
   X.relabelChin();
 }
 
@@ -62,10 +61,9 @@ const HINT = [
   ['bypass', ['face.eq-bypass']],
   ['library', ['face.tab']],
 ];
-/** @param {any} X @param {HTMLElement[]} btns @param {HTMLElement} info */
-function relabel(X, btns, info) {
+/** @param {any} X @param {HTMLElement} info */
+function relabel(X, info) {
   const t = X.F.t;
-  for (const b of btns) b.textContent = t(b.dataset.labelKey);
   const keyOf = X.keyOf || (() => '');
   const up = (/** @type {string} */ s) => s.toLocaleUpperCase();
   const parts = [];
