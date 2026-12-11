@@ -28,6 +28,16 @@ contextBridge.exposeInMainWorld(
         return () => ipcRenderer.removeListener('stack:keys:fired', h);
       },
     }),
+    /* B05: the music library service */
+    library: Object.freeze({
+      call: (method, ...args) => ipcRenderer.invoke('stack:library:call', method, args),
+      cover: (id, size) => ipcRenderer.invoke('stack:library:cover', id, size),
+      on: (fn) => {
+        const h = (_e, event, data) => fn(event, data);
+        ipcRenderer.on('stack:library:event', h);
+        return () => ipcRenderer.off('stack:library:event', h);
+      },
+    }),
     /* B01: open requests, tray/media-key actions, session flush, window controls */
     shell: Object.freeze({
       listen: () => ipcRenderer.invoke('stack:shell:listen'),
