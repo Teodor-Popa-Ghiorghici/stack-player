@@ -1,8 +1,12 @@
-/* Words. B00 basic; B14 completes it (language picker, more plural forms, RTL).
+/* Words. B00 basic; B14 completed it: ICU messages, pseudo-locales, direction.
    Keys are 'namespace:path.to.key'; namespace = locales/<lang>/<namespace>.json.
-   A value is a string with {name} params, or {one, other, ...} chosen by params.count
-   through Intl.PluralRules. The personal label overlay (custom button labels) wins. */
+   A value is an ICU message (src/shared/i18n/icu.js: {name}, {n, number}, {s, duration},
+   {n, plural, ...}, {x, select, ...}), or B00's {one, other, ...} chosen by params.count.
+   The personal label overlay (custom button labels) wins in every language. */
 import { createBus } from './events.js';
+import { createMessages, formsToIcu } from '../shared/i18n/messages.js';
+import { isPseudo } from '../shared/i18n/pseudo.js';
+import { dirOf } from '../shared/i18n/languages.js';
 
 /** @typedef {string | {[form: string]: string}} Entry */
 /** @typedef {{[key: string]: Entry | Tree}} Tree */
@@ -17,6 +21,10 @@ import { createBus } from './events.js';
  * @property {(labels: Record<string, string>) => void} setOverlay  key -> personal label
  * @property {(key: string) => boolean} has
  * @property {(n: number, opts?: Intl.NumberFormatOptions) => string} number
+ * @property {() => 'ltr' | 'rtl'} [dir]   B14: the current language's writing direction
+ * @property {() => Record<string, string>} [overlay]   B14: the personal labels in use
+ * @property {(key: string, params?: Record<string, string | number>) => string} [original]
+ *   B14: the language's own words for a key, without the personal overlay
  * @property {import('./events.js').Bus<{changed: {lang: string}, missing: {key: string}}>} events
  */
 
@@ -34,12 +42,17 @@ export function createI18n({ lang = 'en', fallback = 'en', load }) {
   let overlay = {};
   /** @type {I18n['events']} */
   const events = createBus();
+  const msgs = createMessages({ onError: (src, e) => console.warn(`i18n: ${String(e)}`) });
+  /* a pseudo-locale is English, transformed: it reads English's files */
+  const fileLang = (/** @type {string} */ l) => (isPseudo(l) ? fallback : l);
+  /* numbers and the user's own labels are never pseudo-transformed */
+  const plainLang = () => (isPseudo(cur) ? fallback : cur);
 
   /** @param {string} l @param {string} ns */
   async function ensure(l, ns) {
-    const k = `${l}:${ns}`;
+    const k = `${fileLang(l)}:${ns}`;
     if (trees.has(k)) return;
-    trees.set(k, (await load(l, ns).catch(() => null)) || {});
+    trees.set(k, (await load(fileLang(l), ns).catch(() => null)) || {});
   }
 
   /** @param {string} l @param {string} key @returns {Entry | undefined} */
@@ -47,7 +60,7 @@ export function createI18n({ lang = 'en', fallback = 'en', load }) {
     const i = key.indexOf(':');
     if (i < 1) return undefined;
     /** @type {any} */
-    let node = trees.get(`${l}:${key.slice(0, i)}`);
+    let node = trees.get(`${fileLang(l)}:${key.slice(0, i)}`);
     for (const part of key.slice(i + 1).split('.')) {
       if (node == null || typeof node !== 'object') return undefined;
       node = node[part];
@@ -58,30 +71,30 @@ export function createI18n({ lang = 'en', fallback = 'en', load }) {
   }
 
   /** @param {number} n @param {Intl.NumberFormatOptions} [o] */
-  const number = (n, o) => new Intl.NumberFormat(cur, o).format(n);
+  const number = (n, o) => new Intl.NumberFormat(plainLang(), o).format(n);
 
-  /** @param {string} s @param {Record<string, string | number>} p */
-  const fill = (s, p) =>
-    s.replace(/\{(\w+)\}/g, (m, name) => {
-      const v = p[name];
-      if (v === undefined) return m;
-      return typeof v === 'number' ? number(v) : String(v);
-    });
+  /** @param {string} key @param {Record<string, string | number>} params */
+  function original(key, params) {
+    const own = lookup(cur, key);
+    const e = own ?? lookup(fallback, key);
+    if (e === undefined) {
+      events.emit('missing', { key });
+      return key;
+    }
+    /* a key only English has is shown in English, not pseudo-transformed twice */
+    const l = own !== undefined ? cur : fallback;
+    return msgs.format(l, typeof e === 'string' ? e : formsToIcu(e), params);
+  }
 
   return {
     events,
     t(key, params = {}) {
-      if (Object.hasOwn(overlay, key)) return fill(overlay[key], params);
-      const e = lookup(cur, key) ?? lookup(fallback, key);
-      if (e === undefined) {
-        events.emit('missing', { key });
-        return key;
-      }
-      if (typeof e === 'string') return fill(e, params);
-      const count = Number(params.count ?? 0);
-      const form = new Intl.PluralRules(cur).select(count);
-      return fill(e[form] ?? e.other, params);
+      if (Object.hasOwn(overlay, key)) return msgs.format(plainLang(), overlay[key], params);
+      return original(key, params);
     },
+    original: (key, params = {}) => original(key, params),
+    overlay: () => ({ ...overlay }),
+    dir: () => dirOf(cur),
     async load(list) {
       for (const ns of list) nss.add(ns);
       await Promise.all(list.flatMap((ns) => [ensure(cur, ns), ensure(fallback, ns)]));
