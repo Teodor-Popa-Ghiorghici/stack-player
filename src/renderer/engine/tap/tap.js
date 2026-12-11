@@ -47,8 +47,11 @@ export async function createTap(ac, o = {}) {
   };
   return {
     node,
+    ac,
     /** @param {{seconds?: number}} [opts] seconds: stop by itself after this much audio */
     async start(opts = {}) {
+      /* B09: the engine suspends its context while paused; a recording needs it running */
+      if (ac instanceof AudioContext && ac.state === 'suspended') await ac.resume();
       blocks = [];
       done = false;
       timed = (opts.seconds ?? 0) > 0;
@@ -68,8 +71,14 @@ export async function createTap(ac, o = {}) {
   };
 }
 
-/** @type {Awaited<ReturnType<typeof createTap>> | null} */
-let current = null;
+/** @type {Awaited<ReturnType<typeof createTap>>[]} */
+const taps = [];
+/* the newest tap whose context is still open: a closed one (the listen tap self-test, an
+   output the engine rebuilt) hands back to the one before it */
+const live = () => {
+  while (taps.length && /** @type {any} */ (taps[taps.length - 1].ac).state === 'closed') taps.pop();
+  return taps[taps.length - 1] || null;
+};
 
 /**
  * Connects `from` -> tap -> `to`. Engines call this instead of from.connect(to) for their
@@ -85,22 +94,26 @@ export async function insertTap(ac, from, to, enabled) {
   const tap = await createTap(ac, { channels: 2 });
   from.connect(tap.node);
   tap.node.connect(to);
-  current = tap;
+  taps.push(tap);
   return tap;
 }
 
 /** Replaces the test hook's tap stubs with the live tap. @param {{tap: object} | undefined} hook */
 export function installTap(hook) {
   if (!hook) return;
+  /** @type {Awaited<ReturnType<typeof createTap>> | null} the tap recording now */
+  let rec = null;
   hook.tap = {
     /** @param {{seconds?: number}} [o] */
     start: async (o) => {
-      if (!current) throw new Error('tap: no engine has inserted a tap yet');
-      await current.start(o);
+      const t = live();
+      if (!t) throw new Error('tap: no engine has inserted a tap yet');
+      await (rec = t).start(o);
     },
     stop: async () => {
-      if (!current) throw new Error('tap: no engine has inserted a tap yet');
-      return current.stop();
+      const t = rec || live();
+      if (!t) throw new Error('tap: no engine has inserted a tap yet');
+      return t.stop();
     },
   };
 }

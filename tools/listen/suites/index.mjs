@@ -14,22 +14,16 @@ import { join } from 'node:path';
 
 export const SUITES = ['tap', 'decode', 'gapless', 'loudness', 'dsp'];
 
-/* Gaps of the current decode path (Chromium decodeAudioData, what LegacyEngine plays)
-   that B09's FFmpeg sidecar removes. Listed so the suites stay green while still printing
-   every one of them; delete an entry when its prompt lands and the suite enforces it.
-   An entry covers a row only when each of the row's problems matches its `problem`, so
-   a new failure on a known file still fails. */
-export const KNOWN = [
-  { match: /^(decode|gapless):(alac|aiff|wavpack)$/, problem: /^unsupported$/, owner: 'B09', why: 'Chromium cannot decode it' },
-  /* AudioBus int16 conversion divides positive samples by 32767: about -105 dBFS residual */
-  { match: /^(decode|gapless):(wav|flac|(sweep|impulse)-\d+-16\.wav)$/, problem: /^residual -1[0-3]\d\.\d dB$/, owner: 'B09', why: '16-bit not bit-exact' },
-  /* track 3 of the AAC set decodes 8 samples short (the other two are exact): either
-     ffmpeg's edit list or Chromium's trim; B09 decodes with ffmpeg and settles it */
-  { match: /^gapless:aac$/, problem: /^length -8$/, owner: 'B09', why: 'AAC end trim off by 8 samples' },
-];
+/* Tracked gaps of the app's decode path: a row whose every problem matches an entry
+   prints "known" instead of failing. B04 listed Chromium decodeAudioData's (no ALAC, AIFF or
+   WavPack; 16-bit not bit-exact; AAC end trim off by 8); B09's FFmpeg sidecar fixed them
+   all, so the list is empty and the suites enforce every row. Shape:
+   { match: /^decode:name$/, problem: /^residual .../, owner: 'B##', why: '...' } */
+/** @type {{match: RegExp, problem: RegExp, owner: string, why: string}[]} */
+export const KNOWN = [];
 
-/** @param {string} root @param {import('playwright').Page} page @returns {SuiteCtx} */
-export function makeCtx(root, page) {
+/** @param {string} root @param {import('playwright').Page} page @param {typeof KNOWN} [known] @returns {SuiteCtx} */
+export function makeCtx(root, page, known = KNOWN) {
   const fixtures = join(root, 'fixtures');
   return {
     page,
@@ -42,7 +36,7 @@ export function makeCtx(root, page) {
     },
     known(id, problems) {
       const text = problems.join('; ');
-      const k = KNOWN.find((x) => x.match.test(id) && problems.every((p) => x.problem.test(p)));
+      const k = known.find((x) => x.match.test(id) && problems.every((p) => x.problem.test(p)));
       return k ? `known (${k.owner}, ${k.why}): ${text}` : `FAIL ${text}`;
     },
   };

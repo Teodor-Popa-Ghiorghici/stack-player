@@ -12,6 +12,7 @@ export const BUDGETS = [
   { id: 'coldStart', label: 'Cold start to ready', budget: 1000, unit: 'ms', better: 'lower' },
   { id: 'playToAudio', label: 'Play to first audio', budget: 150, unit: 'ms', better: 'lower' },
   { id: 'nextGap', label: 'Next track gap', budget: 50, unit: 'ms', better: 'lower' },
+  { id: 'seekToAudio', label: 'Seek to audio (p95)', budget: 50, unit: 'ms', better: 'lower' },
   { id: 'search', label: 'Search latency', budget: 50, unit: 'ms', better: 'lower' },
   {
     id: 'scrollFps',

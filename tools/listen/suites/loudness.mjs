@@ -2,7 +2,7 @@
    0.1 LU of its target and of the manifest, and the hot track keeps its +3 dBTP
    intersample peaks. Engine ReplayGain modes, limiter and clip indicator: pending (B12). */
 import { join } from 'node:path';
-import { renderLegacy } from '../render.mjs';
+import { renderSidecar } from '../render.mjs';
 import { integratedLufs } from '../lib/loudness.mjs';
 import { truePeakDb, peakDb } from '../lib/level.mjs';
 
@@ -15,7 +15,7 @@ export async function run(ctx) {
   const rows = [];
   for (const t of m.tracks) {
     for (const file of t.files) {
-      const r = await renderLegacy(ctx.page, join(ctx.fixtures, 'loudness', file));
+      const r = await renderSidecar(ctx.page, join(ctx.fixtures, 'loudness', file));
       if ('error' in r) {
         rows.push({ file, target: t.target, status: ctx.known(`loudness:${file}`, ['unsupported']) });
         continue;
@@ -26,7 +26,7 @@ export async function run(ctx) {
     }
   }
   for (const file of e.hot.files) {
-    const r = await renderLegacy(ctx.page, join(ctx.fixtures, 'edges', file));
+    const r = await renderSidecar(ctx.page, join(ctx.fixtures, 'edges', file));
     if ('error' in r) {
       rows.push({ file, status: ctx.known(`loudness:${file}`, ['unsupported']) });
       continue;

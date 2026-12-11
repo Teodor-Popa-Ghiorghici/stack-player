@@ -24,9 +24,10 @@ residual vs block median), `gaps` (silence runs, join checks), `nulltest` (with 
 and gain), `response` (sweep magnitude, 1/3 octave), `format` (effective bit depth).
 CLI: `node tools/listen/analyze.mjs out.wav [--ref ref.wav] [--joins a,b] [--max-lag n] [--json]`.
 
-## Render (`node tools/listen/render.mjs in out.wav [--path legacy|ffmpeg]`)
-`legacy` decodes inside the app with Chromium `decodeAudioData` at the file's own rate
-(the decoder LegacyEngine plays); `ffmpeg` is the reference. B09 adds its sidecar path.
+## Render (`node tools/listen/render.mjs in out.wav [--path sidecar|ffmpeg]`)
+`sidecar` decodes through the app's decode service (B09: bundled FFmpeg in the main
+process, PCM over the MessagePort the engine's worklet reads, MP4 end trims applied) at the
+file's own rate; `ffmpeg` (the system's) is the reference.
 
 ## Tap (`src/renderer/engine/tap/`)
 Engines connect their last stage with `insertTap(ac, last, ac.destination, bridge.testMode)`.
@@ -37,6 +38,8 @@ brings it to Node, `encodeWav` writes the 32-bit float WAV). Use a null sink wit
 
 ## Suites (`npm run listen [-- tap decode gapless loudness dsp]`)
 Need `npm run fixtures` first. Rows: `pass`, `FAIL ...` (exit 1), `pending (Bxx)` (engine
-feature not built), `known (Bxx, why): ...` (tracked gap, `suites/index.mjs` KNOWN; delete
-the entry when its prompt lands). Report: `artifacts/listen/report.json`, failing residuals
+feature not built), `known (Bxx, why): ...` (tracked gap, `suites/index.mjs` KNOWN, empty
+since B09). The gapless suite also plays each join through the real engine (queue, worklet,
+DSP chain at unity) and records it with the tap: the recording must null against the
+decoded tracks joined end to end below -90 dBFS; a crossfade row checks the overlap. Report: `artifacts/listen/report.json`, failing residuals
 as WAV beside it.

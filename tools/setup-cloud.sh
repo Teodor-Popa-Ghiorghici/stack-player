@@ -37,3 +37,5 @@ fi
 [ -d node_modules/electron/dist ] || node node_modules/electron/install.js
 
 echo "setup-cloud: ready (node $(node -v), ffmpeg $(ffmpeg -version | head -1 | cut -d' ' -f3))"
+# B09: the bundled decoder (builds once, about 30 s; skipped when current)
+node vendor/ffmpeg/fetch.mjs || echo "setup-cloud: bundled ffmpeg not built; the app falls back to ffmpeg on PATH" >&2
