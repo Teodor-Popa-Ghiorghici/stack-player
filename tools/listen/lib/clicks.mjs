@@ -70,7 +70,8 @@ export function findClicks(channels, o = {}) {
       const end = Math.min(e.length, start + BLOCK);
       const abs = Array.from(e.subarray(start, end), Math.abs).sort((p, q) => p - q);
       const limit = Math.max(floor, ratio * abs[abs.length >> 1]);
-      for (let i = start; i < end; i++) {
+      /* the first ORDER samples have no history to predict from */
+      for (let i = Math.max(start, ORDER); i < end; i++) {
         const v = Math.abs(e[i]);
         if (v <= limit) continue;
         /* a single jump disturbs the next ORDER residuals; report it once */
