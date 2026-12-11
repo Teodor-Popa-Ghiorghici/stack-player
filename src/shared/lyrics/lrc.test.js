@@ -27,7 +27,9 @@ test('timestamps: 1, 2 and 3 digit fractions, single-digit minutes, colon fracti
 });
 
 test('line LRC, metadata and multiple timestamps per line', () => {
-  const doc = parseLrc('[ar:A]\n[ti:T]\n[al:Al]\n[length:3:00]\n[00:20.00][00:05.00]chorus\n[00:10.00]verse\n');
+  const doc = parseLrc(
+    '[ar:A]\n[ti:T]\n[al:Al]\n[length:3:00]\n[00:20.00][00:05.00]chorus\n[00:10.00]verse\n',
+  );
   assert.equal(doc.kind, 'synced');
   assert.deepEqual(doc.meta, { artist: 'A', title: 'T', album: 'Al', length: 180 });
   assert.deepEqual(
@@ -66,25 +68,39 @@ test('enhanced LRC word tags, closing tag sets the end', () => {
   /* spaced A2 style and text before the first tag */
   const b = parseLrc('[00:01.00] Hey <00:01.50> you').lines[0];
   assert.equal(b.text, 'Hey you');
-  assert.deepEqual(b.words?.map((w) => w.t), [1, 1.5]);
+  assert.deepEqual(
+    b.words?.map((w) => w.t),
+    [1, 1.5],
+  );
 });
 
 test('plain text: unsynced doc with stanzas; parsePlain never interprets brackets', () => {
   const doc = parseLrc('\n\nOne\n\n\n\nTwo\n\n');
   assert.equal(doc.kind, 'unsynced');
-  assert.deepEqual(doc.lines.map((l) => [l.t, l.text]), [
-    [-1, 'One'],
-    [-1, ''],
-    [-1, 'Two'],
-  ]);
+  assert.deepEqual(
+    doc.lines.map((l) => [l.t, l.text]),
+    [
+      [-1, 'One'],
+      [-1, ''],
+      [-1, 'Two'],
+    ],
+  );
   const p = parsePlain('[00:01.00]not a stamp\n[ar:not meta]\n');
-  assert.deepEqual(p.lines.map((l) => l.text), ['[00:01.00]not a stamp', '[ar:not meta]']);
+  assert.deepEqual(
+    p.lines.map((l) => l.text),
+    ['[00:01.00]not a stamp', '[ar:not meta]'],
+  );
   assert.equal(p.kind, 'unsynced');
 });
 
 test('problems are reported, not thrown', () => {
-  const r = parseLrcDetailed('[00:10.00]b\n[00:05.00]a\n[00:99.00]bad\nstray\n[offset:abc]\n[tr:orphan');
-  assert.deepEqual(r.doc.lines.map((l) => l.text), ['a', 'b']);
+  const r = parseLrcDetailed(
+    '[00:10.00]b\n[00:05.00]a\n[00:99.00]bad\nstray\n[offset:abc]\n[tr:orphan',
+  );
+  assert.deepEqual(
+    r.doc.lines.map((l) => l.text),
+    ['a', 'b'],
+  );
   assert.ok(r.problems.includes('line 2: out of order'));
   assert.ok(r.problems.includes('line 3: bad timestamp'));
   assert.ok(r.problems.includes('line 5: bad offset'));
@@ -95,7 +111,10 @@ test('problems are reported, not thrown', () => {
 test('BOM, CRLF and lone CR', () => {
   const doc = parseLrc('﻿[ti:x]\r\n[00:01.00]a\r[00:02.00]b\r\n');
   assert.equal(doc.meta.title, 'x');
-  assert.deepEqual(doc.lines.map((l) => l.text), ['a', 'b']);
+  assert.deepEqual(
+    doc.lines.map((l) => l.text),
+    ['a', 'b'],
+  );
 });
 
 test('round trip is lossless for every fixture .lrc', () => {

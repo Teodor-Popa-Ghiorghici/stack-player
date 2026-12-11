@@ -29,11 +29,18 @@ const inputs = {
   angles: '[00:01.00]' + '<'.repeat(1_000_000),
   unclosedTag: '[ar:' + 'a'.repeat(1_000_000),
   html: '[00:01.00]<b>bold</b><img src=x onerror=alert(1)>\n[00:02.00]<script>alert("x")</script>',
-  outOfOrder: Array.from({ length: 1000 }, (_, i) => `[00:${String(59 - (i % 60)).padStart(2, '0')}.00]l${i}`).join('\n'),
+  outOfOrder: Array.from(
+    { length: 1000 },
+    (_, i) => `[00:${String(59 - (i % 60)).padStart(2, '0')}.00]l${i}`,
+  ).join('\n'),
   controls: '[00:01.00]a\u0000b\u0007c\u001bd‮e',
   surrogates: '[00:01.00]\uD800 lone \uDFFF half',
   junkStamps: '[99:99.99]a\n[-1:00.00]b\n[00:00.0000]c\n[aa:bb]d\n[:]e\n[00:01.00',
-  lines100k: Array.from({ length: 100_000 }, (_, i) => `[${String(Math.floor(i / 60) % 1000).padStart(2, '0')}:${String(i % 60).padStart(2, '0')}.00]line ${i}`).join('\n'),
+  lines100k: Array.from(
+    { length: 100_000 },
+    (_, i) =>
+      `[${String(Math.floor(i / 60) % 1000).padStart(2, '0')}:${String(i % 60).padStart(2, '0')}.00]line ${i}`,
+  ).join('\n'),
   plain100k: 'word\n'.repeat(100_000),
   newlines: '\n'.repeat(1_000_000),
 };
@@ -44,7 +51,10 @@ test('LRC parser: every hostile input parses quickly into a valid, bounded doc',
       const { doc, problems } = parseLrcDetailed(text);
       assert.deepEqual(checkDoc(doc), [], name);
       assert.ok(doc.lines.length <= MAX_LINES, name);
-      assert.ok(doc.lines.every((l) => l.text.length <= MAX_LINE_CHARS), name);
+      assert.ok(
+        doc.lines.every((l) => l.text.length <= MAX_LINE_CHARS),
+        name,
+      );
       assert.ok(problems.length <= MAX_PROBLEMS + 1, name);
       writeLrc(doc);
       pickLine(doc, 30);
@@ -84,7 +94,7 @@ test('reply parser on hostile replies', () => {
   const replies = [
     ...Object.values(inputs),
     '=== id: S1\nstatus: synced\n' + inputs.lines100k,
-    ('=== id: S1\n').repeat(100_000),
+    '=== id: S1\n'.repeat(100_000),
     '=== id: ' + 'S'.repeat(1_000_000),
     'LYRICPACK v1\n'.repeat(100_000),
     'status: synced\n'.repeat(100_000),
@@ -110,6 +120,8 @@ test('matcher and normalize on hostile names', () => {
   fast(() => {
     normalize('('.repeat(100_000) + 'remaster');
     normalize('[' + ' version'.repeat(50_000));
-    matchLrc({ path: '\\'.repeat(100_000), title: 'x'.repeat(100_000) }, [{ path: '/'.repeat(100_000) + '.lrc' }]);
+    matchLrc({ path: '\\'.repeat(100_000), title: 'x'.repeat(100_000) }, [
+      { path: '/'.repeat(100_000) + '.lrc' },
+    ]);
   }, 3000);
 });

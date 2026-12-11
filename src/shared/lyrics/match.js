@@ -35,7 +35,10 @@ export function normalize(s) {
     .normalize('NFKD')
     .replace(/\p{M}/gu, '')
     .toLowerCase()
-    .replace(/[([][^)\]]*\b(remaster(ed)?|version|edit|mono|stereo|live|explicit|bonus)\b[^)\]]*[)\]]/g, ' ')
+    .replace(
+      /[([][^)\]]*\b(remaster(ed)?|version|edit|mono|stereo|live|explicit|bonus)\b[^)\]]*[)\]]/g,
+      ' ',
+    )
     .replace(/\s(feat|ft|featuring)\.?\s.*$/, ' ')
     .replace(/&/g, ' and ')
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
@@ -69,14 +72,20 @@ const fold = (/** @type {string} */ s) => s.toLowerCase();
  * @returns {{match: (track: TrackInfo) => LrcMatch | null}}
  */
 export function createLrcIndex(candidates, opts = {}) {
-  const lyricsDirs = new Set((opts.lyricsDirs ?? []).map((d) => fold(String(d).replace(/\\/g, '/').replace(/\/+$/, ''))));
+  const lyricsDirs = new Set(
+    (opts.lyricsDirs ?? []).map((d) => fold(String(d).replace(/\\/g, '/').replace(/\/+$/, ''))),
+  );
   /** @type {Map<string, LrcCandidate>} */
   const byPath = new Map();
   /** @type {Map<string, LrcCandidate[]>} */
   const byName = new Map();
   /** @type {Map<string, LrcCandidate[]>} */
   const byTags = new Map();
-  const push = (/** @type {Map<string, LrcCandidate[]>} */ m, /** @type {string} */ k, /** @type {LrcCandidate} */ c) => {
+  const push = (
+    /** @type {Map<string, LrcCandidate[]>} */ m,
+    /** @type {string} */ k,
+    /** @type {LrcCandidate} */ c,
+  ) => {
     const list = m.get(k);
     if (list) list.push(c);
     else m.set(k, [c]);

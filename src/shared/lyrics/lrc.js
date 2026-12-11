@@ -10,7 +10,13 @@ import { MAX_LINES, cleanText, lineText, problems, splitLines, stanzas } from '.
 /** @typedef {import('../../contracts/lyrics.js').LyricWord} LyricWord */
 /** @typedef {import('../../contracts/lyrics.js').LyricMeta} LyricMeta */
 
-const META_KEYS = /** @type {const} */ ({ ar: 'artist', ti: 'title', al: 'album', la: 'lang', source: 'source' });
+const META_KEYS = /** @type {const} */ ({
+  ar: 'artist',
+  ti: 'title',
+  al: 'album',
+  la: 'lang',
+  source: 'source',
+});
 const TAG = /^\[([A-Za-z#][A-Za-z0-9_#-]{0,15}):/;
 const VOICE = /^(v\d{1,2}):\s?/;
 const WORD = /<(\d{1,3}:\d{1,2}(?:[.:]\d{1,3})?)>/g;
@@ -88,9 +94,13 @@ export function parseLrcDetailed(text) {
         }
         continue;
       }
-      if (/^\s*\[\d[^\]]{0,11}\]/.test(raw))
-        p.add(`${at}: bad timestamp`);
+      if (/^\s*\[\d[^\]]{0,11}\]/.test(raw)) p.add(`${at}: bad timestamp`);
       if (full) continue;
+      if (untimed.length >= MAX_LINES) {
+        if (!timed.length) p.add(`too many lines, kept ${MAX_LINES}`);
+        full = true;
+        continue;
+      }
       const line = makeLine(-1, rest, p.add, at);
       untimed.push(line);
       last = line.text ? [line] : [];
@@ -128,7 +138,9 @@ export function parseLrcDetailed(text) {
  */
 export function parsePlain(text) {
   const p = problems();
-  const lines = splitLines(text).slice(0, MAX_LINES).map((l) => lineText(l, p.add));
+  const lines = splitLines(text)
+    .slice(0, MAX_LINES)
+    .map((l) => lineText(l, p.add));
   return { kind: 'unsynced', lines: stanzas(lines).map((t) => ({ t: -1, text: t })), meta: {} };
 }
 
@@ -152,8 +164,12 @@ function makeLine(t, rest, add, at) {
     const words = parseWords(body, t, line);
     if (words) {
       line.words = words;
-      line.text = lineText(words.map((w) => w.text).join('').replace(/\s+/g, ' '), (m) =>
-        add(`${at}: ${m}`),
+      line.text = lineText(
+        words
+          .map((w) => w.text)
+          .join('')
+          .replace(/\s+/g, ' '),
+        (m) => add(`${at}: ${m}`),
       );
       return line;
     }

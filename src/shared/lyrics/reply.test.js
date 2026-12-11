@@ -41,24 +41,44 @@ test('a clean reply among chatter and a code fence', () => {
   const r = parseReply(good, songs);
   assert.equal(r.found, true);
   assert.deepEqual(r.problems, []);
-  assert.deepEqual(r.songs.map((s) => [s.id, s.status, s.ok]), [
-    ['S1', 'synced', true],
-    ['S2', 'unsynced', true],
-    ['S3', 'instrumental', true],
-    ['S4', 'notfound', true],
-  ]);
+  assert.deepEqual(
+    r.songs.map((s) => [s.id, s.status, s.ok]),
+    [
+      ['S1', 'synced', true],
+      ['S2', 'unsynced', true],
+      ['S3', 'instrumental', true],
+      ['S4', 'notfound', true],
+    ],
+  );
   assert.equal(r.songs[0].source, 'https://example.org/s1');
   assert.equal(r.songs[0].doc?.meta.source, 'https://example.org/s1');
-  assert.deepEqual(r.songs[0].doc?.lines.map((l) => [l.t, l.text]), [
-    [1, 'First line'],
-    [3.5, 'Second line'],
-  ]);
-  assert.deepEqual(r.songs[1].doc?.lines.map((l) => l.text), ['Just words', 'More words']);
-  assert.deepEqual(r.counts, { synced: 1, unsynced: 1, instrumental: 1, notfound: 1, found: 0, missing: 0, problems: 0 });
+  assert.deepEqual(
+    r.songs[0].doc?.lines.map((l) => [l.t, l.text]),
+    [
+      [1, 'First line'],
+      [3.5, 'Second line'],
+    ],
+  );
+  assert.deepEqual(
+    r.songs[1].doc?.lines.map((l) => l.text),
+    ['Just words', 'More words'],
+  );
+  assert.deepEqual(r.counts, {
+    synced: 1,
+    unsynced: 1,
+    instrumental: 1,
+    notfound: 1,
+    found: 0,
+    missing: 0,
+    problems: 0,
+  });
 });
 
 test('Windows line endings and markdown decoration', () => {
-  const text = good.replace(/\n/g, '\r\n').replace('status: synced', '**status:** synced').replace('=== end', '> === end');
+  const text = good
+    .replace(/\n/g, '\r\n')
+    .replace('status: synced', '**status:** synced')
+    .replace('=== end', '> === end');
   const r = parseReply(text, songs);
   assert.deepEqual(r.problems, []);
   assert.equal(r.songs[0].status, 'synced');
@@ -66,7 +86,10 @@ test('Windows line endings and markdown decoration', () => {
 });
 
 test('a refusal: nothing parsed, every song missing, nothing thrown', () => {
-  const r = parseReply("I'm sorry, but I can't provide the full lyrics of copyrighted songs.", songs);
+  const r = parseReply(
+    "I'm sorry, but I can't provide the full lyrics of copyrighted songs.",
+    songs,
+  );
   assert.equal(r.found, false);
   assert.deepEqual(r.problems, ['no LYRICPACK block found']);
   assert.ok(r.songs.every((s) => s.status === 'missing' && !s.ok));
@@ -113,7 +136,10 @@ status: maybe
   assert.equal(r.songs[2].status, 'instrumental');
   assert.ok(r.songs[2].problems.includes('lyrics given for instrumental'));
   assert.ok(r.songs[3].problems[0].startsWith('unknown status'));
-  assert.deepEqual(r.unknown.map((u) => [u.id, u.problems[0]]), [['S9', 'id not in the manifest']]);
+  assert.deepEqual(
+    r.unknown.map((u) => [u.id, u.problems[0]]),
+    [['S9', 'id not in the manifest']],
+  );
 });
 
 test('validation: increasing timestamps below the song length', () => {
@@ -132,7 +158,10 @@ source: https://example.org/x
   assert.equal(s.ok, false);
   assert.ok(s.problems.includes('line 2: out of order'));
   assert.ok(s.problems.includes('2 timestamps past the end of the song'));
-  assert.deepEqual(s.doc?.lines.map((l) => l.text), ['a', 'b', 'at the end', 'past the end']);
+  assert.deepEqual(
+    s.doc?.lines.map((l) => l.text),
+    ['a', 'b', 'at the end', 'past the end'],
+  );
 });
 
 test('"where to find" replies', () => {
@@ -146,15 +175,27 @@ status: found
 source: none
 === end`;
   const r = parseReply(text, songs.slice(0, 2));
-  assert.deepEqual(r.songs.map((s) => [s.status, s.source, s.ok]), [
-    ['found', 'https://example.org/lrc/1', true],
-    ['notfound', null, false],
-  ]);
+  assert.deepEqual(
+    r.songs.map((s) => [s.status, s.source, s.ok]),
+    [
+      ['found', 'https://example.org/lrc/1', true],
+      ['notfound', null, false],
+    ],
+  );
 });
 
 test('sources are never anything but http(s) addresses', () => {
-  for (const bad of ['javascript:alert(1)', 'file:///etc/passwd', 'https://a b', 'data:text/html,x', '<script>']) {
-    const r = parseReply(`=== id: S1\nstatus: notfound\nsource: ${bad}\n=== end`, songs.slice(0, 1));
+  for (const bad of [
+    'javascript:alert(1)',
+    'file:///etc/passwd',
+    'https://a b',
+    'data:text/html,x',
+    '<script>',
+  ]) {
+    const r = parseReply(
+      `=== id: S1\nstatus: notfound\nsource: ${bad}\n=== end`,
+      songs.slice(0, 1),
+    );
     assert.equal(r.songs[0].source, null, bad);
   }
 });

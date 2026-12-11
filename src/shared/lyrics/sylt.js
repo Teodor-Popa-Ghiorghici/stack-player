@@ -23,7 +23,8 @@ export function parseSylt(bytes, opts = {}) {
   const problems = [];
   let perSecond = 1000;
   if (format === 1) {
-    if (!opts.framesPerSecond) return { doc: null, problems: ['MPEG frame timestamps need a frame rate'] };
+    if (!opts.framesPerSecond)
+      return { doc: null, problems: ['MPEG frame timestamps need a frame rate'] };
     perSecond = opts.framesPerSecond;
   } else if (format !== 2) return { doc: null, problems: ['unknown timestamp format'] };
 
@@ -40,7 +41,8 @@ export function parseSylt(bytes, opts = {}) {
       break;
     }
     const v = s.next;
-    const time = ((bytes[v] << 24) >>> 0) + (bytes[v + 1] << 16) + (bytes[v + 2] << 8) + bytes[v + 3];
+    const time =
+      ((bytes[v] << 24) >>> 0) + (bytes[v + 1] << 16) + (bytes[v + 2] << 8) + bytes[v + 3];
     items.push({ t: time / perSecond, text: s.text });
     pos = v + 4;
   }
@@ -77,7 +79,12 @@ function toLines(items) {
   const flush = () => {
     if (!group.length) return;
     const words = group.map((g) => ({ t: g.t, text: g.text.replace(/[\r\n]/g, '') }));
-    const text = lineText(words.map((w) => w.text).join('').replace(/\s+/g, ' '));
+    const text = lineText(
+      words
+        .map((w) => w.text)
+        .join('')
+        .replace(/\s+/g, ' '),
+    );
     /** @type {LyricLine} */
     const line = { t: group[0].t, text };
     if (words.length > 1) line.words = words;
@@ -102,7 +109,8 @@ function readString(b, pos, enc) {
   if (enc === 0 || enc === 3) {
     let end = pos;
     while (end < b.length && b[end] !== 0) end++;
-    const text = enc === 0 ? latin1(b, pos, end) : new TextDecoder('utf-8').decode(b.subarray(pos, end));
+    const text =
+      enc === 0 ? latin1(b, pos, end) : new TextDecoder('utf-8').decode(b.subarray(pos, end));
     return { text, next: Math.min(b.length, end + 1) };
   }
   let end = pos;
@@ -111,7 +119,10 @@ function readString(b, pos, enc) {
   let start = pos;
   if (enc === 1 && end - start >= 2) {
     if (b[start] === 0xfe && b[start + 1] === 0xff) le = false;
-    if ((b[start] === 0xff && b[start + 1] === 0xfe) || (b[start] === 0xfe && b[start + 1] === 0xff))
+    if (
+      (b[start] === 0xff && b[start + 1] === 0xfe) ||
+      (b[start] === 0xfe && b[start + 1] === 0xff)
+    )
       start += 2;
   }
   return { text: utf16(b, start, end, le), next: Math.min(b.length, end + 2) };
@@ -131,6 +142,7 @@ function utf16(b, from, to, le) {
   for (let i = from; i < to && i + 1 < b.length; i += 2)
     units.push(le ? b[i] | (b[i + 1] << 8) : (b[i] << 8) | b[i + 1]);
   let s = '';
-  for (let i = 0; i < units.length; i += 4096) s += String.fromCharCode(...units.slice(i, i + 4096));
+  for (let i = 0; i < units.length; i += 4096)
+    s += String.fromCharCode(...units.slice(i, i + 4096));
   return s;
 }

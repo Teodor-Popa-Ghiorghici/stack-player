@@ -30,7 +30,10 @@ test('before the first line: a gap when it starts 5 s or later', () => {
   assert.equal(p.active, false);
   assert.equal(p.gap, true);
   assert.equal(p.gapProgress, 0.25);
-  assert.deepEqual(p.next.map((l) => l.text), ['first', 'second']);
+  assert.deepEqual(
+    p.next.map((l) => l.text),
+    ['first', 'second'],
+  );
   assert.equal(p.changesAt, 8);
 });
 
@@ -39,7 +42,10 @@ test('active line, progress and next lines', () => {
   assert.equal(p.index, 0);
   assert.equal(p.active, true);
   assert.equal(p.progress, 0.5);
-  assert.deepEqual(p.next.map((l) => l.text), ['second', 'three words here']);
+  assert.deepEqual(
+    p.next.map((l) => l.text),
+    ['second', 'three words here'],
+  );
   assert.equal(p.changesAt, 10);
 });
 
@@ -127,7 +133,11 @@ test('follows the timestamps across seek, pause and 0.5x / 2x speed', () => {
 
 test('O(log n): 100,000 lines answer as fast as ten', () => {
   const lines = Array.from({ length: 100000 }, (_, i) => ({ t: i * 0.5, text: `l${i}` }));
-  const big = /** @type {import('../../contracts/lyrics.js').LyricDoc} */ ({ kind: 'synced', lines, meta: {} });
+  const big = /** @type {import('../../contracts/lyrics.js').LyricDoc} */ ({
+    kind: 'synced',
+    lines,
+    meta: {},
+  });
   const t0 = performance.now();
   for (let i = 0; i < 100000; i++) {
     const pos = (i * 7919) % 50000;

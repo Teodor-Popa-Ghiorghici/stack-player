@@ -18,7 +18,8 @@ export function checkEntry(e, duration) {
   /** @type {string[]} */
   const problems = [];
   const claimed = e.status.replace(/[^a-z]/g, '');
-  if (!STATUSES.has(claimed)) problems.push(e.status ? `unknown status "${e.status.slice(0, 30)}"` : 'status missing');
+  if (!STATUSES.has(claimed))
+    problems.push(e.status ? `unknown status "${e.status.slice(0, 30)}"` : 'status missing');
   if (!e.closed) problems.push('entry not finished (reply cut off?)');
 
   const source = readSource(e.source, problems);
@@ -30,7 +31,12 @@ export function checkEntry(e, duration) {
 
   if (claimed === 'notfound' || claimed === 'instrumental' || claimed === 'found') {
     status = claimed;
-    if (hasBody) problems.push(claimed === 'found' ? 'lyrics given where only a source was asked' : `lyrics given for ${claimed}`);
+    if (hasBody)
+      problems.push(
+        claimed === 'found'
+          ? 'lyrics given where only a source was asked'
+          : `lyrics given for ${claimed}`,
+      );
     if (claimed === 'found' && !source) {
       status = 'notfound';
       problems.push('found but no source');
@@ -44,7 +50,8 @@ export function checkEntry(e, duration) {
       problems.push('no lyrics in the entry');
     } else {
       status = doc.kind;
-      if (claimed === 'synced' && doc.kind === 'unsynced') problems.push('no timestamps, kept as unsynced');
+      if (claimed === 'synced' && doc.kind === 'unsynced')
+        problems.push('no timestamps, kept as unsynced');
       if (doc.kind === 'synced') checkTimes(doc, duration, problems);
     }
   } else if (claimed) problems.push('no lyrics in the entry');

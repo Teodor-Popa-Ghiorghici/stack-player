@@ -46,7 +46,8 @@ const END = /^={3,}\s*end\s*$/i;
 const HEADER = /^(status|source)\s*:\s*(.*)$/i;
 const FENCE = /^(```|~~~)/;
 /* markdown decoration around markers and headers: **status:** synced, > === end */
-const deco = (/** @type {string} */ s) => s.replace(/^[\s>*_`]+|[\s*_`]+$/g, '').replace(/\*\*/g, '');
+const deco = (/** @type {string} */ s) =>
+  s.replace(/^[\s>*_`]+|[\s*_`]+$/g, '').replace(/\*\*/g, '');
 
 /**
  * Find the entries in a reply, tolerating chatter, fences, CRLF and a reply cut short.
@@ -114,7 +115,8 @@ export function parseReply(text, songs) {
   const { header, entries, truncated } = scanReply(String(text ?? ''));
   /** @type {string[]} */
   const problems = [];
-  if (!entries.length) problems.push(header ? 'no songs in the LYRICPACK block' : 'no LYRICPACK block found');
+  if (!entries.length)
+    problems.push(header ? 'no songs in the LYRICPACK block' : 'no LYRICPACK block found');
   else if (!header) problems.push('LYRICPACK header missing');
   if (truncated) problems.push('reply cut off');
 
@@ -152,7 +154,15 @@ export function parseReply(text, songs) {
       },
   );
   /** @type {Record<SongStatus | 'problems', number>} */
-  const counts = { synced: 0, unsynced: 0, instrumental: 0, notfound: 0, found: 0, missing: 0, problems: 0 };
+  const counts = {
+    synced: 0,
+    unsynced: 0,
+    instrumental: 0,
+    notfound: 0,
+    found: 0,
+    missing: 0,
+    problems: 0,
+  };
   for (const r of out) {
     counts[r.status]++;
     if (!r.ok && r.status !== 'missing') counts.problems++;

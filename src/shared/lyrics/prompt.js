@@ -95,7 +95,10 @@ export function manifest(songs) {
  * @param {string} id
  * @returns {string}
  */
-export const safeId = (id) => String(id ?? '').replace(/[^A-Za-z0-9_.-]/g, '').slice(0, 40);
+export const safeId = (id) =>
+  String(id ?? '')
+    .replace(/[^A-Za-z0-9_.-]/g, '')
+    .slice(0, 40);
 
 /**
  * One manifest cell: no line breaks, no column separators, no block markers.
