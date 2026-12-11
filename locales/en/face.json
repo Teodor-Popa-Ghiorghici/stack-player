@@ -1,0 +1,17 @@
+{
+  "tab": {
+    "player": "PLAYER",
+    "library": "LIBRARY"
+  },
+  "cmd": {
+    "toggle": "Play or pause",
+    "next": "Next disc",
+    "prev": "Previous disc",
+    "stop": "Stop",
+    "eqPreset": "EQ preset",
+    "openFolder": "Open a folder on the face",
+    "playRow": "Play a row of the face's list",
+    "tab": "Switch between player and library",
+    "loadFake": "Load a fake library (tests)"
+  }
+}

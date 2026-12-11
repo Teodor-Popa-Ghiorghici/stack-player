@@ -1,0 +1,32 @@
+/* The rack face in a window of its own: the gift's window chrome (kernel/theme.css .gamepane,
+   .appbar, .appbtn, .godword, at the default scheme) and its VT323 face (vendor/fonts, OFL). */
+@font-face {
+  font-family: 'VT323';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url(./fonts/VT323-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'VT323';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url(./fonts/VT323-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+#app.stack {
+  display: flex; flex-direction: column; place-content: initial; text-align: left;
+  height: 100%; background: #000000; color: #ffffff;
+  font-family: 'VT323', 'Courier New', monospace; font-size: 18px;
+}
+#app.stack .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; }
+#app.stack > .gamepane { flex: 1 1 auto; min-height: 0; display: flex; align-items: flex-start; justify-content: flex-start; background: #000000; padding: 4px; }
+#app.stack > .gamepane > * { margin: auto; }
+.gamecv { image-rendering: pixelated; background: #000000; outline: 0; cursor: crosshair; display: block; }
+.appbar { display: flex; align-items: center; gap: 6px; padding: 3px 4px; background: #000000; border-top: 1px solid #555555; }
+.appbtn { font: inherit; font-size: 16px; background: #aaaaaa; color: #000000; border: 1px solid #ffffff; padding: 0 8px; cursor: pointer; }
+.appbtn:hover { background: #ffffff; }
+.godword { color: #55ff55; padding-left: 4px; white-space: nowrap; overflow: hidden; }
+#app.stack > .stl { flex: 1 1 auto; height: auto; }

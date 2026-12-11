@@ -1,0 +1,55 @@
+/* Reading the meters (the gift's apps/hifi/index.js): the analysers tap the master. A
+   needle is a second-order thing with a spring and some friction, so it overshoots a
+   transient and settles back. That lag is the whole reason an analogue meter reads as one. */
+
+/** @param {Record<string, any>} S @param {{analysers: {an: AnalyserNode, anL: AnalyserNode, anR: AnalyserNode}}} engine */
+export function createMeters(S, engine) {
+  let ampNow = 0, bassNow = 0;
+  const { an, anL, anR } = engine.analysers;
+  const M = { freq: /** @type {Uint8Array | null} */ (null), wave: /** @type {Uint8Array | null} */ (null), amp: 0, bass: 0 };
+  const fBuf = new Uint8Array(an.frequencyBinCount);
+  const wBuf = new Uint8Array(an.fftSize);
+  const lBuf = new Float32Array(anL.fftSize);
+  const rBuf = new Float32Array(anR.fftSize);
+
+  function meters(dt) {
+    an.getByteFrequencyData(fBuf); M.freq = fBuf;
+    an.getByteTimeDomainData(wBuf); M.wave = wBuf;
+    let lo = 0; for (let i = 1; i < 10; i++) lo += fBuf[i];
+    M.bass = bassNow = Math.min(1, lo / (9 * 255));
+    let peak = 0; for (let i = 0; i < wBuf.length; i += 8) peak = Math.max(peak, Math.abs(wBuf[i] - 128) / 128);
+    M.amp = ampNow = peak;
+    S.glow += (bassNow - S.glow) * Math.min(1, dt * 6);
+
+    const getF = (an, out) => { if (an.getFloatTimeDomainData) { an.getFloatTimeDomainData(out); return true; } return false; };
+    let rmsL = 0, rmsR = 0, dot = 0, magL = 0, magR = 0;
+    if (getF(anL, lBuf) && getF(anR, rBuf)) {
+      for (let i = 0; i < lBuf.length; i++) {
+        const a = lBuf[i], b = rBuf[i];
+        rmsL += a * a; rmsR += b * b; dot += a * b; magL += a * a; magR += b * b;
+      }
+      rmsL = Math.sqrt(rmsL / lBuf.length); rmsR = Math.sqrt(rmsR / rBuf.length);
+      const den = Math.sqrt(magL * magR);
+      const c = den > 1e-9 ? dot / den : 1;
+      S.corr += (c - S.corr) * Math.min(1, dt * 4);
+    } else { rmsL = rmsR = ampNow * 0.7; }
+
+    /* a needle is a mass on a spring: drive it, damp it, let it overshoot */
+    const drive = (val, pos, vel) => {
+      /* calibrated so an ordinary track sits around 0VU — three quarters
+         across — rather than never leaving the peg */
+      const target = Math.min(1.08, Math.pow(val * 7, 0.55));
+      const k = 190, damp = 17;
+      vel += (target - pos) * k * dt;
+      vel -= vel * damp * dt;
+      pos += vel * dt;
+      if (pos < 0) { pos = 0; vel = 0; }
+      return [pos, vel];
+    };
+    let a = drive(rmsL, S.vuL, S.vuLv); S.vuL = a[0]; S.vuLv = a[1];
+    let b = drive(rmsR, S.vuR, S.vuRv); S.vuR = b[0]; S.vuRv = b[1];
+    S.peakL = Math.max(S.peakL - dt * 0.22, S.vuL);
+    S.peakR = Math.max(S.peakR - dt * 0.22, S.vuR);
+  }
+  return { M, meters };
+}
