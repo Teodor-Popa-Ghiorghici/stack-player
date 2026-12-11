@@ -1,5 +1,5 @@
 /* One frame of the whole face, and the face wearing the label (the gift's apps/hifi/index.js). */
-import { EQ_BANDS, ROOMS } from '../engine/legacy/chain.js';
+import { EQ_BANDS, ROOMS } from '../engine/chain/chain.js';
 import { themeFrom, lerpTheme, palOfNamed } from '../../shared/palette/palette.js';
 import { ACCENT_INKS } from '../../shared/theme/tokens.js';
 

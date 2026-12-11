@@ -1,6 +1,6 @@
 /* The face's switches, EQ, knobs, search slot and tray as commands (B11). The switch
    bodies are the gift's press() (press.js); this file names them. */
-import { EQ_BANDS } from '../engine/legacy/chain.js';
+import { EQ_BANDS } from '../engine/chain/chain.js';
 
 /** A face button id -> its command. The gestures use it; tests read it. */
 export const BUTTONS = /** @type {Record<string, string>} */ ({

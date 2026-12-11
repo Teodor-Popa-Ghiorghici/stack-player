@@ -28,7 +28,7 @@ export function createTransport(S, engine, view) {
   }
   async function toggle() {
     if (!S.list.length) return;
-    if (engine.state() === 'playing') return engine.pause();
+    if (engine.state() === 'playing' || engine.willPlay?.()) return engine.pause();
     if (engine.current()) return engine.play();
     const v = view();
     if (v.length) return playAt(v[0], v);

@@ -53,6 +53,13 @@ contextBridge.exposeInMainWorld(
     dialog: Object.freeze({
       folder: () => ipcRenderer.invoke('stack:dialog:folder'),
     }),
+    /* B09: decode service. open() answers with a MessagePort posted to the page
+       ({stackDecodePort: id}), since a port cannot cross contextBridge as a return value */
+    decode: Object.freeze({
+      config: () => ipcRenderer.sendSync('stack:decode:config'),
+      open: (id, req) => ipcRenderer.send('stack:decode:open', String(id), req),
+      peaks: (req, buckets) => ipcRenderer.invoke('stack:decode:peaks', req, buckets),
+    }),
     /* B14: labels.json, the personal label overlay */
     labels: Object.freeze({
       load: () => ipcRenderer.invoke('stack:labels:load'),
@@ -84,3 +91,6 @@ contextBridge.exposeInMainWorld(
     }),
   }),
 );
+ipcRenderer.on('stack:decode:port', (e, msg) => {
+  window.postMessage({ stackDecodePort: String(msg.id) }, '*', e.ports);
+});

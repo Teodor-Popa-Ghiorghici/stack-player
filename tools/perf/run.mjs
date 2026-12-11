@@ -54,6 +54,7 @@ try {
   await probe('scrollFps', () => P.scrollFps(r.page));
   await probe('playToAudio', () => P.playToAudio(r.page));
   await probe('nextGap', () => P.nextGap(r.page));
+  await probe('seekToAudio', () => P.seekToAudio(r.page));
   await probe('memory', () => P.memory(r.page, r.app));
   /* idle means paused: a toggle-only engine (B02) is toggled only when it is playing */
   const playing = await r.page.evaluate(
@@ -64,7 +65,9 @@ try {
     await commandIds(r.page),
   );
   if (pause) await r.page.evaluate((c) => /** @type {any} */ (window).__stack.run(c), pause);
-  await r.page.waitForTimeout(500);
+  /* B09: idle is the steady paused state; the meters fall and the audio context goes to
+     sleep in the first second or so after a pause */
+  await r.page.waitForTimeout(2000);
   await probe('idleCpu', () => P.idleCpu(r.app, idle));
 } finally {
   await r.app.close().catch(() => {});

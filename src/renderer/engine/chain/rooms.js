@@ -37,26 +37,3 @@ export function noiseBuffer(ctx, kind) {
   }
   return b;
 }
-
-/**
- * Peaks: one min/max pair per bucket, so the scrubber has a shape to draw the instant a
- * track lands rather than after it has been played.
- * @param {AudioBuffer} buf @param {number} buckets
- */
-export function analysePeaks(buf, buckets) {
-  const out = new Float32Array(buckets * 2);
-  const ch = buf.numberOfChannels > 1 ? [buf.getChannelData(0), buf.getChannelData(1)] : [buf.getChannelData(0)];
-  const per = Math.max(1, Math.floor(buf.length / buckets));
-  for (let b = 0; b < buckets; b++) {
-    let lo = 0, hi = 0;
-    const s0 = b * per, s1 = Math.min(buf.length, s0 + per);
-    for (let i = s0; i < s1; i += 2) {
-      for (let c = 0; c < ch.length; c++) {
-        const v = ch[c][i];
-        if (v < lo) lo = v; if (v > hi) hi = v;
-      }
-    }
-    out[b * 2] = lo; out[b * 2 + 1] = hi;
-  }
-  return out;
-}

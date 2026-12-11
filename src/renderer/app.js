@@ -7,7 +7,7 @@ import { createSettings } from '../contracts/settings.js';
 import { createTestHook } from '../contracts/testhook.js';
 import { SCHEMAS } from '../shared/settings/schema/index.js';
 import { createFakeLibrary } from '../contracts/library.js';
-import { createLegacyEngine } from './engine/legacy/engine.js';
+import { createEngine } from './engine/engine.js';
 import { createImports } from './library/imports.js';
 import { mountStack } from './library/stack.js';
 import { registerFaceCommands } from './face/commands.js';
@@ -30,10 +30,26 @@ const i18n = createI18n({
     return res.ok ? res.json() : null;
   },
 });
-/* B02: the gift's decodeAudioData playback behind the engine contract (B09 replaces it).
-   Files imported by hand are read from memory; the fake library's tracks play as silence. */
+/* B09: FFmpeg sidecar -> AudioWorklet -> the legacy DSP chain. Files imported by hand go
+   to the decoder once as bytes; the fake library's tracks (no file here) play as silence. */
 const imports = createImports();
-const engine = createLegacyEngine({ source: (t) => imports.bytes(t), log: bridge.log });
+/** @type {Set<string>} */
+const sentImports = new Set();
+const engine = createEngine({
+  decode: /** @type {any} */ (bridge).decode,
+  testMode: bridge.testMode,
+  log: bridge.log,
+  async source(t) {
+    if (!t.id.startsWith('imp-')) return { path: t.path };
+    if (sentImports.has(t.id)) return { key: t.id, name: t.path };
+    const bytes = await imports.bytes(t);
+    if (!bytes) return { path: t.path };
+    sentImports.add(t.id);
+    return { key: t.id, name: t.path, bytes };
+  },
+  xfade: () => ({ mode: settings.get('engine.crossfade'), seconds: settings.get('engine.crossfadeSeconds') }),
+  device: { get: () => settings.get('engine.device'), set: (id) => settings.set('engine.device', id) },
+});
 /* the app's library: B10 picks the database or the fixture at boot (library.source); tests
    may hand it a FakeLibrary (legacy.load-fake-library) */
 const lib = { current: createFakeLibrary({ tracks: [] }) };
@@ -52,6 +68,8 @@ commands.register({
 
 async function boot() {
   await settings.ready();
+  settings.subscribe('engine.crossfade', () => engine.applyXfade());
+settings.subscribe('engine.crossfadeSeconds', () => engine.applyXfade());
   await i18n.setLang(settings.get('app.lang'));
   await i18n.load(['app', 'face', 'library']);
   lib.current = await selectLibrary({
@@ -62,6 +80,8 @@ async function boot() {
   void (/** @type {any} */ (lib.current).watch?.(settings.get('library.watch')));
   render();
   await stack?.reload();
+  /* B09: the output exists before the first play (the tap and the meters need it) */
+  await engine.warm().catch((e) => bridge.log('warn', `audio output: ${e?.message || e}`));
   performance.mark('stack:ready');
   bridge.log('info', 'ready', { ms: Math.round(performance.now()) });
 }
@@ -105,6 +125,9 @@ if (bridge.testMode) {
   });
   /* B02: the master's analyser, so a spec can tell sound from silence until B04's tap */
   /** @type {any} */ (globalThis).__stack.debugAnalyser = () => engine.analysers.anL;
+  /* B09: the engine itself, for listen suites and specs (stages, queue, seek) */
+  /** @type {any} */ (globalThis).__stack.engine = engine;
+  /** @type {any} */ (globalThis).__stack.settings = settings;
 }
 import { installTap } from './engine/tap/tap.js';
 if (bridge.testMode) installTap(/** @type {any} */ (globalThis).__stack);
@@ -128,6 +151,9 @@ ready.then(() => mountShell(ctx)).catch((e) => bridge.log('error', `shell: ${e?.
 import { mountFirstRun } from './firstrun/index.js';
 ready.then(() => mountFirstRun({ commands, settings, t: i18n.t, library: () => lib.current, host: document.body })).catch((e) => bridge.log('error', `firstrun: ${e?.stack || e}`));
 
+/* B09: the engine's commands (play, pause, seek, output device) */
+import { registerEngineCommands } from './engine/commands.js';
+ready.then(() => registerEngineCommands({ commands, engine, i18n })).catch((e) => bridge.log('error', `engine commands: ${e?.message || e}`));
 /* B14: languages and personal labels (right-click > Rename). After a change of language
    or label the screen is relabelled in place; the library's rows are drawn again and the
    chin's key hint is rebuilt from the user's keymap. */

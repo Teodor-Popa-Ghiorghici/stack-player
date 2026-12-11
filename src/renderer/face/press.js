@@ -1,6 +1,6 @@
 /* What a press on the face does (the gift's apps/hifi/index.js press()). Every switch
    only changes the face's state; the engine is set from it each frame (face/index.js). */
-import { ROOMS } from '../engine/legacy/chain.js';
+import { ROOMS } from '../engine/chain/chain.js';
 
 /** @param {any} X  the face's scope (face/index.js) */
 export function createPress(X) {

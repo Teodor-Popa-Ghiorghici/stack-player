@@ -63,6 +63,14 @@ test('first run: pick a folder, albums while scanning, accented and Japanese sea
     await page.locator('.lb-tile[data-i="1"]').dblclick();
     await page.waitForSelector('.lb-head.page');
     await page.waitForSelector('.lb-scroll [data-type="track"][data-i="2"]');
+    /* testkit files hold tags, not real audio: each track ends or errors at once and the album
+       runs on, so the first track the engine started is what the double-click chose */
+    await page.evaluate(() => {
+      const w = /** @type {any} */ (window);
+      /* only after the double-click's queue: anything already playing is not counted */
+      w.__stack.engine.events.on('queue', () => (w.__armed = true));
+      w.__stack.engine.events.on('track', (/** @type {any} */ e) => w.__armed && (w.__first ??= { id: e.track.id, index: e.index }));
+    });
     /* a refresh redraws every row into reused elements, so the element that showed row 2
        can show row 7 a moment later, and a locator's click follows the element. Read row 2's
        place and track in one step and double-click that place, the way a pointer does. */
@@ -72,13 +80,16 @@ test('first run: pick a folder, albums while scanning, accented and Japanese sea
       return { id: r.dataset.id, x: b.x + b.width / 2, y: b.y + b.height / 2 };
     });
     await page.mouse.dblclick(x, y);
-    await page.waitForFunction(() => /** @type {any} */ (window).__stack.state().engine === 'playing');
+    await page.waitForFunction(() => !!(/** @type {any} */ (window).__first), null, { polling: 100 });
+    const first = await page.evaluate(() => /** @type {any} */ (window).__first);
     const s = await state(page);
-    const third = await page.locator('.lb-scroll [data-i="2"] .c-title').textContent();
     assert.equal(s.face.queue, 10, 'the album is the queue');
-    assert.equal(s.face.current, id, 'the double-clicked track plays');
-    assert.equal(s.face.index, 2, 'from its place in the album');
-    assert.ok(await page.locator('.lb-scroll [data-i="2"].now').count(), `"${third}" is marked as playing`);
+    assert.equal(String(first.id), id, 'the double-clicked track plays');
+    assert.equal(first.index, 2, 'from its place in the album');
+    await page.waitForFunction(() => {
+      const cur = /** @type {any} */ (window).__stack.state().face.current;
+      return !!document.querySelector(`.lb-scroll [data-id="${cur}"].now`);
+    }, null, { polling: 100 });
     assert.deepEqual(consoleErrors, []);
   } finally {
     await closeApp(app);

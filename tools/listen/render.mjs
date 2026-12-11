@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 /* Decode-only render (no DSP) of one file to a float WAV, for null tests that do not
    depend on the UI. Paths:
-     legacy  the app's current decoder: Chromium decodeAudioData (what LegacyEngine, B02,
-             plays), run inside the real app at the file's own sample rate
-     ffmpeg  the reference: ffmpeg straight to float32
-   B09 adds its FFmpeg-sidecar path here when it lands.
-   CLI: node tools/listen/render.mjs <in> <out.wav> [--path legacy|ffmpeg] */
-import { readFileSync, writeFileSync } from 'node:fs';
+     sidecar  the app's decoder (B09): the decode service in the real app's main process,
+              its PCM read off the same MessagePort the engine's worklet reads, at the
+              file's own rate (gapless trims included)
+     ffmpeg   the reference: the system's ffmpeg straight to float32
+   CLI: node tools/listen/render.mjs <in> <out.wav> [--path sidecar|ffmpeg] */
+import { writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { run, FFPROBE } from '../fixtures/lib/ffmpeg.mjs';
@@ -35,41 +35,57 @@ export async function renderFfmpeg(file) {
  * @param {string} file
  * @returns {Promise<Audio | {error: string}>}
  */
-export async function renderLegacy(page, file) {
-  const { sampleRate } = await probe(file);
-  const r = await page.evaluate(
-    async ({ b64, sampleRate }) => {
-      const bin = atob(b64);
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      const ac = new OfflineAudioContext({ numberOfChannels: 2, length: 1, sampleRate });
-      let buf;
-      try {
-        buf = await ac.decodeAudioData(bytes.buffer);
-      } catch (e) {
-        return { error: String(/** @type {any} */ (e)?.message || e) };
-      }
-      const enc = (/** @type {Float32Array} */ a) => {
-        const u = new Uint8Array(a.buffer, a.byteOffset, a.byteLength);
-        let s = '';
-        for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000));
-        return btoa(s);
+export async function renderSidecar(page, file) {
+  const r = await page.evaluate(async (path) => {
+    const id = `listen-${Math.random()}`;
+    const port = await new Promise((/** @type {(p: MessagePort) => void} */ res) => {
+      const h = (/** @type {MessageEvent} */ e) => {
+        if (e.data?.stackDecodePort !== id) return;
+        removeEventListener('message', h);
+        res(e.ports[0]);
       };
-      const channels = [];
-      for (let c = 0; c < buf.numberOfChannels; c++) channels.push(enc(buf.getChannelData(c)));
-      return { sampleRate: buf.sampleRate, channels };
-    },
-    { b64: readFileSync(file).toString('base64'), sampleRate },
-  );
+      addEventListener('message', h);
+      /** @type {any} */ (window).stack.decode.open(id, { path, start: 0, rate: 0 });
+    });
+    return new Promise((resolve) => {
+      /** @type {Float32Array[]} */
+      const parts = [];
+      let fmt = { rate: 0, channels: 0 };
+      port.onmessage = (e) => {
+        const m = e.data;
+        if (m.type === 'format' && m.absent) resolve({ error: 'absent' });
+        else if (m.type === 'format') {
+          fmt = m;
+          port.postMessage({ type: 'credit', frames: 1e12 });
+        } else if (m.type === 'pcm') parts.push(m.data);
+        else if (m.type === 'error') resolve({ error: m.message });
+        else if (m.type === 'end') {
+          port.close();
+          const n = parts.reduce((k, p) => k + p.length, 0) / fmt.channels;
+          const enc = (/** @type {Float32Array} */ a) => {
+            const u = new Uint8Array(a.buffer, a.byteOffset, a.byteLength);
+            let bin = '';
+            for (let i = 0; i < u.length; i += 0x8000) bin += String.fromCharCode(...u.subarray(i, i + 0x8000));
+            return btoa(bin);
+          };
+          const chans = Array.from({ length: fmt.channels }, () => new Float32Array(n));
+          let o = 0;
+          for (const p of parts)
+            for (let i = 0; i < p.length; i += fmt.channels, o++) for (let c = 0; c < fmt.channels; c++) chans[c][o] = p[i + c];
+          resolve({ sampleRate: fmt.rate, channels: chans.map(enc) });
+        }
+      };
+    });
+  }, file);
   if ('error' in r) return { error: /** @type {string} */ (r.error) };
   return { sampleRate: r.sampleRate, channels: r.channels.map(b64ToF32) };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const { values, positionals } = parseArgs({ allowPositionals: true, options: { path: { type: 'string', default: 'legacy' } } });
+  const { values, positionals } = parseArgs({ allowPositionals: true, options: { path: { type: 'string', default: 'sidecar' } } });
   const [input, output] = positionals;
   if (!input || !output) {
-    console.error('usage: render.mjs <in> <out.wav> [--path legacy|ffmpeg]');
+    console.error('usage: render.mjs <in> <out.wav> [--path sidecar|ffmpeg]');
     process.exit(2);
   }
   /** @type {Audio | {error: string}} */
@@ -78,7 +94,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   else {
     const { app, page } = await launch({ env: { STACK_AUDIO_SINK: 'none' } });
     try {
-      a = await renderLegacy(page, input);
+      a = await renderSidecar(page, input);
     } finally {
       await app.close();
     }

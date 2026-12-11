@@ -3,7 +3,7 @@
    Names come from the commands' labels (the same words as the palette and Settings > Keys)
    or from the a11y namespace, never from the short words engraved on the canvas. */
 import { BUTTONS } from '../face/commands_more.js';
-import { EQ_BANDS } from '../engine/legacy/chain.js';
+import { EQ_BANDS } from '../engine/chain/chain.js';
 import { sliderKey } from '../../shared/a11y/controls.js';
 
 /**

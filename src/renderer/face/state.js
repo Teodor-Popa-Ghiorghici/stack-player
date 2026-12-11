@@ -1,6 +1,6 @@
 /* The face's state: the gift's `S` (apps/hifi/index.js "state"), less what the kernel kept
    (trophies, the remote, the vault). Knobs and switches start from the face's settings. */
-import { EQ_BANDS } from '../engine/legacy/chain.js';
+import { EQ_BANDS } from '../engine/chain/chain.js';
 
 /* what the engine is handed each frame (chain.js ChainParams), and the transport's switches */
 export const PARAM_KEYS = [

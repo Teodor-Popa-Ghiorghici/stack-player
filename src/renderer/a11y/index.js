@@ -28,7 +28,7 @@ export function mountA11y(o) {
   const X = face.scope;
   const S = face.S;
   const run = (/** @type {string} */ id, /** @type {any} */ args) => {
-    commands.run(id, args).then(() => mirrors.forEach((m) => m.sync()), (e) => console.error(`command ${id} failed: ${e?.message || e}`));
+    commands.run(id, args).then(() => (X.kick?.(), mirrors.forEach((m) => m.sync())), (e) => console.error(`command ${id} failed: ${e?.message || e}`));
   };
   const describer = createDescriber({ X, commands, t });
   const names = createNames({ t });
@@ -73,7 +73,7 @@ export function mountA11y(o) {
   const library = followLibrary({ names });
   let libOn = library.attach();
   nameFields();
-  i18n.events.on('changed', () => names.relabel());
+  i18n.events.on('changed', () => (names.relabel(), X.kick?.()));
 
   /* ---- reduced motion: the disc and the LCD's marquee hold still ---- */
   const media = matchMedia('(prefers-reduced-motion: reduce)');
@@ -85,14 +85,20 @@ export function mountA11y(o) {
   media.addEventListener('change', wearMotion);
   wearMotion();
 
-  let n = 0;
+  const tick = () => {
+    if (!libOn) libOn = library.attach();
+    if (partCanvases.length || parts.size) findParts();
+    for (const m of mirrors) m.sync();
+  };
+  /* the face draws only while something moves (B09): sync every few frames, and once more
+     after the last frame of a burst, so the layer ends where the face came to rest */
+  let n = 0, trail = 0;
   X.views.add({
     blit() {
       if (document.documentElement.classList.contains('a11y-reduce')) S.marquee = 0;
-      if (++n % EVERY) return;
-      if (!libOn) libOn = library.attach();
-      if (partCanvases.length || parts.size) findParts();
-      for (const m of mirrors) m.sync();
+      clearTimeout(trail);
+      trail = window.setTimeout(tick, 120);
+      if (++n % EVERY === 0) tick();
     },
   });
   /* the spin is the face's to advance; reduced motion keeps handing it back where it was */
@@ -128,6 +134,11 @@ export function mountA11y(o) {
     motion: wearMotion,
   });
   live.follow(o.engine, () => !!settings.get('a11y.announce'));
+
+  /* the face may be at rest already: build the layers now, and draw once so they are current */
+  tick();
+  X.kick?.();
+  commands.events.on('ran', () => X.kick?.());
 
   return {
     mirrors,
