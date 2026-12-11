@@ -54,3 +54,16 @@ test('ran and failed events', async () => {
     ['failed', 'a.bad'],
   ]);
 });
+
+test('B11: when and hidden', async () => {
+  const { createCommands } = await import('./commands.js');
+  const c = createCommands();
+  let on = false;
+  c.register({ id: 'a.b', labelKey: 'a:b', run: () => 1, when: () => on, hidden: true });
+  assert.equal(c.active?.('a.b'), false);
+  on = true;
+  assert.equal(c.active?.('a.b'), true);
+  assert.equal(c.active?.('a.none'), false);
+  assert.equal(c.get('a.b')?.hidden, true);
+  assert.equal(await c.run('a.b'), 1, 'when scopes keys, not run()');
+});

@@ -16,6 +16,9 @@ handlers and strings onto commands and `t()`.
 - The queue is the folder a disc is in, or the list it was played from (the gift's rule).
 - A track whose file cannot be read yet (the fake library) plays as silence for its tagged
   length; a file that will not decode is skipped.
-- Commands: `player.toggle|next|prev|stop`, `face.eq-preset` (1-9), `face.open-folder`,
-  `face.play-row`, `face.tab`; test mode only: `legacy.load-fake-library` (FakeLibrary data).
+- Commands (B11): every action on the face is one, in `face/commands.js` and
+  `commands_more.js` (labels in `locales/en/commands.json`). `gestures.js` turns mouse and
+  wheel events into `{id, args}`; `input.js` and `chin.js` only run them. Keys come from
+  the keymap (`src/renderer/keys/`). `BUTTONS` maps a face button to its command. Test mode
+  only: `legacy.load-fake-library` (FakeLibrary data).
 - Settings: `face.*` in `src/shared/settings/schema/face.js`.

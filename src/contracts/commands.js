@@ -11,6 +11,8 @@ import { createBus } from './events.js';
  * @property {(args?: any) => unknown | Promise<unknown>} run
  * @property {() => boolean} [enabled]
  * @property {() => boolean} [toggled]  for on/off commands; undefined means not a toggle
+ * @property {() => boolean} [when]     B11: keys run it only while true (its scope, e.g. the face is showing)
+ * @property {boolean} [hidden]         B11: needs arguments or serves one widget; not offered in the palette or keys editor
  */
 
 /**
@@ -21,6 +23,7 @@ import { createBus } from './events.js';
  * @property {string[]} keys
  * @property {boolean} enabled
  * @property {boolean | undefined} toggled
+ * @property {boolean} [hidden]
  */
 
 /**
@@ -30,6 +33,7 @@ import { createBus } from './events.js';
  * @property {(id: string) => boolean} has
  * @property {(id: string) => CommandInfo | undefined} get
  * @property {() => CommandInfo[]} list   sorted by id
+ * @property {(id: string) => boolean} [active]  B11: registered, enabled and in scope (`when`)
  * @property {import('./events.js').Bus<{ran: {id: string, args: any, ms: number}, changed: {id: string}, failed: {id: string, error: unknown}}>} events
  */
 
@@ -51,6 +55,7 @@ export function createCommands() {
     keys: s.keys ? [...s.keys] : [],
     enabled: s.enabled ? !!s.enabled() : true,
     toggled: s.toggled ? !!s.toggled() : undefined,
+    ...(s.hidden ? { hidden: true } : {}),
   });
 
   return {
@@ -89,5 +94,9 @@ export function createCommands() {
       return s && info(s);
     },
     list: () => [...reg.values()].map(info).sort((a, b) => (a.id < b.id ? -1 : 1)),
+    active(id) {
+      const s = reg.get(id);
+      return !!s && (!s.enabled || !!s.enabled()) && (!s.when || !!s.when());
+    },
   };
 }
