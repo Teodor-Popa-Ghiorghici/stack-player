@@ -11,6 +11,7 @@ const LOSSLESS = /^(flac|alac|wavpack|ape|tta|tak|truehd|mlp|wmalossless|pcm_.*|
 
 /** @param {string} layout */
 const channelsOf = (layout) => {
+  layout = layout.replace(/\(.*\)$/, ''); /* 5.1(side), 7.1(wide) */
   const named = { mono: 1, stereo: 2, '2.1': 3, '3.0': 3, quad: 4, '4.0': 4, '5.0': 5, '5.1': 6, '6.1': 7, '7.1': 8 };
   if (layout in named) return named[/** @type {keyof typeof named} */ (layout)];
   const m = /^(\d+) channels/.exec(layout);

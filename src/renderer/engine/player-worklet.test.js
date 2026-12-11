@@ -104,3 +104,17 @@ test('pause ramps down and holds the position; speed 2 reads twice as fast', () 
   render(w, 2);
   assert.ok(v.played - held >= 2 * 256 - 2, `speed 2: ${v.played - held}`);
 });
+
+test('drop by id removes only that voice; a seek mid-crossfade replaces the incoming voice', () => {
+  const w = new Player();
+  const a = port(), b = port(), c = port(), s = port();
+  w.onCmd({ cmd: 'voice', id: 'a', port: a, channels: 1, front: true });
+  w.onCmd({ cmd: 'voice', id: 'b', port: b, channels: 1 });
+  w.onCmd({ cmd: 'voice', id: 'c', port: c, channels: 1 });
+  w.onCmd({ cmd: 'drop', id: 'b' });
+  assert.deepEqual(w.voices.map((/** @type {any} */ v) => v.id), ['a', 'c']);
+  w.voices[1].started = true; /* as if c were fading in */
+  w.onCmd({ cmd: 'voice', id: 's', port: s, channels: 1, front: true, keepNext: true });
+  assert.deepEqual(w.voices.map((/** @type {any} */ v) => v.id), ['s']);
+  assert.equal(w.fadePos, -1);
+});

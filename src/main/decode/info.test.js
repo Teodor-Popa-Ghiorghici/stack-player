@@ -41,3 +41,8 @@ test('null until the stream line arrives; error lines are picked out', () => {
   assert.equal(parseInfo('Input #0, flac, from'), null);
   assert.equal(errorLines('ok\nx.wav: No such file or directory\n'), 'x.wav: No such file or directory');
 });
+
+test('a layout with a suffix still counts its channels', () => {
+  const i = parseInfo('Input #0, flac, from \'x\':\n  Stream #0:0: Audio: flac, 48000 Hz, 5.1(side), s32 (24 bit)\n');
+  assert.equal(i?.channels, 6);
+});

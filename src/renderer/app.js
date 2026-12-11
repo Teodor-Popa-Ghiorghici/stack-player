@@ -69,6 +69,7 @@ commands.register({
 async function boot() {
   await settings.ready();
   settings.subscribe('engine.crossfade', () => engine.applyXfade());
+settings.subscribe('engine.crossfadeSeconds', () => engine.applyXfade());
   await i18n.setLang(settings.get('app.lang'));
   await i18n.load(['app', 'face', 'library']);
   lib.current = await selectLibrary({

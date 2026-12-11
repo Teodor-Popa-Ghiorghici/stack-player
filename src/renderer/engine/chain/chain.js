@@ -137,33 +137,37 @@ export function createChain(ctx) {
     if (on) N.pre.connect(N.eq[0]); else N.pre.connect(N.join);
   }
 
+  let fresh = true;
   /** Sets every node from the knobs. @param {ChainParams} S */
   function apply(S) {
     const t = ctx.currentTime;
+    /* a fresh chain takes its values at once: a ramp from the node defaults is heard as a fade */
+    const set = (/** @type {AudioParam} */ p, /** @type {number} */ v, /** @type {number} */ tc) => (fresh ? p.setValueAtTime(v, t) : p.setTargetAtTime(v, t, tc));
     routeEQ(S.eqOn && !S.ab);
-    S.eq.forEach((g, i) => N.eq[i] && N.eq[i].gain.setTargetAtTime(g, t, 0.02));
-    N.pre.gain.setTargetAtTime(Math.pow(10, S.pre / 20), t, 0.02);
+    S.eq.forEach((g, i) => N.eq[i] && set(N.eq[i].gain, g, 0.02));
+    set(N.pre.gain, Math.pow(10, S.pre / 20), 0.02);
     /* EXPERIMENTAL MODE: past a hard pan there is nowhere further to go, so the near side is driven harder instead */
-    N.master.gain.setTargetAtTime(S.vol * (1 + Math.max(0, Math.abs(S.bal) - 1) * 0.8), t, 0.03);
-    if (N.pan.pan) N.pan.pan.setTargetAtTime(Math.max(-1, Math.min(1, S.bal)), t, 0.02);
+    set(N.master.gain, S.vol * (1 + Math.max(0, Math.abs(S.bal) - 1) * 0.8), 0.03);
+    if (N.pan.pan) set(N.pan.pan, Math.max(-1, Math.min(1, S.bal)), 0.02);
     const w = S.mono ? 0 : S.width;
-    N.sidePos.gain.setTargetAtTime(w, t, 0.02);
-    N.sideNeg.gain.setTargetAtTime(-w, t, 0.02);
-    N.bass.gain.setTargetAtTime(S.bassBoost ? 7.5 : 0, t, 0.03);
+    set(N.sidePos.gain, w, 0.02);
+    set(N.sideNeg.gain, -w, 0.02);
+    set(N.bass.gain, S.bassBoost ? 7.5 : 0, 0.03);
     /* Fletcher-Munson in spirit: the quieter it is set, the more the ends
        are lifted, because that is where the ear gives up first */
     const lift = S.loud ? (1 - Math.min(1, S.vol)) * 9 + 2.5 : 0;
-    N.loudL.gain.setTargetAtTime(lift, t, 0.03);
-    N.loudH.gain.setTargetAtTime(lift * 0.65, t, 0.03);
-    N.wet.gain.setTargetAtTime(S.roomIx === 0 ? 0 : S.room, t, 0.04);
-    N.dry.gain.setTargetAtTime(S.roomIx === 0 ? 1 : 1 - S.room * 0.35, t, 0.04);
-    N.texG.gain.setTargetAtTime(S.texture === 'off' ? 0 : (S.texture === 'hiss' ? 0.016 : 0.026), t, 0.05);
+    set(N.loudL.gain, lift, 0.03);
+    set(N.loudH.gain, lift * 0.65, 0.03);
+    set(N.wet.gain, S.roomIx === 0 ? 0 : S.room, 0.04);
+    set(N.dry.gain, S.roomIx === 0 ? 1 : 1 - S.room * 0.35, 0.04);
+    set(N.texG.gain, S.texture === 'off' ? 0 : (S.texture === 'hiss' ? 0.016 : 0.026), 0.05);
     /* DRY keeps the last room's buffer: the wet send is closed anyway */
     if (S.roomIx !== roomAt && S.roomIx > 0) { roomAt = S.roomIx; N.conv.buffer = IR(ROOMS[roomAt]); }
     /* B09: a convolver costs CPU even when its send is shut; keep it out of the path until heard */
     const wantWet = S.roomIx > 0 && S.room > 0;
     if (wantWet !== wetOn) { wetOn = wantWet; if (wetOn) N.pan.connect(N.conv); else try { N.pan.disconnect(N.conv); } catch (e) {} }
     if (S.texture !== texNow) { texNow = S.texture; surfaceNoise(texNow); }
+    fresh = false;
   }
 
   function close() {

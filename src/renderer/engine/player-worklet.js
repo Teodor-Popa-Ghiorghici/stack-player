@@ -155,7 +155,9 @@ class Player extends Base {
         /* a seek or a jump: what played fades out over a few ms instead of clicking */
         const old = this.voices.shift();
         if (old) this.fading.push({ v: old, left: DECLICK });
-        for (const x of m.keepNext ? [] : this.voices.splice(0)) x.close();
+        /* a started next voice (mid-crossfade) is the track being replaced */
+        const gone = m.keepNext ? this.voices.filter((x) => x.started) : this.voices.slice();
+        this.retire(gone);
         this.voices.unshift(v);
         this.fadePos = -1;
         this.started(v, 0);
@@ -168,18 +170,22 @@ class Player extends Base {
       this.fadePos = -1;
       if (this.voices[0]) this.started(this.voices[0], 0);
     } else if (m.cmd === 'drop') {
-      /* drop queued voices after the current one (the queue changed) */
-      for (const x of this.voices.splice(1)) x.close();
+      /* drop the queued voice (the queue changed); mid-crossfade it fades out instead */
+      const gone = this.voices.slice(1).filter((x) => !m.id || x.id === m.id);
+      this.retire(gone);
+      if (gone.length) this.fadePos = -1;
     } else if (m.cmd === 'clear') {
-      for (const x of this.voices.splice(0)) x.close();
+      for (const x of [...this.voices.splice(0), ...this.fading.splice(0).map((f) => f.v)]) x.close();
       this.fadePos = -1;
-    } else if (m.cmd === 'play') {
-      this.playing = true;
-      this.wantSound = true;
-    }
+    } else if (m.cmd === 'play') this.playing = this.wantSound = true;
     else if (m.cmd === 'pause') this.playing = false;
     else if (m.cmd === 'speed') this.speed = m.value;
     else if (m.cmd === 'xfade') this.xfade = Math.max(0, Math.round(m.frames));
+  }
+  /** Takes voices out of the play order: a heard one fades out, a silent one just closes. @param {Voice[]} gone */
+  retire(gone) {
+    this.voices = this.voices.filter((x) => !gone.includes(x));
+    for (const x of gone) (x.started ? this.fading.push({ v: x, left: DECLICK }) : x.close());
   }
   /** @param {Voice} v @param {number} i */
   started(v, i) {

@@ -56,12 +56,13 @@ export async function playJoin(page, files, k, seekTo, o) {
  * @param {number} rate
  */
 export function nullAgainst(rec, ref, expectAt, rate) {
-  /* skip what precedes the first sound, the play fade-in and the seek's declick */
+  /* skip what precedes the first sound, the play fade-in, the seek's declick and the chain's
+     knob ramps (unity set while the context slept settles only once it runs) */
   let s = 0;
   while (s < rec[0].length && Math.abs(rec[0][s]) < 1e-6 && Math.abs(rec[1][s]) < 1e-6) s++;
-  s += Math.round(0.15 * rate);
+  s += Math.round(0.35 * rate);
   const a = rec.map((c) => c.subarray(s));
-  const from = Math.max(0, expectAt - Math.round(0.4 * rate));
+  const from = Math.max(0, expectAt - Math.round(0.2 * rate));
   const b = ref.map((c) => c.subarray(from, from + a[0].length + Math.round(0.8 * rate)));
   const lag = findLag(a[0], b[0], Math.round(0.8 * rate));
   if (lag < 0) return { worst: Infinity, frames: 0 };

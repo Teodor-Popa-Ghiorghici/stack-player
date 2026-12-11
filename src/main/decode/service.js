@@ -97,6 +97,11 @@ export function createDecodeService({ bin, tmp, log }) {
         port.close();
       }
     });
+    /* the renderer went away (output rebuilt, reload) without saying close */
+    /** @type {any} */ (port).on('close', () => {
+      s.close();
+      live.delete(entry);
+    });
     port.start();
   }
 

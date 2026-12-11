@@ -78,7 +78,8 @@ export function createEngine(o = {}) {
     } finally {
       building = null;
     }
-    old?.close();
+    /* the old worklet's voices end their FFmpeg sessions before its context goes */
+    if (old) old.send({ cmd: 'clear' }), old.close();
     if (!rate) deviceRate = out.ctx.sampleRate;
     out.chain.apply(P);
     out.send({ cmd: 'speed', value: P.speed });
@@ -172,9 +173,8 @@ export function createEngine(o = {}) {
     async play() {
       if (!cur) return;
       if (st !== 'playing') mark = { what: 'play', t: performance.now() };
-      if (st === 'ended') {
-        await start(cur);
-      }
+      if (st === 'ended') await start(cur);
+      if (st === 'error') return;
       const o2 = out || (await output(0));
       if (o2.ctx.state !== 'running') await o2.ctx.resume().catch(() => {});
       voices.play();

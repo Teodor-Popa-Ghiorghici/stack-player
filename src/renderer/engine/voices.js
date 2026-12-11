@@ -25,6 +25,7 @@ export function createVoices(o) {
   /** @type {string | null} */
   let nextId = null;
   let preloadSeq = 0;
+  let seekSeq = 0;
   let base = { id: '', played: 0, at: 0 };
   /** @type {number | null} the clock while paused, seeking or stopped */
   let frozen = 0;
@@ -54,7 +55,7 @@ export function createVoices(o) {
    * Opens a decode and hands it to the worklet.
    * @param {Track} track @param {number} start seconds
    * @param {{rate: number | ((fileRate: number) => Promise<number>), front: boolean, keepNext?: boolean,
-   *   index?: number, announce?: boolean, xfadeIn?: boolean, smart?: boolean}} how
+   *   index?: number, announce?: boolean, xfadeIn?: boolean, smart?: boolean, stale?: () => boolean}} how
    */
   async function attach(track, start, how) {
     const src = await o.source(track).catch(() => null);
@@ -71,9 +72,10 @@ export function createVoices(o) {
       if (r.error) return { error: r.error };
     }
     const out = o.output();
-    if (!out) {
+    /* a newer seek or preload overtook this one: it never reaches the worklet */
+    if (!out || how.stale?.()) {
       r.port?.close();
-      return { error: 'no audio output' };
+      return { error: out ? '' : 'no audio output' };
     }
     const id = `v${++ids}`;
     meta.set(id, {
@@ -106,6 +108,7 @@ export function createVoices(o) {
     /** A track started by hand: the context follows its rate. @param {Track} track @param {number} start @param {(fileRate: number) => Promise<number>} ensure */
     async open(track, start, ensure) {
       preloadSeq++;
+      seekSeq++;
       frozen = start;
       const r = await attach(track, start, { rate: ensure, front: true });
       if (r.id) {
@@ -119,7 +122,8 @@ export function createVoices(o) {
     async seek(track, to) {
       if (!o.output()) return;
       frozen = to;
-      const r = await attach(track, to, { rate: rateNow(), front: true, keepNext: true });
+      const my = ++seekSeq;
+      const r = await attach(track, to, { rate: rateNow(), front: true, keepNext: true, stale: () => my !== seekSeq });
       if (r.id) {
         if (curId) meta.delete(curId);
         curId = r.id;
@@ -133,21 +137,16 @@ export function createVoices(o) {
       if (nextId === '') return; /* one already on its way */
       nextId = '';
       const my = ++preloadSeq;
-      const r = await attach(track, 0, { rate: rateNow(), front: false, index, announce: true, xfadeIn: plan.xfade, smart: plan.smart });
-      if (my !== preloadSeq) {
-        if (r.id) {
-          o.output()?.send({ cmd: 'drop' });
-          meta.delete(r.id);
-        }
-        return;
-      }
+      const stale = () => my !== preloadSeq;
+      const r = await attach(track, 0, { rate: rateNow(), front: false, index, announce: true, xfadeIn: plan.xfade, smart: plan.smart, stale });
+      if (stale()) return;
       nextId = r.id || null;
       if (r.error) o.onError(track, r.error);
     },
     dropNext() {
       preloadSeq++;
       if (nextId) {
-        o.output()?.send({ cmd: 'drop' });
+        o.output()?.send({ cmd: 'drop', id: nextId });
         meta.delete(nextId);
       }
       nextId = null;
@@ -161,6 +160,7 @@ export function createVoices(o) {
     },
     clear() {
       preloadSeq++;
+      seekSeq++;
       o.output()?.send({ cmd: 'clear' });
       meta.clear();
       curId = nextId = null;
