@@ -20,3 +20,8 @@ covers. Runs in an Electron utility process; the renderer reaches it via
 Service methods: roots, addRoot, removeRoot, scan, stopScan, watch, tracks, albums, artists,
 folders, track, search, rate, played, stats (+ coverFile, main only).
 Events: `scan {done, total, phase}`, `changed {added, removed, updated}`.
+
+B16 adds `playlists/` (migration 3: playlists, playlist_items, resume, plays_at): playlists and
+folders, smart playlists evaluated on every read (src/shared/smart-rules), .m3u8 import/export,
+the listening log (`logPlay`), history, year in review, ratings in halves (`setRating`), resume
+points. Method names in `playlists/methods.js`; `METHODS` includes them.

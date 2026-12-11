@@ -17,7 +17,10 @@ export const COLUMNS = /** @type {Record<string, {w: string, sort?: string, get:
   year: { w: '52px', sort: 'year', get: (t) => (t.year ? String(t.year) : '') },
   duration: { w: '56px', sort: 'duration', get: (t) => clock(t.duration) },
   format: { w: '96px', get: (t) => formatOf(t) },
-  rating: { w: '64px', get: (t) => (t.rating ? '★'.repeat(t.rating) : '') },
+  /* B16: half stars */
+  rating: { w: '64px', get: (t) => (t.rating ? '★'.repeat(Math.floor(t.rating)) + (t.rating % 1 ? '½' : '') : '') },
+  /* B16: the listening log's time (history) */
+  played: { w: '132px', get: (t) => (t.playedAt ? new Date(t.playedAt).toLocaleString(document.documentElement.lang || undefined, { dateStyle: 'short', timeStyle: 'short' }) : '') },
 });
 export const COLUMN_IDS = Object.keys(COLUMNS);
 

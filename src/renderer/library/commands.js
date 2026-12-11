@@ -1,6 +1,6 @@
 /* Library commands, part one: where to look, how to move, what plays. Every button, row
    click and key on the library screen ends up here (commands_edit.js has the changes). */
-import { VIEWS, SOURCES, splitId } from './places.js';
+import { VIEWS, SOURCES, splitId, EXTRA_PLACES, EXTRA_DROPS, MENU_EXTRA } from './places.js';
 import { tracksOf } from './resolve.js';
 import { has } from '../../shared/library-view/select.js';
 import { COLUMN_IDS } from './cells.js';
@@ -27,7 +27,7 @@ export function registerLibraryCommands(commands, L) {
     if (!L.showing()) L.setTab('library');
     L.menu.close();
     view.open(id);
-    if ([...VIEWS, ...SOURCES].includes(id) || /^(label|folder):/.test(id)) settings.set('library.place', id);
+    if ([...VIEWS, ...SOURCES].includes(id) || /^(label|folder):/.test(id) || EXTRA_PLACES.has(splitId(id)[0])) settings.set('library.place', id);
     if (!id.startsWith('search:')) L.bars.q.value = '';
   }
   /** @param {Track[]} list @param {number} [start] */
@@ -163,7 +163,7 @@ export function registerLibraryCommands(commands, L) {
     run: (/** @type {any} */ a) => {
       if (a.i >= 0 && !has(view.selection(), a.i)) view.click(a.i, {});
       const ids = ['play', 'play-next', 'queue', '-', 'edit-info', 'edit-album', 'label', 'unlabel', 'favourite', '-', 'move-to-folder', 'autosort'];
-      L.menu.open(a.x, a.y, ids.map((x) => (x === '-' ? x : { label: L.t(`library:cmd.${x}`), id: `library.${x}` })));
+      L.menu.open(a.x, a.y, [...ids.map((x) => (x === '-' ? x : { label: L.t(`library:cmd.${x}`), id: `library.${x}` })), ...MENU_EXTRA.flatMap((f) => f(view.place().id))]);
     },
   });
   /* drag rows to Up next or onto a label in the sidebar */
@@ -186,6 +186,7 @@ export function registerLibraryCommands(commands, L) {
       if (target === 'queue') return engine.queue.add(t), L.say('library:note.queued', { count: t.length });
       const [kind, name] = splitId(target);
       if (kind === 'label') return commands.run('library.label', { name, tracks: t });
+      if (EXTRA_DROPS.has(kind)) return commands.run(/** @type {string} */ (EXTRA_DROPS.get(kind)), { target: name, tracks: t });
     },
   });
   reg({

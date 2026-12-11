@@ -22,7 +22,8 @@ import { createBus } from './events.js';
  * @property {number} [bitDepth]
  * @property {number} [channels]
  * @property {string} [coverId]
- * @property {number} [rating]     0..5
+ * @property {number} [rating]     0..5 (B16: in halves)
+ * @property {number} [playedAt]   B16: ms since 1970, on a listening-log row
  * @property {{trackGain?: number, trackPeak?: number, albumGain?: number, albumPeak?: number}} [gain]
  */
 /** @typedef {{id: string, title: string, artist: string, year?: number, trackCount: number, duration: number, coverId?: string}} Album */

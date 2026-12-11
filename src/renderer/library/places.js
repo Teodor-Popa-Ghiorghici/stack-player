@@ -27,7 +27,20 @@ import { byDisc } from '../../shared/library-view/album.js';
  * @property {(offset: number, limit: number) => Promise<{items: Item[], total: number}>} fetch
  * @property {() => Promise<PageInfo>} [info]   a title known only after a query (an artist's or album's page)
  * @property {Query} [query]             a track list's query (play all, drag, select all)
+ * @property {{label: string, cmd: string, args?: unknown}[]} [actions]  B16: more head buttons
+ * @property {string[]} [columns]        B16: its own track columns (history adds when played)
+ * @property {(host: HTMLElement) => void} [render]  B16: a page drawn by its area, not a list
  */
+
+/** B16: places other areas add, by kind ('playlist', 'smart', 'history' ...): kind -> maker */
+/** @type {Map<string, (id: string, arg: string, d: Parameters<typeof placeFor>[1]) => Place>} */
+export const EXTRA_PLACES = new Map();
+/** B16: sidebar drop targets other areas add: place kind -> command run with {target, tracks} */
+/** @type {Map<string, string>} */
+export const EXTRA_DROPS = new Map();
+/** B16: right-click menu entries other areas add, given the place showing */
+/** @type {((placeId: string) => ({label: string, id: string, args?: unknown} | '-')[])[]} */
+export const MENU_EXTRA = [];
 
 /** Library views in the sidebar, in order. */
 export const VIEWS = ['albums', 'artists', 'genres', 'years', 'composers', 'folders', 'tracks'];
@@ -60,6 +73,8 @@ const once = (fn) => {
 export function placeFor(id, d) {
   const { lib, t } = d;
   const [kind, arg] = splitId(id);
+  const extra = EXTRA_PLACES.get(kind);
+  if (extra) return extra(id, arg, d);
   /** @param {Query} q @param {boolean} [own] fixed sort */
   const tracks = (q, own) => {
     const qq = () => (own ? q : { ...q, ...d.sort() });

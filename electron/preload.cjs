@@ -67,6 +67,11 @@ contextBridge.exposeInMainWorld(
       exportTheme: (p) => ipcRenderer.invoke('stack:theme:export', p),
       importDialog: (label) => ipcRenderer.invoke('stack:theme:import-dialog', String(label || '')),
     }),
+    /* B16: pickers for playlist files and the listening-log export */
+    playlists: Object.freeze({
+      open: () => ipcRenderer.invoke('stack:playlists:open'),
+      save: (kind, name) => ipcRenderer.invoke('stack:playlists:save', kind, name),
+    }),
     /* B19: layout.json, the user's layouts and profiles */
     layout: Object.freeze({
       load: () => ipcRenderer.invoke('stack:layout:load'),

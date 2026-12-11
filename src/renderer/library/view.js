@@ -73,8 +73,16 @@ export function createView(o) {
 
   function build() {
     list?.destroy();
+    list = null;
     scroller.replaceChildren();
-    ctx.columns = o.columns();
+    ctx.columns = place.columns || o.columns();
+    /* B16: a page its area draws (the year in review) */
+    if (place.render) {
+      scroller.classList.remove('grid');
+      place.render(scroller);
+      buildHead();
+      return;
+    }
     const grid = place.layout === 'grid';
     /** @type {HTMLElement | undefined} */
     let header;
@@ -120,8 +128,9 @@ export function createView(o) {
       head.appendChild(cmdButton(o.commands, o.t('library:act.shuffle'), 'library.shuffle-all'));
     }
     if (p.id.startsWith('album:')) head.appendChild(cmdButton(o.commands, o.t('library:act.editAlbum'), 'library.edit-album'));
+    for (const a of p.actions || []) head.appendChild(cmdButton(o.commands, a.label, a.cmd, a.args));
     pager.ready().then(() => {
-      if (p === place) count.textContent = o.t('library:count.items', { count: total() });
+      if (p === place && !p.render) count.textContent = o.t('library:count.items', { count: total() });
     });
     const info = await p.info?.();
     if (info && p === place) {
