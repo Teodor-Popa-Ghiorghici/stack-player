@@ -70,7 +70,7 @@ export function mountFace(o) {
   X.cmd = null;
   X.commands = {
     run: (/** @type {string} */ id, /** @type {any} */ args) =>
-      X.cmd ? X.cmd.run(id, args).catch((/** @type {any} */ e) => console.error(`command ${id} failed: ${e?.message || e}`)) : Promise.resolve(),
+      (kick(), X.cmd) ? X.cmd.run(id, args).catch((/** @type {any} */ e) => console.error(`command ${id} failed: ${e?.message || e}`)) : Promise.resolve(),
   };
   X.fit = () => {
     const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
@@ -98,6 +98,7 @@ export function mountFace(o) {
   let idIx = new Map();
   /** @param {any[]} discs */
   function setList(discs) {
+    kick();
     S.list = discs;
     idIx = new Map(discs.map((d, i) => [d.id, i]));
   }
@@ -130,11 +131,30 @@ export function mountFace(o) {
     if (S.ix >= 0 && S.dur && !S.list[S.ix].dur) S.list[S.ix].dur = S.dur;
   }
 
-  let raf = 0, last = 0, alive = true;
+  /* B09 idle throttling: every frame only while something moves (playing, a needle
+     settling, a tray, a note, a disc change); at rest, and while the window is hidden,
+     nothing is drawn until input, a command or the engine wakes it. */
+  let raf = 0, last = 0, alive = true, busyUntil = 0;
+  const kick = () => {
+    if (!alive) return;
+    if (!raf && !document.hidden) raf = requestAnimationFrame(frame);
+  };
+  X.kick = kick;
+  /* a click must hit what is on screen now: draw a pending frame before reading hit areas */
+  X.flush = () => {
+    if (raf) { cancelAnimationFrame(raf); raf = 0; frame(performance.now()); }
+  };
+  const busy = () =>
+    S.playing || S.noteT > 0 || S.disc > 0.001 || Math.abs(S.tray - (S.trayDir > 0 ? 1 : 0)) > 0.002 ||
+    S.vuL > 0.002 || S.vuR > 0.002 || S.glow > 0.01 || performance.now() < busyUntil;
+  for (const ev of ['pointermove', 'pointerdown', 'pointerup', 'wheel', 'keydown', 'keyup', 'drop']) listen.on(window, ev, kick);
+  listen.on(window, 'resize', kick);
+  listen.on(document, 'visibilitychange', kick);
+  for (const ev of ['state', 'track', 'seeked', 'queue']) offs.push(engine.events.on(ev, () => { busyUntil = performance.now() + 500; kick(); }));
   /** @param {number} ts */
   function frame(ts) {
+    raf = 0;
     if (!alive) return;
-    raf = requestAnimationFrame(frame);
     const dt = Math.min(0.1, (ts - last) / 1000 || 0); last = ts;
     sync();
     if (S.noteT > 0) { S.noteT -= dt; if (S.noteT <= 0) S.note = ''; }
@@ -146,6 +166,11 @@ export function mountFace(o) {
     if (S.trayDir > 0 && S.tray > 0.98) S.trayDir = 0;
     theme(dt);
     if (S.tab === 'player') { met.meters(dt); draw(); }
+    if (document.hidden) return;
+    /* the peak marks would take seconds to fall at full frame rate: once the needles rest, so do they */
+    if (!S.playing && S.vuL <= 0.002 && S.vuR <= 0.002) { S.peakL = S.vuL; S.peakR = S.vuR; }
+    /* at rest nothing on the face changes (the marquee waits with the music) */
+    if (busy()) raf = requestAnimationFrame(frame);
   }
   raf = requestAnimationFrame(frame);
   setTimeout(() => cv.focus(), 40);
@@ -155,7 +180,7 @@ export function mountFace(o) {
     pickFiles: () => { S.trayDir = 1; pick.click(); },
     get P() { return F.P; },
     /** @param {string} id */
-    show(id) { S.tab = id; wrap.style.display = X.bar.style.display = id === 'player' ? '' : 'none'; if (id === 'player') cv.focus(); persist(); },
+    show(id) { S.tab = id; kick(); wrap.style.display = X.bar.style.display = id === 'player' ? '' : 'none'; if (id === 'player') cv.focus(); persist(); },
     destroy() { alive = false; cancelAnimationFrame(raf); offs.forEach((f) => f()); },
   };
 }

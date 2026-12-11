@@ -4,7 +4,8 @@
 /** @typedef {import('../../main/decode/info.js').SourceInfo} SourceInfo */
 /**
  * @typedef {{port: MessagePort | null, rate: number, channels: number, info: SourceInfo | null,
- *   absent: boolean, spawnMs: number, error?: string}} Opened
+ *   absent: boolean, spawnMs: number, error?: string, early: any[]}} Opened
+ *   early: messages that arrived after the format (with a first credit); the worklet takes them
  * @typedef {{open: (id: string, req: object) => void, peaks: (req: object, buckets: number) => Promise<number[] | null>,
  *   config: () => {sink: string, decoder: string}}} DecodeBridge
  */
@@ -25,27 +26,34 @@ export function createDecodeClient(bridge) {
   });
 
   /**
-   * @param {{path?: string, bytes?: ArrayBuffer, key?: string, name?: string, start?: number, rate?: number}} req
+   * @param {{path?: string, bytes?: ArrayBuffer, key?: string, name?: string, start?: number, rate?: number, credit?: number}} req
    * @returns {Promise<Opened>}
    */
   async function open(req) {
-    if (!bridge) return { port: null, rate: 0, channels: 0, info: null, absent: true, spawnMs: 0 };
+    const none = { port: null, rate: 0, channels: 0, info: null, spawnMs: 0, early: [] };
+    if (!bridge) return { ...none, absent: true };
     const id = `d${++seq}`;
     const port = await new Promise((/** @type {(p: MessagePort) => void} */ res) => {
       waiting.set(id, res);
       bridge.open(id, req);
     });
     return new Promise((resolve) => {
+      /** @type {any[]} */
+      const early = [];
+      let formatted = false;
       port.onmessage = (e) => {
         const m = e.data;
-        /* only the first message is read here; the worklet takes the port from then on */
-        port.onmessage = null;
-        if (m.type === 'format' && !m.absent)
-          resolve({ port, rate: m.rate, channels: m.channels, info: m.info, absent: false, spawnMs: m.spawnMs });
-        else if (m.type === 'format') resolve({ port: null, rate: 0, channels: 0, info: null, absent: true, spawnMs: 0 });
-        else {
+        /* after the format, collect until the port moves to the worklet with them */
+        if (formatted) return void early.push(m);
+        if (m.type === 'format' && !m.absent) {
+          formatted = true;
+          resolve({ port, rate: m.rate, channels: m.channels, info: m.info, absent: false, spawnMs: m.spawnMs, early });
+        } else if (m.type === 'format') {
           port.close();
-          resolve({ port: null, rate: 0, channels: 0, info: null, absent: false, spawnMs: 0, error: m.message || 'decode failed' });
+          resolve({ ...none, absent: true });
+        } else {
+          port.close();
+          resolve({ ...none, absent: false, error: m.message || 'decode failed' });
         }
       };
     });

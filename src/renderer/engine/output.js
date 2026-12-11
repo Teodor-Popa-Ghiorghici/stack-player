@@ -10,7 +10,7 @@ import { insertTap } from './tap/tap.js';
  */
 export async function createOutput(o) {
   /** @type {any} */
-  const opts = { latencyHint: 'playback' };
+  const opts = { latencyHint: 'interactive' };
   if (o.rate) opts.sampleRate = o.rate;
   if (o.sink === 'none') opts.sinkId = { type: 'none' };
   else if (o.sink) opts.sinkId = o.sink;
@@ -51,3 +51,21 @@ export async function createOutput(o) {
 }
 
 /** @typedef {Awaited<ReturnType<typeof createOutput>>} Output */
+
+/**
+ * A running context costs CPU even when silent: it is suspended a moment after the music
+ * stops (play resumes it; so does the test tap).
+ * @param {() => Output | null} get @param {() => boolean} playing
+ */
+export function createSleeper(get, playing) {
+  /** @type {ReturnType<typeof setTimeout> | null} */
+  let timer = null;
+  return () => {
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(() => {
+      timer = null;
+      const out = get();
+      if (!playing() && out && out.ctx.state === 'running') out.ctx.suspend().catch(() => {});
+    }, 400);
+  };
+}

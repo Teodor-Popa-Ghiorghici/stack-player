@@ -4,11 +4,13 @@
 import { createBus } from '../../contracts/events.js';
 import { createQueue } from '../../shared/queue/queue.js';
 import { defaultParams } from './chain/chain.js';
-import { createOutput } from './output.js';
+import { createOutput, createSleeper } from './output.js';
 import { createDecodeClient } from './decode-client.js';
 import { joinPlan, clampSeconds } from './xfade.js';
 import { buildStages } from './stages.js';
 import { createVoices } from './voices.js';
+import { listDevices, useDevice } from './devices.js';
+import { createPeaks } from './peaks.js';
 
 /** @typedef {import('../../contracts/engine.js').Engine} Engine */
 /** @typedef {import('../../contracts/engine.js').PlayState} PlayState */
@@ -28,8 +30,7 @@ export function createEngine(o = {}) {
   const sink = client.config().sink;
   const source = o.source || (async (/** @type {Track} */ t) => ({ path: t.path }));
   const xfadeCfg = o.xfade || (() => ({ mode: /** @type {'fixed'} */ ('fixed'), seconds: 1.6 }));
-  /** @type {Engine['events']} */
-  const events = createBus();
+  /** @type {Engine['events']} */ const events = createBus();
   const q = createQueue();
   const P = defaultParams();
   const T = { repeat: 0, shuffle: false, fade: true, auto: true };
@@ -46,16 +47,17 @@ export function createEngine(o = {}) {
   /** @type {Track | null} */
   let cur = null;
   let seq = 0;
-  /** @type {Map<string, Float32Array | null>} */
-  const peaks = new Map();
+  const peaks = createPeaks(source, client);
   /** @type {ReturnType<typeof setInterval> | null} */
   let ticker = null;
 
+  const sleepSoon = createSleeper(() => out, () => st === 'playing');
   /** @param {PlayState} s */
   const setState = (s) => {
     if (st === s) return;
     st = s;
     events.emit('state', { state: s });
+    if (s !== 'playing' && s !== 'loading') sleepSoon();
     if (s === 'playing' && !ticker) ticker = setInterval(tick, 250);
     if (s !== 'playing' && ticker) {
       clearInterval(ticker);
@@ -96,7 +98,7 @@ export function createEngine(o = {}) {
       if (index >= 0) q.jump(index);
       cur = track;
       events.emit('track', { track, index: q.index() });
-      fetchPeaks(track);
+      peaks.fetch(track);
     },
     onDrained() {
       setState('ended');
@@ -104,16 +106,16 @@ export function createEngine(o = {}) {
     onError(track, message) {
       events.emit('error', { message: `${track.title}: ${message}` });
     },
+    /* play or seek to sound, plus what the device adds after the context (perf probes) */
+    onSound(ago) {
+      if (!mark) return;
+      const lat = /** @type {any} */ (out?.ctx)?.outputLatency || 0;
+      events.emit('audible', { what: mark.what, ms: performance.now() - mark.t - ago * 1000 + lat * 1000 });
+      mark = null;
+    },
   });
-
-  /** @param {Track} t */
-  async function fetchPeaks(t) {
-    if (peaks.has(t.id)) return;
-    peaks.set(t.id, null);
-    const src = await source(t).catch(() => null);
-    const p = src ? await client.peaks(src, 480) : null;
-    if (p) peaks.set(t.id, Float32Array.from(p));
-  }
+  /** @type {{what: string, t: number} | null} */
+  let mark = null;
 
   /* what plays when this track ends: decided once by the queue, decoded ahead */
   function tick() {
@@ -143,7 +145,7 @@ export function createEngine(o = {}) {
       events.emit('error', { message: `${track.title}: ${r.error}` });
       return;
     }
-    fetchPeaks(track);
+    peaks.fetch(track);
     setState('paused');
     if (autoplay) await e.play();
   }
@@ -169,6 +171,7 @@ export function createEngine(o = {}) {
     load: (track) => start(track),
     async play() {
       if (!cur) return;
+      if (st !== 'playing') mark = { what: 'play', t: performance.now() };
       if (st === 'ended') {
         await start(cur);
       }
@@ -186,6 +189,7 @@ export function createEngine(o = {}) {
     seek(s) {
       if (!cur) return;
       const to = Math.max(0, Math.min(e.duration() - 0.05, s));
+      if (st === 'playing') mark = { what: 'seek', t: performance.now() };
       void voices.seek(cur, to);
       events.emit('seeked', { pos: to });
     },
@@ -224,18 +228,13 @@ export function createEngine(o = {}) {
       list: () => q.list(),
       index: () => q.index(),
     },
-    async devices() {
-      if (sink === 'none') return [{ id: 'none', label: 'No output (test sink)', kind: 'none' }];
-      const all = await navigator.mediaDevices?.enumerateDevices().catch(() => []);
-      const outs = (all || []).filter((d) => d.kind === 'audiooutput');
-      return outs.length
-        ? outs.map((d) => ({ id: d.deviceId, label: d.label || d.deviceId, kind: /** @type {'shared'} */ ('shared') }))
-        : [{ id: 'default', label: 'System output', kind: 'shared' }];
-    },
+    devices: () => listDevices(sink),
+    /** The output device in use ('' is the system default). */
+    device: () => dev(),
     async setDevice(id) {
       device = id === 'default' ? '' : id;
       o.device?.set(device);
-      if (out && sink !== 'none') await /** @type {any} */ (out.ctx).setSinkId(device).catch((/** @type {any} */ err) => log('warn', `setSinkId: ${err?.message || err}`));
+      if (sink !== 'none') await useDevice(out?.ctx, device, log);
     },
     stages: () =>
       buildStages({
@@ -282,9 +281,12 @@ export function createEngine(o = {}) {
     params: () => P,
     transportOpts: () => T,
     duration: () => voices.duration(cur),
-    peaks: () => (cur ? peaks.get(cur.id) || null : null),
+    peaks: () => peaks.of(cur),
     /** Opens the output ahead of the first play, so play does not wait for it. */
-    warm: () => output(0).then(() => undefined),
+    warm: () =>
+      output(0).then(() => {
+        if (st !== 'playing') sleepSoon();
+      }),
     close() {
       seq++;
       voices.clear();

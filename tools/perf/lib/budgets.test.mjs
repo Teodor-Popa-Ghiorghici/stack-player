@@ -24,6 +24,7 @@ test('budget table: pass, miss and not measured', () => {
     coldStart: 'pass',
     playToAudio: 'n/a',
     nextGap: 'n/a',
+    seekToAudio: 'n/a',
     search: 'n/a',
     scrollFps: 'pass',
     idleCpu: 'miss',

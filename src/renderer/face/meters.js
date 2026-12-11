@@ -14,7 +14,9 @@ export function createMeters(S, engine) {
   const rBuf = new Float32Array(1024);
 
   function meters(dt) {
-    const { an, anL, anR } = engine.analysers;
+    /* a suspended context (paused, B09) leaves its analysers holding the last sound */
+    const live = /** @type {any} */ (engine).ctx?.state === 'running';
+    const { an, anL, anR } = live ? engine.analysers : { an: null, anL: null, anR: null };
     if (!an) { fBuf.fill(0); wBuf.fill(128); lBuf.fill(0); rBuf.fill(0); }
     if (an) { an.getByteFrequencyData(fBuf); an.getByteTimeDomainData(wBuf); }
     M.freq = fBuf; M.wave = wBuf;

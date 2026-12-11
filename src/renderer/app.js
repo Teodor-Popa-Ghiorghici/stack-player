@@ -71,6 +71,8 @@ async function boot() {
   await i18n.load(['app', 'face']);
   render();
   await stack?.reload();
+  /* B09: the output exists before the first play (the tap and the meters need it) */
+  await engine.warm().catch((e) => bridge.log('warn', `audio output: ${e?.message || e}`));
   performance.mark('stack:ready');
   bridge.log('info', 'ready', { ms: Math.round(performance.now()) });
 }
@@ -132,3 +134,7 @@ mountPalette({
 
 import { mountShell } from './shell/index.js';
 ready.then(() => mountShell(ctx)).catch((e) => bridge.log('error', `shell: ${e?.stack || e}`));
+
+/* B09: the engine's commands (play, pause, seek, output device) */
+import { registerEngineCommands } from './engine/commands.js';
+ready.then(() => registerEngineCommands({ commands, engine, i18n })).catch((e) => bridge.log('error', `engine commands: ${e?.message || e}`));

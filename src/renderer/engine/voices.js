@@ -13,7 +13,8 @@
  * @param {{client: ReturnType<typeof import('./decode-client.js').createDecodeClient>,
  *   source: (t: Track) => Promise<any>, output: () => import('./output.js').Output | null,
  *   playing: () => boolean, log: (lvl: any, msg: string, data?: any) => void,
- *   onStart: (t: Track, index: number) => void, onDrained: () => void, onError: (t: Track, m: string) => void}} o
+ *   onStart: (t: Track, index: number) => void, onDrained: () => void, onError: (t: Track, m: string) => void,
+ *   onSound?: (ago: number) => void}} o
  */
 export function createVoices(o) {
   /** @type {Map<string, Meta>} */
@@ -58,7 +59,8 @@ export function createVoices(o) {
   async function attach(track, start, how) {
     const src = await o.source(track).catch(() => null);
     const fixed = typeof how.rate === 'number' ? how.rate : 0;
-    const req = { ...(src || { path: '' }), start };
+    /* a quarter second granted up front; the worklet's window covers the rest */
+    const req = { ...(src || { path: '' }), start, credit: 12000 };
     let r = await o.client.open({ ...req, rate: fixed });
     if (r.error) return { error: r.error };
     const rate = typeof how.rate === 'function' ? await how.rate(r.absent ? 0 : r.rate) : fixed || rateNow();
@@ -93,6 +95,8 @@ export function createVoices(o) {
       xfadeIn: !!how.xfadeIn,
       smart: !!how.smart,
       silentFrames: r.absent ? Math.max(0, (track.duration || 0) - start) * rate : 0,
+      pre: r.early.splice(0),
+      granted: req.credit,
     };
     out.send(msg, r.port ? [r.port] : []);
     return { id };
@@ -205,6 +209,10 @@ export function createVoices(o) {
       } else if (d.ev === 'ended') {
         const m = meta.get(d.id);
         if (m && d.error) o.onError(m.track, d.error);
+      } else if (d.ev === 'sound') {
+        /* how long before this message arrived the sample was rendered (the main thread may be busy) */
+        const c = ctx();
+        o.onSound?.(c ? Math.max(0, c.currentTime - d.at / c.sampleRate) : 0);
       } else if (d.ev === 'drained') {
         const m = curId ? meta.get(curId) : null;
         frozen = m ? duration(m.track) : 0;

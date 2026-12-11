@@ -49,6 +49,8 @@ export async function createTap(ac, o = {}) {
     node,
     /** @param {{seconds?: number}} [opts] seconds: stop by itself after this much audio */
     async start(opts = {}) {
+      /* B09: the engine suspends its context while paused; a recording needs it running */
+      if (ac instanceof AudioContext && ac.state === 'suspended') await ac.resume();
       blocks = [];
       done = false;
       timed = (opts.seconds ?? 0) > 0;

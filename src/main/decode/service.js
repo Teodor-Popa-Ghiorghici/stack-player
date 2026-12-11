@@ -9,7 +9,7 @@ import { readMp4Trim } from './mp4.js';
 import { peaksArgs } from './args.js';
 
 /**
- * @typedef {{path?: string, bytes?: Uint8Array | ArrayBuffer, key?: string, name?: string, start?: number, rate?: number}} DecodeRequest
+ * @typedef {{path?: string, bytes?: Uint8Array | ArrayBuffer, key?: string, name?: string, start?: number, rate?: number, credit?: number}} DecodeRequest
  * @typedef {{postMessage: (m: any) => void, on: (ev: 'message', fn: (e: {data: any}) => void) => void, start: () => void, close: () => void}} Port
  * @typedef {(lvl: 'debug' | 'info' | 'warn' | 'error', msg: string, data?: Record<string, unknown>) => void} Log
  */
@@ -70,6 +70,11 @@ export function createDecodeService({ bin, tmp, log }) {
         },
       },
     );
+    /* a first credit with the request: PCM flows as soon as FFmpeg starts (saves a round trip) */
+    if (Number(req.credit) > 0) {
+      granted = true;
+      s.credit(Number(req.credit));
+    }
     const entry = { close: () => s.close() };
     live.add(entry);
     const cleanup = () => {

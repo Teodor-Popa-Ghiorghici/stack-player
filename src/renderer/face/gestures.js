@@ -16,6 +16,8 @@ export function createGestures(X) {
 
   /** @param {MouseEvent} ev @returns {Intent} */
   function down(ev) {
+    /* B09: the face draws only on change; a pending frame is drawn first so the hit areas are current */
+    X.flush?.();
     const p = at(ev),
       h = hitAt(p);
     if (!h) return null;

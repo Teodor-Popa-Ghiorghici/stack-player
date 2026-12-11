@@ -9,15 +9,17 @@ const Base = G.AudioWorkletProcessor;
 const rate = () => /** @type {number} */ (G.sampleRate);
 const frameNow = () => /** @type {number} */ (G.currentFrame);
 
-const WINDOW_S = 15; /* decoded audio held ahead per voice; more than the longest crossfade */
+/* decoded audio held ahead per voice: 4 s, or the crossfade plus 2 s (the end of a track
+   must be in hand before its crossfade starts) */
+const WINDOW_S = 4;
 const CREDIT_STEP_S = 0.5;
 const REPORT_FRAMES = 1024;
 const DECLICK = 128; /* frames of crossfade when a seek or a jump replaces what plays */
 const SILENT = 0.001; /* -60 dBFS: smart crossfade's idea of silence */
 
 class Voice {
-  /** @param {any} m @param {number} rate */
-  constructor(m, rate) {
+  /** @param {any} m @param {number} rate @param {number} window frames */
+  constructor(m, rate, window) {
     this.id = m.id;
     this.ch = m.channels || 2;
     this.port = m.port || null;
@@ -35,8 +37,10 @@ class Voice {
     this.tail = -1; /* smart: silent frames at the end, once known */
     this.started = false;
     if (this.port) {
+      for (const d of m.pre || []) this.onPort(d);
       this.port.onmessage = (e) => this.onPort(e.data);
-      this.port.postMessage({ type: 'credit', frames: Math.round(WINDOW_S * rate) });
+      const more = Math.round(window - (m.granted || 0));
+      if (more > 0) this.port.postMessage({ type: 'credit', frames: more });
     }
     this.creditStep = Math.round(CREDIT_STEP_S * rate);
   }
@@ -136,6 +140,7 @@ class Player extends Base {
     this.fadePos = -1; /* frames into the current crossfade */
     this.fadeLen = 0;
     this.sinceReport = REPORT_FRAMES;
+    this.wantSound = false;
     this.a = [0, 0];
     this.b = [0, 0];
     this.prev = [0, 0];
@@ -145,7 +150,7 @@ class Player extends Base {
   /** @param {any} m */
   onCmd(m) {
     if (m.cmd === 'voice') {
-      const v = new Voice(m, rate());
+      const v = new Voice(m, rate(), Math.max(WINDOW_S * rate(), this.xfade + 2 * rate()));
       if (m.front) {
         /* a seek or a jump: what played fades out over a few ms instead of clicking */
         const old = this.voices.shift();
@@ -154,6 +159,7 @@ class Player extends Base {
         this.voices.unshift(v);
         this.fadePos = -1;
         this.started(v, 0);
+        this.wantSound = true;
       } else this.voices.push(v);
     } else if (m.cmd === 'skip') {
       /* the next button, with the next track already decoded: no wait for FFmpeg */
@@ -167,7 +173,10 @@ class Player extends Base {
     } else if (m.cmd === 'clear') {
       for (const x of this.voices.splice(0)) x.close();
       this.fadePos = -1;
-    } else if (m.cmd === 'play') this.playing = true;
+    } else if (m.cmd === 'play') {
+      this.playing = true;
+      this.wantSound = true;
+    }
     else if (m.cmd === 'pause') this.playing = false;
     else if (m.cmd === 'speed') this.speed = m.value;
     else if (m.cmd === 'xfade') this.xfade = Math.max(0, Math.round(m.frames));
@@ -265,6 +274,11 @@ class Player extends Base {
       }
       L[i] = l;
       R[i] = r;
+      /* the first sample heard after play or a seek: perf measures latency from it */
+      if (this.wantSound && (l !== 0 || r !== 0) && (this.fading.length === 0 || this.gain === 1)) {
+        this.wantSound = false;
+        this.port.postMessage({ ev: 'sound', at: frameNow() + i });
+      }
     }
     /* during a crossfade the clock already follows the incoming voice */
     const v = this.fadePos >= 0 && this.voices[1] ? this.voices[1] : this.voices[0];

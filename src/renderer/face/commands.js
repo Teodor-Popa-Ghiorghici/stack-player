@@ -17,6 +17,8 @@ export function registerFaceCommands({ commands, engine, stack, lib, testMode })
   const S = face.S;
   const T = face.transport;
   X.cmd = commands;
+  /* B09: the face draws only on change; any command may change what it shows (and its hit areas) */
+  commands.events.on('ran', () => X.kick?.());
   const front = () => S.tab === 'player' && !S.searching;
   /** @param {Omit<CommandSpec, 'labelKey'> & {labelKey?: string}} spec */
   const reg = (spec) =>

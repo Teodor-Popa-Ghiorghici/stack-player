@@ -108,11 +108,13 @@ export function mountStack(o) {
     }
   }
   /* the library tab's own frame (its mini player), driven from the face's loop */
+  /* B09: every frame only while that tab shows; a slow check otherwise (idle CPU budget) */
   const tick = () => {
-    if (!stopped) {
+    if (stopped) return;
+    if (S.tab === 'library' && !document.hidden) {
       lib.frame();
       requestAnimationFrame(tick);
-    }
+    } else setTimeout(tick, 500);
   };
   let stopped = false;
   requestAnimationFrame(tick);

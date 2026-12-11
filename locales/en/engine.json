@@ -1,0 +1,7 @@
+{
+  "cmd": {
+    "play": "Play",
+    "pause": "Pause",
+    "device": "Next output device"
+  }
+}
