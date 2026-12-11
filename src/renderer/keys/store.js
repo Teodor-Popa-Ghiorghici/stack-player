@@ -46,7 +46,7 @@ export function createKeyStore({ commands, settings, bridge }) {
     queueMicrotask(() => {
       queued = false;
       rebuild();
-      syncGlobal();
+      syncGlobal().catch(() => {});
     });
   });
 
@@ -81,7 +81,7 @@ export function createKeyStore({ commands, settings, bridge }) {
       file = parseKeysFile(io ? await io.load() : null);
       loaded = true;
       rebuild();
-      settings.subscribe('keys.global', () => void syncGlobal());
+      settings.subscribe('keys.global', () => void syncGlobal().catch(() => {}));
       await syncGlobal();
       if (io)
         io.onGlobal((id) => {

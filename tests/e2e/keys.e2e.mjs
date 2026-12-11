@@ -54,6 +54,15 @@ test('play rebound to K in Settings > Keys: conflict shown, works, survives rest
     await shelf(page);
     await page.keyboard.press('Control+Comma');
     await page.locator('.keys-editor:not([hidden])').waitFor();
+    /* the dialog's plain keys stay in the dialog: Tab moves its focus, 3 is no EQ preset */
+    const eq0 = (await state(page)).face.eq.join();
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Digit3');
+    await page.waitForTimeout(200);
+    const s0 = await state(page);
+    assert.equal(s0.face.tab, 'player', 'Tab behind the editor does not switch tabs');
+    assert.equal(s0.face.eq.join(), eq0, '3 behind the editor is no preset');
+    await page.locator('.keys-editor:not([hidden])').waitFor();
 
     await record(page, 'KeyN'); /* N is next's key: both rows warn */
     await page.locator('tr[data-id="player.toggle"] .keys-conflict').waitFor();

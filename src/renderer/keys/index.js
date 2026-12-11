@@ -19,6 +19,9 @@ const typing = (t) => {
   );
 };
 
+/** @param {EventTarget | null} t */
+const inModal = (t) => !!(/** @type {HTMLElement | null} */ (t)?.closest?.('[aria-modal="true"]'));
+
 /**
  * @param {{commands: import('../../contracts/commands.js').Commands,
  *   settings: import('../../contracts/settings.js').Settings,
@@ -37,8 +40,14 @@ export function mountKeys(o) {
   function resolve(ev) {
     if (rec.on || ev.defaultPrevented || ev.isComposing) return null;
     const chord = chordOf(ev);
-    if (!chord || (typing(ev.target) && isPlainChord(chord))) return null;
-    return match(store.keymap(), chord, active);
+    if (!chord) return null;
+    /* plain keys belong to text fields, and to an open dialog (its buttons, its Tab order) */
+    if (isPlainChord(chord) && (typing(ev.target) || inModal(ev.target))) return null;
+    const id = match(store.keymap(), chord, active);
+    /* Shift+key with nothing of its own does what the key does, as the gift's face did */
+    return (
+      id || (chord.startsWith('Shift+') ? match(store.keymap(), chord.slice(6), active) : null)
+    );
   }
   const failed = (/** @type {string} */ id) => (/** @type {any} */ e) =>
     console.error(`command ${id} failed: ${e?.message || e}`);
