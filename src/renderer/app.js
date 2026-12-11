@@ -95,6 +95,8 @@ if (bridge.testMode) {
   /* B02: the master's analyser, so a spec can tell sound from silence until B04's tap */
   /** @type {any} */ (globalThis).__stack.debugAnalyser = () => engine.analysers.anL;
 }
+import { installTap } from './engine/tap/tap.js';
+if (bridge.testMode) installTap(/** @type {any} */ (globalThis).__stack);
 
 /* B11: keys (the keymap, keys.json, Settings > Keys, global hotkeys) and the Ctrl+K palette */
 import { mountKeys } from './keys/index.js';
