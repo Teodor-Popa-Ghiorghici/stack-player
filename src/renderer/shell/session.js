@@ -2,6 +2,7 @@
    settings at most every 2 s while they change, at once on queue/track changes, and
    on quit (main asks before closing). Restored on start. */
 import { makeSession, sameSession, readSession } from '../../shared/shell/session.js';
+import { SCHEMAS } from '../../shared/settings/schema/index.js';
 
 const EVERY_MS = 2000;
 
@@ -19,6 +20,8 @@ export function keepSession(ctx, vol) {
       volume: vol.getVolume(),
       view: settings.get('app.session').view || '',
     });
+  /* an empty start writes nothing until something changes */
+  last = snap();
 
   /** @param {boolean} [now] write the file now rather than after the settings debounce */
   const save = async (now = false) => {
@@ -42,9 +45,13 @@ export function keepSession(ctx, vol) {
   });
   for (const ev of ['queue', 'track', 'seeked']) engine.events.on(ev, () => void save(true));
 
+  /* any setting changed this run may still sit in the settings debounce; flush on
+     quit only then, so a run that changed nothing never rewrites the file */
+  let dirty = false;
+  for (const s of SCHEMAS) settings.subscribe(s.area, () => (dirty = true));
   bridge.shell?.onFlush(async () => {
-    await save(true).catch(() => {});
-    await settings.flush().catch(() => {});
+    await save().catch(() => {});
+    if (dirty) await settings.flush().catch(() => {});
     bridge.shell?.flushed();
   });
 
