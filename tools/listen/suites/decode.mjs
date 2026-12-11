@@ -3,7 +3,7 @@
    Lossless must null below -140 dBFS; lossy within -90 dBFS of the reference decoder. */
 import { join } from 'node:path';
 import { writeFileSync, mkdirSync } from 'node:fs';
-import { renderLegacy, renderFfmpeg, probe } from '../render.mjs';
+import { renderSidecar, renderFfmpeg, probe } from '../render.mjs';
 import { nullTest } from '../lib/nulltest.mjs';
 import { effectiveBitDepth } from '../lib/format.mjs';
 import { encodeWav } from '../lib/wav.mjs';
@@ -28,7 +28,7 @@ export async function run(ctx) {
     const path = join(ctx.fixtures, f.file);
     const info = await probe(path);
     const ref = await renderFfmpeg(path);
-    const got = await renderLegacy(ctx.page, path);
+    const got = await renderSidecar(ctx.page, path);
     if ('error' in got) {
       rows.push({ file: f.file, rate: info.sampleRate, ch: info.channels, status: ctx.known(`decode:${f.label}`, ['unsupported']) });
       continue;

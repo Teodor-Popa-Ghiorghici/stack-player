@@ -18,9 +18,10 @@ export function createDecodeClient(bridge) {
     const id = e.data && e.data.stackDecodePort;
     if (e.source !== window || typeof id !== 'string' || !e.ports[0]) return;
     const w = waiting.get(id);
+    /* not ours (a listen suite opens its own decodes): leave it to its owner */
+    if (!w) return;
     waiting.delete(id);
-    if (w) w(e.ports[0]);
-    else e.ports[0].close();
+    w(e.ports[0]);
   });
 
   /**

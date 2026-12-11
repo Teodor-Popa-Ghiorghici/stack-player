@@ -113,6 +113,7 @@ if (bridge.testMode) {
   /** @type {any} */ (globalThis).__stack.debugAnalyser = () => engine.analysers.anL;
   /* B09: the engine itself, for listen suites and specs (stages, queue, seek) */
   /** @type {any} */ (globalThis).__stack.engine = engine;
+  /** @type {any} */ (globalThis).__stack.settings = settings;
 }
 import { installTap } from './engine/tap/tap.js';
 if (bridge.testMode) installTap(/** @type {any} */ (globalThis).__stack);

@@ -3,7 +3,7 @@
    in the path this is the "EQ bypassed" baseline; EQ presets, AutoEq, crossfeed, width,
    balance and polarity through the engine need B07 + B09: pending. */
 import { join } from 'node:path';
-import { renderLegacy } from '../render.mjs';
+import { renderSidecar } from '../render.mjs';
 import { magnitudeResponse, bandCentres } from '../lib/response.mjs';
 import { logSweep } from '../../fixtures/lib/signals.mjs';
 
@@ -14,7 +14,7 @@ export async function run(ctx) {
   const m = ctx.manifest('sweeps');
   const rows = [];
   for (const f of m.files.filter((/** @type {any} */ x) => x.kind === 'sweep')) {
-    const r = await renderLegacy(ctx.page, join(ctx.fixtures, 'sweeps', f.file));
+    const r = await renderSidecar(ctx.page, join(ctx.fixtures, 'sweeps', f.file));
     if ('error' in r) {
       rows.push({ file: f.file, status: ctx.known(`dsp:${f.file}`, ['unsupported']) });
       continue;
