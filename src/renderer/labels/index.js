@@ -35,15 +35,18 @@ export function mountLabels(o) {
   /* the last place the menu was opened, so Rename opens beside it */
   let at = { x: 0, y: 0 };
 
-  function relabel() {
+  /* the after-steps (library rows redrawn) run only on a real change of words, never at
+     start, where a redraw would move rows under a click */
+  /** @param {boolean} [changed] */
+  function relabel(changed) {
     const lang = i18n.lang();
     document.documentElement.lang = lang;
     document.documentElement.dir = dirOf(lang);
     tracker.relabel(document.body);
     document.title = t('app:title');
-    for (const f of after) f();
+    if (changed) for (const f of after) f();
   }
-  i18n.events.on('changed', relabel);
+  i18n.events.on('changed', () => relabel(true));
 
   /** @param {Omit<import('../../contracts/commands.js').CommandSpec, 'labelKey'> & {label?: string}} spec */
   const reg = ({ label, ...spec }) =>
@@ -97,7 +100,7 @@ export function mountLabels(o) {
   const loaded = o.ready
     .then(() => i18n.load(['labels']))
     .then(() => store.load())
-    .then(relabel);
+    .then(() => relabel(false));
 
   return {
     store,

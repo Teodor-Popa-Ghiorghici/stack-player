@@ -23,15 +23,24 @@ const TILE_H = 236;
  *   deps: Parameters<typeof placeFor>[1], columns: () => string[], cover: import('./cells.js').CellCtx['cover'],
  *   nowId: () => string | null, onChange: () => void}} o
  */
-/* B14: how wide a column's heading is, with room for the sort mark */
+/* B14: how wide a column's heading is, with room for the sort mark. Measured once per
+   text: a search keystroke re-renders the table and must not wait on style or layout. */
 /** @type {CanvasRenderingContext2D | null} */
 let meas = null;
+/** @type {Map<string, number>} */
+const widths = new Map();
 /** @param {HTMLElement} host @param {string} text */
 function textWidth(host, text) {
-  meas = meas || document.createElement('canvas').getContext('2d');
-  if (!meas) return 0;
-  meas.font = getComputedStyle(host).font;
-  return meas.measureText(`${text} ▲`).width + 6;
+  let w = widths.get(text);
+  if (w != null) return w;
+  if (!meas) {
+    meas = document.createElement('canvas').getContext('2d');
+    if (!meas) return 0;
+    meas.font = getComputedStyle(host).font;
+  }
+  w = meas.measureText(`${text} ▲`).width + 6;
+  widths.set(text, w);
+  return w;
 }
 
 export function createView(o) {
