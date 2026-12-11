@@ -113,5 +113,5 @@ export function fillTile(cell, item, i, c) {
   art.appendChild(play);
   const hours = clock(a.duration);
   cell.append(art, el('b', null, a.title || c.t('library:unknown')), el('i', null, a.artist), el('small', null, [a.year, c.t('library:count.tracks', { count: a.trackCount }), hours].filter(Boolean).join(' · ')));
-  cell.title = `${a.title}\n${a.artist}`;
+  cell.title = [a.title, a.artist].join('\n');
 }

@@ -7,6 +7,8 @@ export default {
   name: 'tour',
   steps: ({ commandIds }) => [
     { sleep: 300, label: 'settle after ready' },
+    /* B10: a new profile opens on "Where is your music?"; the tour starts empty */
+    { command: 'firstrun.start-empty', optional: true },
     { screenshot: 'home' },
     ...commandIds
       .filter((id) => /^(view|dialog)\./.test(id))
