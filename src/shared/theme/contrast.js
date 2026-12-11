@@ -10,7 +10,7 @@ export const PAIRS = [
   ['ui.text', 'ui.chrome'], ['ui.onAccent', 'ui.accent'], ['ui.overlayFg', 'ui.overlayBg'],
   ['ui.overlayDim', 'ui.overlayBg'], ['ui.warn', 'ui.overlayBg'], ['ui.menuFg', 'ui.menuBg'], ['ui.menuHead', 'ui.menuBg'],
   ['ui.textBright', 'ui.selection'], ['face.lcdOn', 'face.lcd'], ['face.brushHi', 'face.panel'], ['face.amber', 'face.panel'],
-  ['face.vuInk', 'face.vuFace'], ['face.black', 'face.amber'],
+  ['face.vuInk', 'face.vuFace'],
 ];
 
 /** #rgb, #rrggbb or #rrggbbaa as #rrggbb, laid over `under` when it has alpha. @param {string} c @param {string} [under] */

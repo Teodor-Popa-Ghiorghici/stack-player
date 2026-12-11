@@ -154,3 +154,9 @@ if (bridge.testMode)
     if (r.clipped.length || r.untranslated.length || r.squeezed.length) throw new Error(`words: ${JSON.stringify(r)}`);
     return r.measured;
   };
+
+/* B18: themes. Worn once the face exists; the face, the page and the overlays re-skin in place. */
+import { mountTheme } from './theme/index.js';
+const theme = mountTheme({ commands, settings, i18n, bridge, engine, face: () => stack?.face, ready });
+theme.catch((e) => bridge.log('error', `theme: ${e?.stack || e}`));
+if (bridge.testMode) /** @type {any} */ (globalThis).__stack.theme = theme;

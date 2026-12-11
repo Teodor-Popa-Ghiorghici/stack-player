@@ -1,0 +1,135 @@
+{
+  "cmd": {
+    "editor": "Teme…",
+    "set": "Poartă tema",
+    "next": "Tema următoare",
+    "import": "Importă o temă…",
+    "export": "Exportă tema…",
+    "edit": "Editează tema"
+  },
+  "import": {
+    "refused": "Tema nu a fost importată:",
+    "done": "Tema „{name}” a fost importată și aplicată."
+  },
+  "export": {
+    "done": "Tema „{name}” a fost exportată în {path}"
+  },
+  "error": {
+    "json": "theme.json nu este JSON valid.",
+    "too-large": "Fișierul este prea mare (cel mult {max, number} octeți).",
+    "not-object": "theme.json trebuie să conțină un singur obiect.",
+    "too-deep": "theme.json este imbricat prea adânc la {path}.",
+    "script": "Refuzat: {path} conține script. Temele sunt doar date și nu pot rula cod.",
+    "url": "Refuzat: {path} conține o adresă web sau un link. Temele funcționează offline și pot folosi doar imagini incluse în ele.",
+    "unknown-key": "Câmp necunoscut: {path}.",
+    "format": "Nu este o temă a acestei aplicații (formatul trebuie să fie {want}).",
+    "id": "Id-ul temei poate avea doar litere mici, cifre și cratime.",
+    "type": "{path} trebuie să fie {want}.",
+    "text": "{path} este prea lung sau are caractere de control (cel mult {max} caractere).",
+    "enum": "{path} trebuie să fie unul dintre: {list}.",
+    "range": "{path} trebuie să fie între {min} și {max}.",
+    "colour": "{path} trebuie să fie o culoare scrisă {want}.",
+    "font": "{path} trebuie să fie o listă de nume de fonturi.",
+    "image": "{path} trebuie să numească o imagine din images/ (png, jpg sau webp).",
+    "image-missing": "{path} numește {name}, care nu este în fișier.",
+    "stops": "{path} are nevoie de 2 până la {max} opriri de culoare.",
+    "script-file": "Refuzat: {path} este un script sau un program. O temă poate conține doar theme.json și imagini.",
+    "unexpected-file": "{path} nu își are locul într-o temă (doar theme.json și images/).",
+    "image-type": "{path} nu este o imagine png, jpg sau webp.",
+    "no-theme-json": "Fișierul nu conține theme.json.",
+    "id-taken": "O temă de pornire folosește deja id-ul {id}.",
+    "zip-not-zip": "Acesta nu este un fișier .stacktheme.",
+    "zip-too-many": "Fișierul conține prea multe fișiere (cel mult {max}).",
+    "zip-encrypted": "{path} este criptat.",
+    "zip-entry-too-large": "{path} este prea mare (cel mult {max, number} octeți).",
+    "zip-too-large": "Fișierul despachetat este prea mare (cel mult {max, number} octeți).",
+    "zip-method": "{path} este împachetat într-un fel pe care aplicația nu îl citește.",
+    "zip-corrupt": "{path} este deteriorat.",
+    "zip-bad-name": "Un nume de fișier din interior nu poate fi citit.",
+    "other": "Problema {code} la {path}.",
+    "more": "Și {n, plural, one {încă # problemă} few {încă # probleme} other {încă # de probleme}}."
+  },
+  "editor": {
+    "title": "Teme",
+    "pick": "Tema",
+    "undo": "Anulează",
+    "redo": "Refă",
+    "duplicate": "Duplică",
+    "delete": "Șterge",
+    "close": "Închide",
+    "starterHint": "O temă de pornire: prima modificare face o copie pe care o poți păstra și exporta.",
+    "copyName": "{name} (copie)",
+    "deleted": "Tema „{name}” a fost ștearsă."
+  },
+  "field": {
+    "name": "Nume",
+    "album": "Culoarea albumului (temă)",
+    "albumMine": "Culoarea albumului (a mea)",
+    "seed": "Sămânță",
+    "opacity": "Opacitate"
+  },
+  "album": {
+    "theme": "Cum spune tema",
+    "off": "Oprită",
+    "accents": "Accente",
+    "full": "Completă",
+    "blurred": "Copertă estompată în fundal"
+  },
+  "contrast": {
+    "title": "{n, plural, one {# pereche de culori se citește} few {# perechi de culori se citesc} other {# de perechi de culori se citesc}} greu (sub 4,5:1):",
+    "ok": "Toate cuvintele se citesc la 4,5:1 sau mai bine.",
+    "pair": "{fg} pe {bg}: {ratio}:1"
+  },
+  "group": {
+    "face": "Fața aparatului",
+    "ui": "Fereastră și panouri",
+    "type": "Text și dimensiuni",
+    "textures": "Texturi"
+  },
+  "surface": {
+    "window": "Fereastră",
+    "chrome": "Bare",
+    "panel": "Panouri",
+    "metal": "Metalul aparatului",
+    "glass": "Sticla de deasupra"
+  },
+  "kind": {
+    "none": "Niciuna",
+    "color": "Culoare",
+    "gradient": "Degradeu",
+    "pattern": "Generată",
+    "image": "Imagine"
+  },
+  "pattern": {
+    "brushed": "Metal periat",
+    "wood": "Lemn",
+    "paper": "Hârtie",
+    "felt": "Pâslă",
+    "carbon": "Fibră de carbon",
+    "grain": "Granulație de film",
+    "crt": "Linii CRT"
+  },
+  "blend": {
+    "normal": "Normal",
+    "multiply": "Multiplicare",
+    "screen": "Ecran",
+    "overlay": "Suprapunere",
+    "soft-light": "Lumină moale",
+    "hard-light": "Lumină dură",
+    "darken": "Întunecare",
+    "lighten": "Luminare",
+    "color-dodge": "Evitare culoare",
+    "color-burn": "Ardere culoare"
+  },
+  "starter": {
+    "holytron-rack": "Holytron Rack",
+    "studio-dark": "Studio întunecat",
+    "paper-light": "Hârtie luminoasă",
+    "turntable-lounge": "Salon cu pick-up",
+    "cassette-deck": "Casetofon",
+    "glass": "Sticlă",
+    "phosphor-terminal": "Terminal cu fosfor",
+    "sixteen-colours": "Șaisprezece culori",
+    "high-contrast": "Contrast înalt"
+  }
+}
