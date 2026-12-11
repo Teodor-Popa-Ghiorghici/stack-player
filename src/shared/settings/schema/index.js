@@ -3,6 +3,7 @@ import app from './app.js';
 import face from './face.js';
 import keys from './keys.js';
 import palette from './palette.js';
+import library from './library.js';
 
 /** @type {import('../migrate.js').AreaSchema[]} */
-export const SCHEMAS = [app, face, keys, palette];
+export const SCHEMAS = [app, face, keys, palette, library];
