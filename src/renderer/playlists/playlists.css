@@ -1,0 +1,45 @@
+/* B16: playlists in the sidebar, the rule builder, the rating bar and the year in review,
+   in the library's metal (its variables: --a, --a2, --panel, --case, --brush). */
+.pl-src { padding-left: calc(8px + var(--depth, 0) * 12px); }
+.pl-src .mk { flex: 0 0 auto; width: 1em; color: var(--brush); }
+.pl-src .nm { flex: 1 1 auto; }
+.pl-knob { flex: 0 0 auto; color: var(--brush); padding: 0 2px; }
+.pl-knob:hover { color: var(--a); }
+.pl-head { display: flex; align-items: center; gap: 4px; }
+.pl-head span { flex: 1; }
+.lb .pl-head button.pl-add { padding: 0 4px; font-size: 14px; line-height: 1; }
+
+.pl-bar { display: flex; gap: 6px; align-items: center; padding: 2px 6px 4px; }
+.lb .pl-bar button.heart { color: #ff5b7a; border-color: transparent; background: none; font-size: 18px; padding: 0 4px; }
+.lb .pl-bar button.heart.on { color: #ff5b7a; background: none; }
+.pl-bar .stars { display: inline-flex; cursor: pointer; font-size: 18px; letter-spacing: 1px; }
+.pl-bar .st { color: var(--panelhi); }
+.pl-bar .st.on { color: var(--a); }
+.pl-bar .st.half { background: linear-gradient(90deg, var(--a) 50%, var(--panelhi) 50%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+.pl-builder form { min-width: 640px; }
+.pl-builder .pl-match, .pl-builder .pl-rule, .pl-builder .pl-opts { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.pl-builder .pl-rule input { flex: 1 1 120px; }
+.pl-builder .pl-rule.bad input { outline: 1px dashed #ff5b7a; }
+.pl-builder .pl-opts input[type='number'] { width: 80px; }
+.pl-builder label.pl-desc { display: inline-flex; gap: 4px; grid-template-columns: none; }
+.pl-builder .acts { align-items: center; }
+.pl-count { color: var(--a2); }
+
+.rv { padding: 10px 14px; overflow: auto; height: 100%; box-sizing: border-box; color: var(--brushhi); }
+.rv-years { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+.rv-empty { color: var(--brush); }
+.rv-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.rv-card { background: var(--case); border: 1px solid var(--panelhi); padding: 6px 10px; display: grid; }
+.rv-card b { font-weight: normal; font-size: 28px; color: var(--a); }
+.rv-card span { color: var(--brush); }
+.rv h3 { font-weight: normal; color: var(--a); margin: 14px 0 6px; letter-spacing: 1px; }
+.rv-months { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; height: 140px; align-items: end; }
+.rv-month { display: grid; grid-template-rows: 1fr auto; height: 100%; text-align: center; color: var(--brush); }
+.rv-month i { align-self: end; background: var(--a2); min-height: 1px; }
+.rv-lists { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.rv-lists ol { margin: 0; padding-left: 22px; }
+.rv-lists li { display: flex; gap: 8px; align-items: baseline; padding: 1px 0; }
+.rv-lists li span { color: var(--brush); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lb .rv-lists button.link { border: 0; background: none; padding: 0; color: #e8ecf2; text-align: left; }
+.lb .rv-lists button.link:hover { color: var(--a); }

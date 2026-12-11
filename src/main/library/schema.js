@@ -129,4 +129,35 @@ export const MIGRATIONS = [
   CREATE INDEX tracks_genre ON tracks(genre);
   CREATE INDEX tracks_year ON tracks(year);
   `,
+  /* 3 (B16): playlists and their folders (kind 'folder'), smart playlists (rules as JSON,
+     evaluated by src/shared/smart-rules), items by track id, the resume point of long
+     tracks, and a time index for the listening log */
+  `
+  CREATE TABLE playlists (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    parent INTEGER REFERENCES playlists(id) ON DELETE CASCADE,
+    kind TEXT NOT NULL CHECK (kind IN ('list', 'smart', 'folder')),
+    name TEXT NOT NULL,
+    pos REAL NOT NULL DEFAULT 0,
+    rules TEXT,
+    seed INTEGER NOT NULL DEFAULT 0,
+    created INTEGER NOT NULL,
+    updated INTEGER NOT NULL
+  );
+  CREATE INDEX playlists_parent ON playlists(parent, pos);
+  CREATE TABLE playlist_items (
+    id INTEGER PRIMARY KEY,
+    playlist_id INTEGER NOT NULL REFERENCES playlists(id) ON DELETE CASCADE,
+    pos INTEGER NOT NULL,
+    track_id INTEGER NOT NULL REFERENCES tracks(id) ON DELETE CASCADE
+  );
+  CREATE INDEX playlist_items_list ON playlist_items(playlist_id, pos);
+  CREATE INDEX playlist_items_track ON playlist_items(track_id);
+  CREATE TABLE resume (
+    track_id INTEGER PRIMARY KEY REFERENCES tracks(id) ON DELETE CASCADE,
+    pos REAL NOT NULL,
+    at INTEGER NOT NULL
+  );
+  CREATE INDEX plays_at ON plays(at);
+  `,
 ];
