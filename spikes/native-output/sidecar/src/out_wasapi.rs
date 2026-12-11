@@ -95,6 +95,10 @@ impl Sink for WasapiSink {
     }
     fn drain(&mut self) {
         let _ = self.pump(true);
+        // The event after the last write means that buffer is playing; wait until it is done.
+        if self.started {
+            let _ = self.event.wait_for_event(1000);
+        }
         let _ = self.client.stop_stream();
     }
     fn drop_now(&mut self) {

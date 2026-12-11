@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # B08 spike: build the sidecar, make 24/96 and 16/44.1 test WAVs, play them through an ALSA
 # PCM that records exactly what it is given, and compare hashes. Needs cargo, ffmpeg,
-# libasound2-dev. Uses snd-aloop instead when STACK_ALOOP=1 and the module loads.
+# libasound2-dev. snd-aloop is not used: no kernel modules in the cloud or on CI.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 work="${WORK:-$here/out}"

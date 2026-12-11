@@ -90,15 +90,17 @@ fn run(dev: &str, rx: Receiver<Msg>, force32: bool) -> Result<(), String> {
                 cur = Some(f);
             }
             Msg::Data(d) => {
-                let s = sink.as_mut().ok_or("data before format")?;
-                let f = cur.ok_or("data before format")?;
+                // After device-lost (or X) drop PCM until the app sends F; do not exit.
+                let (Some(s), Some(f)) = (sink.as_mut(), cur) else { continue };
                 let fb = f.channels as usize * f.container as usize;
                 carry.extend_from_slice(&d);
                 let whole = carry.len() / fb * fb;
                 let rest = carry.split_off(whole);
                 let chunk = std::mem::replace(&mut carry, rest);
                 if let Err(e) = s.write(&chunk) {
+                    let e = e.replace('\\', "/").replace('"', "'");
                     ev(format!(r#"{{"ev":"error","code":"device-lost","msg":"{e}"}}"#));
+                    carry.clear();
                     sink = None;
                     cur = None;
                     continue;
@@ -110,6 +112,8 @@ fn run(dev: &str, rx: Receiver<Msg>, force32: bool) -> Result<(), String> {
                 }
             }
             Msg::End => {
+                // A partial frame left at a track's end must not shift the next track.
+                carry.clear();
                 tracks += 1;
                 let delay = sink.as_mut().map(|s| s.delay_frames()).unwrap_or(0);
                 ev(format!(r#"{{"ev":"track-end","n":{tracks},"delayFrames":{delay}}}"#));
