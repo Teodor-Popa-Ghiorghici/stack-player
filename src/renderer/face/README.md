@@ -6,7 +6,7 @@ handlers and strings onto commands and `t()`.
 
 | Folder | What | From the gift |
 | --- | --- | --- |
-| `src/renderer/engine/legacy/` | `createLegacyEngine()`: the engine contract over decodeAudioData and the Web Audio chain (trim, 8-band EQ, bass, loudness, width, balance, speed, rooms, surface noise, mono, A/B). Extras the face reads: `analysers`, `peaks()`, `duration()`, `params()` | index.js "signal path", "transport", keep.js |
+| `src/renderer/engine/chain/` | The Web Audio chain (trim, 8-band EQ, bass, loudness, width, balance, rooms, surface noise, mono, A/B), unchanged. B09 replaced `createLegacyEngine()` with `createEngine()` (src/renderer/engine/README.md); the extras the face reads stay: `analysers`, `peaks()`, `duration()`, `params()`. The face draws only on change (B09 idle budget): `X.kick()` wakes it | index.js "signal path" |
 | `src/renderer/face/` | `mountFace()`: the 480 x 386 canvas face (transport, disc, LCD, amp, VU, phase, spectrum, scope, scrubber, shelf list) and the chin | index.js drawing, input, knobs, presets |
 | `src/renderer/legacy/` | `mountStack()`: the tab strip, the face and the LIBRARY tab (list, grid, albums, sources, mini player); `imports.js` (files brought in by hand, in memory); `shelf_source.js` (contract tracks -> the gift's disc records); `commands.js` | lib_ui.js, lib_rows.js, lib_albums.js, shelf.js, style.css |
 | `src/shared/palette/` | `palette.js` (the label's colours -> the face's inks), `inks.js` (HFP) | palette.js, discs.js HFP |
