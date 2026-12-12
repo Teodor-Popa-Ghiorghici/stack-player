@@ -13,6 +13,7 @@ port?.on('message', async (/** @type {{data: any}} */ e) => {
   if (m.type === 'init') {
     svc = createLibraryService({
       dir: m.dir,
+      ffmpeg: m.ffmpeg,
       emit: (event, data) => port.postMessage({ type: 'event', event, data }),
       log: (lvl, msg, data) => port.postMessage({ type: 'log', lvl, msg, data }),
     });

@@ -160,4 +160,11 @@ export const MIGRATIONS = [
   );
   CREATE INDEX plays_at ON plays(at);
   `,
+  /* 4 (B12): measured loudness (source 'scan'): the track fingerprint it was measured at,
+     so a changed file is measured again, the integrated loudness and when */
+  `
+  ALTER TABLE replaygain ADD COLUMN fingerprint TEXT;
+  ALTER TABLE replaygain ADD COLUMN lufs REAL;
+  ALTER TABLE replaygain ADD COLUMN scanned INTEGER;
+  `,
 ];

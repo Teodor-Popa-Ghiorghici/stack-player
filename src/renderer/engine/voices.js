@@ -14,7 +14,8 @@
  *   source: (t: Track) => Promise<any>, output: () => import('./output.js').Output | null,
  *   playing: () => boolean, log: (lvl: any, msg: string, data?: any) => void,
  *   onStart: (t: Track, index: number) => void, onDrained: () => void, onError: (t: Track, m: string) => void,
- *   onSound?: (ago: number) => void}} o
+ *   onSound?: (ago: number) => void, gain?: (t: Track, index: number) => number}} o
+ *   gain: B12's linear gain for a track at a queue index (-1: the one started by hand)
  */
 export function createVoices(o) {
   /** @type {Map<string, Meta>} */
@@ -98,6 +99,7 @@ export function createVoices(o) {
       keepNext: !!how.keepNext,
       xfadeIn: !!how.xfadeIn,
       smart: !!how.smart,
+      gain: o.gain?.(track, how.index ?? -1) ?? 1,
       silentFrames: r.absent ? Math.max(0, (track.duration || 0) - start) * rate : 0,
       pre: r.early.splice(0),
       granted: req.credit,
@@ -186,6 +188,11 @@ export function createVoices(o) {
       o.output()?.send({ cmd: 'pause' });
     },
     /** @param {number} v */
+    /** Every voice takes its gain again (B12: a loudness setting or the queue changed). */
+    regain() {
+      const out = o.output();
+      if (out && o.gain) for (const [id, m] of meta) out.send({ cmd: 'gain', id, value: o.gain(m.track, m.index) });
+    },
     setSpeed(v) {
       speed = v;
     },

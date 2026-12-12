@@ -8,6 +8,7 @@ import engine from './engine.js';
 import labels from './labels.js';
 import theme from './theme.js';
 import playlists from './playlists.js';
+import loudness from './loudness.js';
 
 /** @type {import('../migrate.js').AreaSchema[]} */
-export const SCHEMAS = [app, face, keys, palette, library, engine, labels, theme, playlists];
+export const SCHEMAS = [app, face, keys, palette, library, engine, labels, theme, playlists, loudness];

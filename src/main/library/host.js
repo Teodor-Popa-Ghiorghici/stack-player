@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 /** @typedef {(event: string, data: any) => void} Listener */
 
 /**
- * @param {{dir: string, log: (lvl: 'debug' | 'info' | 'warn' | 'error', msg: string, data?: Record<string, unknown>) => void}} o
+ * @param {{dir: string, ffmpeg?: string, log: (lvl: 'debug' | 'info' | 'warn' | 'error', msg: string, data?: Record<string, unknown>) => void}} o
  */
 export function createLibraryHost(o) {
   /** @type {Electron.UtilityProcess | null} */
@@ -52,7 +52,7 @@ export function createLibraryHost(o) {
       child = null;
       ready = null;
     });
-    c.postMessage({ type: 'init', dir: o.dir });
+    c.postMessage({ type: 'init', dir: o.dir, ffmpeg: o.ffmpeg });
     return ready;
   }
 

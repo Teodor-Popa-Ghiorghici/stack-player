@@ -5,7 +5,9 @@ import { createChain } from './chain/chain.js';
 import { insertTap } from './tap/tap.js';
 
 /**
- * @param {{rate?: number, sink?: string, testMode: boolean}} o
+ * @param {{rate?: number, sink?: string, testMode: boolean,
+ *   stage?: false | null | ((ctx: AudioContext, chain: any) => Promise<{input: AudioNode, output: AudioNode}>)}} o
+ *   stage: B12's loudness stage around the chain (headroom before it, limiter after it)
  *   sink: '' system default, 'none' no device (tests), or a device id
  */
 export async function createOutput(o) {
@@ -31,8 +33,9 @@ export async function createOutput(o) {
     outputChannelCount: [2],
   });
   const chain = createChain(ctx);
-  node.connect(chain.input);
-  await insertTap(ctx, chain.out, ctx.destination, o.testMode);
+  const st = o.stage ? await o.stage(ctx, chain) : { input: chain.input, output: chain.out };
+  node.connect(st.input);
+  await insertTap(ctx, st.output, ctx.destination, o.testMode);
   return {
     ctx,
     node,

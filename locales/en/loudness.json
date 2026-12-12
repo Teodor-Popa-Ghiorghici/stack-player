@@ -1,0 +1,30 @@
+{
+  "cmd": {
+    "mode": "Next loudness mode",
+    "mode-off": "Loudness: off",
+    "mode-track": "Loudness: track gain",
+    "mode-album": "Loudness: album gain",
+    "mode-auto": "Loudness: auto (album when an album plays in order)",
+    "limiter": "Toggle the output limiter",
+    "headroom": "Toggle automatic headroom",
+    "prevent-clipping": "Toggle clipping prevention",
+    "scan": "Measure loudness of untagged tracks now",
+    "stop-scan": "Stop measuring loudness",
+    "write-tags": "Write loudness tags to the playing album's files"
+  },
+  "mode": {
+    "off": "off",
+    "track": "track",
+    "album": "album",
+    "auto": "auto"
+  },
+  "note": {
+    "mode": "Loudness: {mode}",
+    "limiter": "Limiter {on, select, yes {on} other {off}}",
+    "headroom": "Automatic headroom {on, select, yes {on} other {off}}",
+    "prevent": "Clipping prevention {on, select, yes {on} other {off}}",
+    "scan": "Measuring loudness: {done} of {total}",
+    "scanned": "Loudness measured for {total} tracks",
+    "written": "Loudness tags written to {written} files; {skipped} skipped (only FLAC can be written for now)"
+  }
+}
