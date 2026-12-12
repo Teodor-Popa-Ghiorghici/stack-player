@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Builds the decode-only FFmpeg that The Stack bundles (LGPL, no external libraries).
+# B20: integer PCM encoders and raw muxers for the native output feed (src/main/output/pcm.js).
 # usage: build.sh <source-dir> <out-dir> [linux-x64|win32-x64]
 # win32-x64 cross-compiles with mingw-w64 (apt: gcc-mingw-w64-x86-64).
 set -euo pipefail
@@ -17,7 +18,7 @@ cd "$B"
   --enable-small --disable-gpl --disable-nonfree \
   --enable-protocol=file,pipe \
   --enable-demuxer="$DEMUXERS" --enable-decoder="$DECODERS" --enable-parser="$PARSERS" \
-  --enable-muxer=wav,pcm_f32le --enable-encoder=pcm_f32le \
+  --enable-muxer=wav,pcm_f32le,pcm_s16le,pcm_s24le,pcm_s32le --enable-encoder=pcm_f32le,pcm_s16le,pcm_s24le,pcm_s32le \
   --enable-filter=aresample,aformat,anull,atrim,abuffer,abuffersink \
   --enable-swresample --pkg-config-flags=--static >/dev/null
 EXE=ffmpeg; [ "$TARGET" = win32-x64 ] && EXE=ffmpeg.exe

@@ -95,7 +95,8 @@ export function createEngine(o = {}) {
     return out;
   }
 
-  const voices = createVoices({
+  /** @type {any} B20: setRoute() may swap in voices that pick Web Audio or the native path */
+  const vh = {
     client,
     source,
     output: () => out,
@@ -121,14 +122,15 @@ export function createEngine(o = {}) {
       events.emit('audible', { what: mark.what, ms: performance.now() - mark.t - ago * 1000 + lat * 1000 });
       mark = null;
     },
-  });
+  };
+  let voices = createVoices(vh);
   /** @type {{what: string, t: number} | null} */
   let mark = null;
 
   /* what plays when this track ends: decided once by the queue, decoded ahead */
   function tick() {
-    if (st !== 'playing' || !cur || !out) return;
-    if (out.ctx.state !== 'running') out.ctx.resume().catch(() => {});
+    if (st !== 'playing' || !cur || (!out && !voices.native)) return;
+    if (out && out.ctx.state !== 'running') out.ctx.resume().catch(() => {});
     /* AUTO off: the track ends and the player stops (repeat one still loops, via the queue) */
     if (!T.auto && T.repeat !== 2) return;
     const left = e.duration() - voices.clock();
@@ -139,15 +141,15 @@ export function createEngine(o = {}) {
     voices.preload(next, ni, plan);
   }
 
-  /** @param {Track} track @param {boolean} [autoplay] */
-  async function start(track, autoplay = false) {
+  /** @param {Track} track @param {boolean} [autoplay] @param {number} [at] seconds in (B20 reroute) */
+  async function start(track, autoplay = false, at = 0) {
     const my = ++seq;
     wantPlay = autoplay;
     cur = track;
     events.emit('track', { track, index: q.index() });
     setState('loading');
     /* the DSP chain's filters need 44.1 kHz or more; a lower-rate file is resampled to it */
-    const r = await voices.open(track, 0, async (rate) => (await output(rate && rate < 44100 ? 44100 : rate)).ctx.sampleRate);
+    const r = await voices.open(track, at, async (rate) => (await output(rate && rate < 44100 ? 44100 : rate)).ctx.sampleRate);
     if (my !== seq) return;
     if (r.error) return void (setState('error'), events.emit('error', { message: `${track.title}: ${r.error}` }));
     peaks.fetch(track);
@@ -179,8 +181,8 @@ export function createEngine(o = {}) {
       if (st !== 'playing') mark = { what: 'play', t: performance.now() };
       if (st === 'ended') await start(cur);
       if (st === 'error') return;
-      const o2 = out || (await output(0));
-      if (o2.ctx.state !== 'running') await o2.ctx.resume().catch(() => {});
+      const o2 = voices.native ? null : out || (await output(0));
+      if (o2 && o2.ctx.state !== 'running') await o2.ctx.resume().catch(() => {});
       voices.play();
       setState('playing');
       events.emit('played', { track: cur });
@@ -206,12 +208,7 @@ export function createEngine(o = {}) {
         const i = q.set(tracks, startAt);
         emitQueue();
         if (i >= 0) await start(q.list()[i]);
-        else {
-          seq++;
-          voices.clear();
-          cur = null;
-          setState('idle');
-        }
+        else void (seq++, voices.clear(), (cur = null), setState('idle'));
       },
       /* any change to the order: the decided next track is decoded again */
       add: (tracks, at) => (q.add(tracks, at), invalidate(), emitQueue()),
@@ -230,17 +227,8 @@ export function createEngine(o = {}) {
       o.device?.set(device);
       if (sink !== 'none') await useDevice(out?.ctx, device, log);
     },
-    stages: () =>
-      buildStages({
-        ...voices.signal(),
-        ctxRate: out?.ctx.sampleRate || 0,
-        deviceRate,
-        params: P,
-        device: dev(),
-        sink,
-        loud: L?.stages(cur, q.list(), q.index()),
-        eq: EQ?.stages(),
-      }),
+    // prettier-ignore
+    stages: () => buildStages({ ...voices.signal(), ctxRate: out?.ctx.sampleRate || 0, deviceRate, params: P, device: dev(), sink, loud: L?.stages(cur, q.list(), q.index()), eq: EQ?.stages() }),
     setParam(stage, key, value) {
       if (stage === 'transport') {
         /** @type {any} */ (T)[key] = value;
@@ -283,10 +271,20 @@ export function createEngine(o = {}) {
     duration: () => voices.duration(cur),
     peaks: () => peaks.of(cur),
     /** Opens the output ahead of the first play, so play does not wait for it. */
-    warm: () =>
+    warm: async () =>
+      voices.wants?.() ||
       output(0).then(() => {
         if (st !== 'playing') sleepSoon();
       }),
+    /** B20: moves the track between Web Audio and the native path, at the same place */
+    async reroute(/** @type {number | undefined} */ at) {
+      const t = cur, pos = at ?? voices.clock(), was = willPlay(); // prettier-ignore
+      void (seq++, voices.clear(), voices.wants?.() && (out?.close(), (out = null)));
+      if (t) await start(t, was, pos);
+    },
+    /** B20: the voices to use, made from the Web Audio hooks (set before the first track) */
+    setRoute: (/** @type {(h: any, mk: typeof createVoices) => any} */ f) => void (voices = f(vh, createVoices)),
+    route: () => voices,
     close() {
       seq++;
       voices.clear();

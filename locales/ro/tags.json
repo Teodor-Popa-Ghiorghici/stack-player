@@ -1,0 +1,17 @@
+{
+  "cmd": { "edit-files": "Editează etichetele din fișiere…" },
+  "form": { "title": "Etichete scrise în {count, plural, one {# fișier} few {# fișiere} other {# de fișiere}}", "preview": "Previzualizare" },
+  "preview": {
+    "title": "Scriu aceste etichete?",
+    "summary": "{count, plural, one {# fișier se schimbă} few {# fișiere se schimbă} other {# de fișiere se schimbă}}. {unsupported, plural, =0 {} one {# fișier are un format încă nescris.} other {# fișiere au formate încă nescrise.}} {same, plural, =0 {} one {# fișier e deja la fel.} other {# fișiere sunt deja la fel.}}",
+    "diff": "{field}: {from} → {to}",
+    "removed": "(șters)",
+    "write": "Scrie {count, plural, one {# fișier} few {# fișiere} other {# de fișiere}}",
+    "cancel": "Anulează"
+  },
+  "note": {
+    "written": "ETICHETE SCRISE ÎN {count, plural, one {# FIȘIER} few {# FIȘIERE} other {# DE FIȘIERE}}",
+    "writtenSome": "ETICHETE SCRISE ÎN {count}; {failed} EȘUATE",
+    "noDb": "Pentru asta e nevoie de biblioteca muzicală (nu de raftul de probă)."
+  }
+}
