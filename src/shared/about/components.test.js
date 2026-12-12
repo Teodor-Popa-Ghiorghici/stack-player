@@ -18,7 +18,7 @@ test('every Rust crate we name is in the lockfile at that version', () => {
   const lock = readFileSync(join(ROOT, 'native/stack-out/Cargo.lock'), 'utf8');
   for (const c of COMPONENTS.filter((x) => x.where.endsWith('Cargo.lock'))) {
     const crate = c.name.split(' ')[0];
-    assert.match(lock, new RegExp(`name = "${crate}"\\nversion = "${c.version}[.\\d]*"`), crate);
+    assert.match(lock, new RegExp(`name = "${crate}"\\r?\\nversion = "${c.version}[.\\d]*"`), crate);
   }
 });
 
