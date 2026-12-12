@@ -276,6 +276,27 @@ import { mountLyricsTools } from './lyrics-tools/index.js';
 const lyricsTools = mountLyricsTools({ commands, settings, i18n, engine, bridge, library: () => lib.current, ui: () => stack?.lib.L ?? null, lyricsNow: () => lyricsArea.lyrics.get() });
 if (bridge.testMode) /** @type {any} */ (globalThis).__stack.lyricsTools = lyricsTools.hook;
 
+/* B26: playback extras (quick skip lengths, speed with pitch kept, a wait step for sequences) */
+import { mountPlayback } from './playback/index.js';
+const playback = mountPlayback({ commands, settings, i18n, ready, say: (k, p) => stack?.face.say(k, p) });
+if (bridge.testMode) /** @type {any} */ (globalThis).__stack.playback = playback.hook;
+/* B20: native output (stack-out: exclusive / bit-perfect) and the signal path panel.
+   Mounted at load: the engine's route must be in place before the first track opens. */
+import { mountOutput } from './signalpath/index.js';
+const outputArea = mountOutput({ commands, settings, i18n, engine, bridge, ready, say: (k, p) => stack?.face.say(k, p) });
+if (bridge.testMode) /** @type {any} */ (globalThis).__stack.output = outputArea;
+/* B26: library tools (duplicate finder, cover art manager, liner notes, on this day) */
+import { mountLibraryTools } from './library-tools/index.js';
+const libraryTools = mountLibraryTools({ commands, settings, i18n, engine, bridge, ready, say: (k, p) => stack?.face.say(k, p) });
+if (bridge.testMode) /** @type {any} */ (globalThis).__stack.libraryTools = libraryTools.hook;
+/* B26: the batch tag editor (real tags into FLAC and MP3 files, preview first, one Undo) */
+import { mountTagEditor } from './tag-edit/index.js';
+const tagEditor = mountTagEditor({ commands, settings, i18n, bridge, ready, ui: () => stack?.lib.L ?? null });
+if (bridge.testMode) /** @type {any} */ (globalThis).__stack.tagEditor = tagEditor.hook;
+/* B26: analysis (live LUFS and true peak, goniometer, spectrogram, album DR and transcode check) */
+import { mountAnalysis } from './analysis/index.js';
+const analysis = mountAnalysis({ commands, i18n, engine, bridge, settings, inks: () => /** @type {Record<string, string>} */ (stack?.face?.P || {}) });
+if (bridge.testMode) /** @type {any} */ (globalThis).__stack.analysis = analysis.hook;
 /* B26: looks (theme schedule and album rules, birthday, fonts per role, community folder, .wsz) */
 import { mountLooks } from './looks/index.js';
 const looks = mountLooks({ commands, settings, i18n, engine, bridge, theme, say: (k, p) => stack?.face.say(k, p) });

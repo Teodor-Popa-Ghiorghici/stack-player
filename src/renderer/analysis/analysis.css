@@ -1,0 +1,11 @@
+/* B26 analysis overlay */
+.an-veil { position: fixed; inset: 0; background: rgb(0 0 0 / 55%); display: grid; place-items: center; z-index: 60; }
+.an { width: min(800px, 94vw); display: grid; gap: 8px; padding: 16px 20px; background: var(--case, #1a1d22);
+  color: var(--brushhi, #e8ecf2); border: 1px solid var(--panelhi, #444); }
+.an h2 { margin: 0; font-weight: normal; color: var(--a, #e0b050); }
+.an-read { margin: 0; font: 15px/1.4 var(--font-numbers, monospace); color: var(--a2, #9cd); white-space: pre-wrap; }
+.an-row { display: flex; gap: 10px; }
+.an-gonio, .an-spec { background: #000; border: 1px solid var(--panelhi, #444); }
+.an-spec { flex: 1; min-width: 0; height: 220px; }
+.an-report { white-space: pre; font: 13px/1.4 var(--font-numbers, monospace); max-height: 160px; overflow: auto; color: var(--brush, #aab); }
+.an .tl-bar { display: flex; gap: 8px; justify-content: flex-end; }

@@ -43,7 +43,10 @@ test(
     await first.page.evaluate(() => /** @type {any} */ (window).__stack.run('shell.volume', 0.5));
     await first.page.waitForTimeout(3300);
     const before = await shellState(first.page);
+    const read = Date.now();
     await hardKill(first.app.process());
+    /* it keeps playing (and saving) until the kill lands: on a busy Windows runner that took seconds */
+    const late = (Date.now() - read) / 1000;
     await closeApp(first.app, 3000);
 
     const t0 = Date.now();
@@ -55,8 +58,8 @@ test(
       assert.equal(after.state, 'paused', 'restored paused');
       assert.equal(after.volume, 0.5);
       assert.ok(
-        after.pos <= before.pos + 0.1 && before.pos - after.pos <= 2,
-        `position ${after.pos} within 2 s of ${before.pos}`,
+        after.pos <= before.pos + late + 0.1 && before.pos - after.pos <= 2,
+        `position ${after.pos} within 2 s of ${before.pos} (kill took ${late} s)`,
       );
       assert.ok(Date.now() - t0 < 15000);
     } finally {

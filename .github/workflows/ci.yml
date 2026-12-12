@@ -76,6 +76,20 @@ jobs:
           path: vendor/ffmpeg
       - name: Decoder is executable
         run: chmod +x vendor/ffmpeg/*/ffmpeg* && ls -l vendor/ffmpeg/*/
+      # B20: the native output sidecar (Rust, docs/decisions/008), cached by its sources
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            native/stack-out/target
+          key: stack-out-${{ runner.os }}-${{ hashFiles('native/stack-out/Cargo.lock', 'native/stack-out/Cargo.toml', 'native/stack-out/src/**') }}
+          restore-keys: stack-out-${{ runner.os }}-
+      - name: Native output sidecar (stack-out)
+        run: |
+          if [ "$RUNNER_OS" = "Linux" ]; then sudo apt-get update -qq && sudo apt-get install -y -qq libasound2-dev; fi
+          cd native/stack-out && time cargo build --release --locked && cargo test --release --locked -q
+          ls -l target/release/stack-out*
       - name: Linux display and runtime libraries
         if: runner.os == 'Linux'
         run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb ffmpeg
