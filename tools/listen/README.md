@@ -36,7 +36,7 @@ In test mode `window.__stack.tap.start({seconds})` / `.stop()` return
 brings it to Node, `encodeWav` writes the 32-bit float WAV). Use a null sink with
 `new AudioContext({sinkId: {type: 'none'}})` when `STACK_AUDIO_SINK=none`.
 
-## Suites (`npm run listen [-- tap decode gapless loudness dsp]`)
+## Suites (`npm run listen [-- tap decode gapless loudness dsp eq]`)
 Need `npm run fixtures` first. Rows: `pass`, `FAIL ...` (exit 1), `pending (Bxx)` (engine
 feature not built), `known (Bxx, why): ...` (tracked gap, `suites/index.mjs` KNOWN, empty
 since B09). The gapless suite also plays each join through the real engine (queue, worklet,
@@ -48,3 +48,9 @@ lets the background scan measure the untagged ones, and plays each through the e
 mode within 0.5 LU, album mode keeps the in-album differences, the hot track with every EQ
 preset (+ BASS, LOUD) stays <= -1 dBTP with the clip lamp dark; a control row with the
 limiter off must light it.
+The eq suite (B17, `suites/eq.mjs`) plays the 4 s sweep through the engine at 44.1 and 48 kHz:
+with the EQ bypassed the recording must null against the decoded sweep (<= -140 dB); with each
+of the three sample AutoEq files (src/shared/dsp/testdata/) the measured third-octave response
+(EQ'd recording over the bypassed one) must match the B07 curve and the B07 filter run offline
+on the same input within 0.2 dB, 20 Hz to 20 kHz; polarity (both) nulls against the inverted
+input. A silent track follows the sweep so the context keeps running while the filters ring out.

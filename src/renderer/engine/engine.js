@@ -35,6 +35,8 @@ export function createEngine(o = {}) {
   const P = defaultParams();
   /** @type {any} B12 loudness (setLoudness): the gain per track, the stage around the chain */
   let L = null;
+  /** @type {any} B17 EQ (setEq): the stage at the chain's input, its signal-path entries */
+  let EQ = null;
   const T = { repeat: 0, shuffle: false, fade: true, auto: true };
   /** @type {import('./output.js').Output | null} */
   let out = null;
@@ -76,7 +78,7 @@ export function createEngine(o = {}) {
     if (out && (!rate || out.ctx.sampleRate === rate)) return out;
     const old = out;
     out = null;
-    building = createOutput({ rate, sink: sink || dev(), testMode: !!o.testMode, stage: L && ((c, ch) => L.stage(c, ch)) });
+    building = createOutput({ rate, sink: sink || dev(), testMode: !!o.testMode, stage: L && ((c, ch) => L.stage(c, ch)), eq: EQ && ((c, ch) => EQ.stage(c, ch)) });
     try {
       out = await building;
     } finally {
@@ -237,6 +239,7 @@ export function createEngine(o = {}) {
         device: dev(),
         sink,
         loud: L?.stages(cur, q.list(), q.index()),
+        eq: EQ?.stages(),
       }),
     setParam(stage, key, value) {
       if (stage === 'transport') {
@@ -270,6 +273,9 @@ export function createEngine(o = {}) {
     /** B12: loudness (src/renderer/engine/loudness/), set before the output opens */
     setLoudness: (/** @type {any} */ l) => void (L = l),
     get loudness() { return L; }, // prettier-ignore
+    /** B17: the parametric EQ (src/renderer/engine/eq/), set before the output opens */
+    setEq: (/** @type {any} */ x) => void (EQ = x),
+    get eq() { return EQ; }, // prettier-ignore
     /** B12: a gain setting or the queue changed: every voice takes its gain again */
     regain: () => voices.regain(),
     params: () => P,

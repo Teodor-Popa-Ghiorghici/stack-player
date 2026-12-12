@@ -12,7 +12,7 @@ import { join } from 'node:path';
  *   when a KNOWN entry covers every problem
  */
 
-export const SUITES = ['tap', 'decode', 'gapless', 'loudness', 'dsp'];
+export const SUITES = ['tap', 'decode', 'gapless', 'loudness', 'dsp', 'eq'];
 
 /* Tracked gaps of the app's decode path: a row whose every problem matches an entry
    prints "known" instead of failing. B04 listed Chromium decodeAudioData's (no ALAC, AIFF or

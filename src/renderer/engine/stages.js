@@ -8,7 +8,8 @@ import { EQ_BANDS, ROOMS } from './chain/chain.js';
 /**
  * @param {{info: SourceInfo | null, absent: boolean, decodeRate: number, ctxRate: number,
  *   deviceRate: number, params: import('./chain/chain.js').ChainParams, device: string, sink: string,
- *   loud?: {pre: Stage[], post: Stage[]}}} o  loud: B12's ReplayGain and headroom (before the tone controls), limiter (last)
+ *   loud?: {pre: Stage[], post: Stage[]}, eq?: Stage[]}} o  loud: B12's ReplayGain and headroom (before the tone controls), limiter (last)
+ *   eq: B17's parametric EQ entries (the knobs among them), in place of the chain's EQ row
  * @returns {Stage[]}
  */
 export function buildStages(o) {
@@ -29,9 +30,10 @@ export function buildStages(o) {
   if (i && i.rate !== o.decodeRate)
     s.push({ id: 'resample', label: 'Resample (FFmpeg, gapless join)', active: true, bitPerfect: false, detail: `${i.rate} -> ${o.decodeRate} Hz` });
   s.push(...(o.loud?.pre || []));
+  s.push({ id: 'speed', label: 'Speed', active: P.speed !== 1, bitPerfect: P.speed === 1, detail: `${P.speed}x` });
+  if (o.eq) s.push(...o.eq);
+  else s.push({ id: 'eq', label: `EQ ${EQ_BANDS.length} bands`, active: P.eqOn && !P.ab && P.eq.some((g) => g !== 0), bitPerfect: false });
   s.push(
-    { id: 'speed', label: 'Speed', active: P.speed !== 1, bitPerfect: P.speed === 1, detail: `${P.speed}x` },
-    { id: 'eq', label: `EQ ${EQ_BANDS.length} bands`, active: P.eqOn && !P.ab && P.eq.some((g) => g !== 0), bitPerfect: false },
     { id: 'amp', label: 'Trim, bass, loudness, width, balance', active: true, bitPerfect: false },
     { id: 'room', label: `Room ${ROOMS[P.roomIx]}`, active: P.roomIx > 0 && P.room > 0, bitPerfect: false },
     { id: 'volume', label: 'Volume', active: true, bitPerfect: false, detail: `${Math.round(P.vol * 100)} %` },
