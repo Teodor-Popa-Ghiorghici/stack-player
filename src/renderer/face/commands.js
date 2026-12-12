@@ -24,6 +24,8 @@ export function registerFaceCommands({ commands, engine, stack, lib, testMode })
   const reg = (spec) =>
     commands.register({ labelKey: `commands:${spec.id}`, when: front, scope: 'face', ...spec });
   const playing = () => engine.state() === 'playing';
+  /* B26 quick skip: the jump lengths are the listener's (playback.skipShort / skipLong) */
+  const jump = (/** @type {'Short' | 'Long'} */ k) => +(X.settings?.get?.(`playback.skip${k}`) ?? (k === 'Short' ? 5 : 30));
   const touch = () => {
     S.touched = true;
   };
@@ -49,25 +51,25 @@ export function registerFaceCommands({ commands, engine, stack, lib, testMode })
     id: 'player.seek-forward',
     icon: 'forward',
     keys: ['ArrowRight'],
-    run: () => T.seek(S.pos + 5),
+    run: () => T.seek(S.pos + jump('Short')),
   });
   reg({
     id: 'player.seek-back',
     icon: 'rewind',
     keys: ['ArrowLeft'],
-    run: () => T.seek(Math.max(0, S.pos - 5)),
+    run: () => T.seek(Math.max(0, S.pos - jump('Short'))),
   });
   reg({
     id: 'player.seek-forward-long',
     icon: 'forward',
     keys: ['Shift+ArrowRight'],
-    run: () => T.seek(S.pos + 30),
+    run: () => T.seek(S.pos + jump('Long')),
   });
   reg({
     id: 'player.seek-back-long',
     icon: 'rewind',
     keys: ['Shift+ArrowLeft'],
-    run: () => T.seek(Math.max(0, S.pos - 30)),
+    run: () => T.seek(Math.max(0, S.pos - jump('Long'))),
   });
   /* args: seconds */
   reg({ id: 'player.seek', hidden: true, run: (t) => T.seek(Math.max(0, +t || 0)) });

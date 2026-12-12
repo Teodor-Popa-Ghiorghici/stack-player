@@ -1,6 +1,7 @@
 /* The signal path as stages() lists it (pure): what the file is, who decodes it, every
    rate change and where it happens, each DSP stage and whether it is doing anything. */
 import { EQ_BANDS, ROOMS } from './chain/chain.js';
+import { keepPitch } from './pitch/link.js';
 
 /** @typedef {import('../../contracts/engine.js').Stage} Stage */
 /** @typedef {import('../../main/decode/info.js').SourceInfo} SourceInfo */
@@ -30,7 +31,7 @@ export function buildStages(o) {
   if (i && i.rate !== o.decodeRate)
     s.push({ id: 'resample', label: 'Resample (FFmpeg, gapless join)', active: true, bitPerfect: false, detail: `${i.rate} -> ${o.decodeRate} Hz` });
   s.push(...(o.loud?.pre || []));
-  s.push({ id: 'speed', label: 'Speed', active: P.speed !== 1, bitPerfect: P.speed === 1, detail: `${P.speed}x` });
+  s.push({ id: 'speed', label: 'Speed', active: P.speed !== 1, bitPerfect: P.speed === 1, detail: `${P.speed}x${keepPitch() && P.speed !== 1 ? ', pitch kept' : ''}` });
   if (o.eq) s.push(...o.eq);
   else s.push({ id: 'eq', label: `EQ ${EQ_BANDS.length} bands`, active: P.eqOn && !P.ab && P.eq.some((g) => g !== 0), bitPerfect: false });
   s.push(
