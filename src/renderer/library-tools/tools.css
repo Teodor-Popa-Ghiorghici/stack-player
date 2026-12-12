@@ -1,0 +1,17 @@
+/* B26 library tools: the duplicate and cover pages, the liner-notes booklet. */
+.tl { padding: 10px 14px; overflow: auto; height: 100%; box-sizing: border-box; color: var(--brushhi); }
+.tl-empty { color: var(--brush); }
+.tl-group { border-top: 1px solid var(--panelhi); padding: 6px 0 8px; }
+.tl h3 { font-weight: normal; color: var(--a); margin: 4px 0; letter-spacing: 1px; }
+.tl-row { display: grid; grid-template-columns: 56px 90px 50px 1fr auto; gap: 8px; align-items: center; padding: 1px 0; color: var(--brush); }
+.tl-row.best { color: var(--brushhi); }
+.tl-row b { color: var(--a2); font-weight: normal; }
+.tl-row .path { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tl-pick { margin: 2px 6px 2px 0; }
+.tl-veil { position: fixed; inset: 0; background: rgb(0 0 0 / 55%); display: grid; place-items: center; z-index: 60; }
+.tl-booklet { width: min(560px, 90vw); min-height: 360px; display: grid; grid-template-rows: auto 1fr auto; gap: 10px; padding: 18px 22px;
+  background: var(--case, #1a1d22); color: var(--brushhi, #e8ecf2); border: 1px solid var(--panelhi, #444); box-shadow: 0 12px 40px rgb(0 0 0 / 50%); }
+.tl-booklet h2 { margin: 0; font-weight: normal; color: var(--a, #e0b050); letter-spacing: 1px; }
+.tl-page { white-space: pre-wrap; line-height: 1.5; overflow: auto; max-height: 60vh; font-family: var(--font-lyrics, Georgia, serif); }
+.tl-text { min-height: 280px; resize: vertical; font: inherit; background: var(--panel, #111); color: inherit; border: 1px solid var(--panelhi, #444); padding: 8px; }
+.tl-bar { display: flex; gap: 8px; align-items: center; justify-content: flex-end; }

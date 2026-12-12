@@ -270,3 +270,8 @@ if (bridge.testMode)
 import { mountEq } from './eq/index.js';
 const eqArea = mountEq({ commands, settings, i18n, engine, bridge, ready, face: () => stack?.face });
 if (bridge.testMode) /** @type {any} */ (globalThis).__stack.eq = eqArea;
+
+/* B26: library tools (duplicate finder, cover art manager, liner notes, on this day) */
+import { mountLibraryTools } from './library-tools/index.js';
+const libraryTools = mountLibraryTools({ commands, settings, i18n, engine, bridge, ready, say: (k, p) => stack?.face.say(k, p) });
+if (bridge.testMode) /** @type {any} */ (globalThis).__stack.libraryTools = libraryTools.hook;

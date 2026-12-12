@@ -1,0 +1,45 @@
+{
+  "cmd": {
+    "dupes": "Find duplicate songs",
+    "covers": "Albums without a cover",
+    "on-this-day": "On this day: albums first played a year ago",
+    "label-dupes": "Label the extra copies as duplicate",
+    "liner-notes": "Liner notes"
+  },
+  "place": {
+    "dupes": "Duplicates",
+    "nocover": "Missing covers",
+    "onthisday": "On this day"
+  },
+  "side": { "tools": "TOOLS" },
+  "act": {
+    "refresh": "Look again",
+    "labelDupes": "Label the extra copies",
+    "play": "Play",
+    "findImages": "Find images",
+    "useImage": "Use {name}",
+    "edit": "Edit",
+    "save": "Save",
+    "cancel": "Cancel",
+    "close": "Close"
+  },
+  "dupes": {
+    "none": "No duplicates found.",
+    "summary": "{groups, plural, one {# song has} other {# songs have}} more than one copy ({extra} extra).",
+    "keep": "KEEP",
+    "labelName": "duplicate"
+  },
+  "covers": {
+    "none": "Every album has a cover.",
+    "summary": "{count, plural, one {# album has} other {# albums have}} no cover.",
+    "noImages": "No images in this album's folders.",
+    "set": "COVER SET"
+  },
+  "notes": {
+    "title": "Liner notes · {album}",
+    "empty": "No notes yet. Press Edit to write some.",
+    "page": "{n} / {of}"
+  },
+  "onthisday": { "sub": "First played a year ago today" },
+  "noDb": "This needs the music library (not the sample shelf)."
+}
