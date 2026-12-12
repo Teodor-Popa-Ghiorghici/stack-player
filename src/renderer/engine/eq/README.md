@@ -10,7 +10,7 @@ player worklet -> headroom gain (B12) -> EQ worklet (this) -> legacy chain (trim
 | stage.js | puts the worklet at the chain's input (mutates `chain.input` / `chain.apply`, like B12's stage); the chain is told its knobs are off and the knobs run here |
 | model.js | pure: profile shape (≤ 20 bands, preamp, auto), AutoEq import/export, `knobBands()` (the legacy chain's freqs and Q), `matchDb()` for A/B, `plan()` = what the worklet runs |
 | pick.js | pure: which profile plays — album pin > genre pin > device pin > `eq.profile`; `newId`, `dropProfile` |
-| commands.js | `eq.*` commands, every change through settings |
+| commands.js | `eq.*` commands, every change through settings. Picking or importing a profile (or editing while flat) puts it in the slot that chose the playing one (album, genre or device pin, else `eq.profile`), so it is heard at once |
 | index.js | `createEq({settings, t})`: `stage()` for the engine, `stages()` rows, `active()`, `plan()`, `setDevice/setTrack/setCompare`, `events.changed` |
 
 - The face's 8 knobs are the graphic view: `engine.params().eq` still holds them; their
