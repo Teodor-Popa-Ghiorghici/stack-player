@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync, readFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launch, closeApp } from './helpers.mjs';
+import { launch, closeApp, readLog } from './helpers.mjs';
 import { parseLrc, pickLine } from '../../src/shared/lyrics/index.js';
 
 const SECONDS = 40;
@@ -58,6 +58,13 @@ const hook = (page) => page.evaluate(() => /** @type {any} */ (window).__stack.l
 /** @param {import('playwright').Page} page @param {string} expr @param {any} [arg] */
 const run = (page, expr, arg) => page.evaluate(/** @type {any} */ (new Function('a', `const h = window.__stack, e = h.engine; return (${expr});`)), arg);
 
+/** Waits up to 8 s for a file change (antivirus makes Windows writes slow); shows the app's lyrics log if it never comes.
+ * @param {() => boolean} ok @param {string} what @param {string} logFile */
+async function until(ok, what, logFile) {
+  for (let k = 0; k < 80 && !ok(); k++) await new Promise((r) => setTimeout(r, 100));
+  assert.ok(ok(), `${what}; log: ${JSON.stringify(readLog(logFile).filter((l) => /lyrics/.test(JSON.stringify(l))).slice(-6))}`);
+}
+
 /** The lit line must equal the picker at the clock the frame used (skip moments next to a change). */
 async function agree(page, label, samples = 12) {
   let checked = 0;
@@ -75,7 +82,7 @@ async function agree(page, label, samples = 12) {
 }
 
 test('lyrics panel follows the audio clock through seek, pause and speed', async () => {
-  const { app, page, profile } = await launch();
+  const { app, page, profile, logFile } = await launch();
   try {
     await page.evaluate(async () => void (await /** @type {any} */ (window).__stack.layout));
     await run(page, 'h.run("lyrics.show")');
@@ -127,12 +134,11 @@ test('lyrics panel follows the audio clock through seek, pause and speed', async
     await page.locator('.lyr-now').waitFor({ state: 'hidden', timeout: 2000 });
 
     /* offset: saved into the .lrc after the slider settles */
+    const lrcNow = () => readFileSync(join(dir, 'Lanterns.lrc'), 'utf8');
     await run(page, 'h.run("lyrics.offset", 0.25)');
-    await page.waitForTimeout(900);
-    assert.match(readFileSync(join(dir, 'Lanterns.lrc'), 'utf8'), /^\[offset:\+250\]$/m);
+    await until(() => /^\[offset:\+250\]$/m.test(lrcNow()), 'offset saved into the .lrc', logFile);
     await run(page, 'h.run("lyrics.offset", 0)');
-    await page.waitForTimeout(900);
-    assert.equal(readFileSync(join(dir, 'Lanterns.lrc'), 'utf8'), LRC);
+    await until(() => lrcNow() === LRC, 'offset 0 removes the tag again', logFile);
 
     /* reduced motion jumps */
     assert.notEqual(await page.evaluate(() => getComputedStyle(/** @type {Element} */ (document.querySelector('.lyr-strip'))).transitionDuration), '0s');

@@ -1,7 +1,7 @@
 /* The per-track offset, saved with the lyrics: in the .lrc file itself ([offset:], which
    other players read too) or, for lyrics inside the audio file, which the app never
    rewrites, in <userData>/lyrics/offsets.json keyed by the audio path. */
-import { readFile, writeFile, rename, mkdir } from 'node:fs/promises';
+import { readFile, writeFile, rename, mkdir, unlink } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
 const OFFSET_LINE = /^[ \t]*\[offset:[ \t]*[+-]?\d+(?:\.\d+)?[ \t]*\][ \t]*$/im;
@@ -36,7 +36,19 @@ export async function writeAtomic(file, text) {
   await mkdir(dirname(file), { recursive: true });
   const tmp = `${file}.${process.pid}.tmp`;
   await writeFile(tmp, text, 'utf8');
-  await rename(tmp, file);
+  /* Windows refuses the swap while a scanner or another player holds the file for a moment */
+  for (let k = 0; ; k++) {
+    try {
+      return await rename(tmp, file);
+    } catch (e) {
+      const code = /** @type {any} */ (e)?.code;
+      if (k >= 20 || (code !== 'EPERM' && code !== 'EBUSY' && code !== 'EACCES')) {
+        await unlink(tmp).catch(() => {});
+        throw e;
+      }
+      await new Promise((r) => setTimeout(r, 50 * (k + 1)));
+    }
+  }
 }
 
 /** @param {string} storeDir */
