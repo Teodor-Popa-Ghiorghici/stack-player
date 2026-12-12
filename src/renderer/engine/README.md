@@ -6,7 +6,7 @@ MessagePort; the legacy DSP chain (`chain/`, unchanged) follows; the test tap en
 
 ```
 file -> FFmpeg (main, one per playing/preloaded track) --MessagePort--> player-worklet
-     -> chain (EQ, amp, width, room, volume) -> tap (test mode) -> destination
+     -> headroom (B12) -> chain (EQ, amp, width, room, volume) -> limiter (B12) -> tap (test mode) -> destination
 ```
 
 | File | What |
@@ -17,6 +17,7 @@ file -> FFmpeg (main, one per playing/preloaded track) --MessagePort--> player-w
 | `decode-client.js` | asks main for a decode, returns its port and format |
 | `output.js` | AudioContext at a rate + worklet + chain + tap; sleeps when paused |
 | `xfade.js`, `stages.js` | pure: how two tracks join; the signal path list |
+| `loudness/` | B12: ReplayGain per voice, automatic headroom, true-peak limiter, clip lamps (README there) |
 | `devices.js`, `peaks.js`, `commands.js` | output devices, waveform peaks, `player.play`, `player.pause`, `engine.device` |
 
 Behaviour worth knowing
