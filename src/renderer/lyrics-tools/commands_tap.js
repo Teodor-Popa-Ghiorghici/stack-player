@@ -29,7 +29,8 @@ export function registerTapCommands(V) {
     id: 'lyricstools.tap',
     /** @param {{track?: Track, text?: string}} [a] */
     async run(a) {
-      const track = a?.track && onDisk(a.track) ? a.track : engine.current();
+      const playing = engine.current();
+      const track = a?.track && onDisk(a.track) ? a.track : playing && onDisk(playing) ? playing : null;
       if (a?.track && engine.current()?.id !== a.track.id) await engine.queue.set([a.track], 0);
       /* lyrics the panel already shows as plain text are the natural start */
       let text = typeof a?.text === 'string' ? a.text : '';
