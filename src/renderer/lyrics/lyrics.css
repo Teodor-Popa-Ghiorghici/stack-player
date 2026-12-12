@@ -66,8 +66,7 @@
 .lyr-trbtn[aria-pressed='true'] { border-color: var(--ui-accent, #ffb43c); color: var(--ui-text-bright, #e8ecf2); }
 .lyr-trbtn[hidden] { display: none; }
 
-@media (prefers-reduced-motion: reduce) {
-  .lyr-strip, .lyr-line { transition: none; }
-  .lyr-line.on { transform: none; }
-  .lyr-dots i { animation: none; }
-}
+/* reduced motion (B22's a11y.motion setting, which follows the system by default): jump */
+.a11y-reduce .lyr-strip, .a11y-reduce .lyr-line { transition: none; }
+.a11y-reduce .lyr-line.on { transform: none; }
+.a11y-reduce .lyr-dots i { animation: none; }

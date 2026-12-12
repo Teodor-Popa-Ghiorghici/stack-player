@@ -150,9 +150,10 @@ test('lyrics panel follows the audio clock through seek, pause and speed', async
     await until(() => lrcNow() === LRC, 'offset 0 removes the tag again', logFile);
 
     /* reduced motion jumps */
-    assert.notEqual(await page.evaluate(() => getComputedStyle(/** @type {Element} */ (document.querySelector('.lyr-strip'))).transitionDuration), '0s');
+    assert.ok(parseFloat(await page.evaluate(() => getComputedStyle(/** @type {Element} */ (document.querySelector('.lyr-strip'))).transitionDuration)) > 0.1, 'the strip glides');
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    assert.equal(await page.evaluate(() => getComputedStyle(/** @type {Element} */ (document.querySelector('.lyr-strip'))).transitionDuration), '0s');
+    /* B22's reduced motion may leave a 0.01 ms transition (so transitionend still fires): a jump */
+    await page.waitForFunction(() => parseFloat(getComputedStyle(/** @type {Element} */ (document.querySelector('.lyr-strip'))).transitionDuration) < 0.01, null, { timeout: 2000 });
     await page.emulateMedia({ reducedMotion: null });
 
     /* other states */

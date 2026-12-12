@@ -3,7 +3,7 @@
 .sttabs { display: flex; gap: 2px; padding: 3px 4px 0; background: var(--ui-chrome, #0a0a0c); border-bottom: 1px solid var(--ui-border, #4a4d56); }
 .sttab { font: inherit; font-size: 17px; padding: 0 16px; background: var(--face-case, #1c1d21); color: var(--face-brush-hi, #9aa0ad); border: 1px solid var(--ui-border, #4a4d56); border-bottom: none; cursor: pointer; letter-spacing: 1px; }
 .sttab:hover { color: var(--ui-text-bright, #e8ecf2); }
-.sttab.on { background: var(--face-panel, #33353c); color: var(--a, #ffb43c); border-color: var(--a, #ffb43c); }
+.sttab.on { background: var(--face-panel, #33353c); color: var(--ui-accent, #ffb43c); border-color: var(--ui-accent, #ffb43c); } /* B22: --a exists only inside .lb */
 .hifipane { position: relative; }
 .stsearch { position: absolute; display: none; z-index: 5; box-sizing: border-box; margin: 0; padding: 0 3px; border: 1px solid var(--a, #ffb43c); background: var(--lcd, #0d2018); color: var(--lcdon, #5bff9e);
   font-family: var(--font-ui, 'VT323', 'Galmuri11', 'Courier New', monospace); outline: none; line-height: 1; border-radius: 0; }
@@ -54,6 +54,8 @@
 .lb-row.now { color: var(--a); }
 .lb-row.wait::after { content: '·  ·  ·'; color: var(--panelhi); }
 .lb-row .c-no, .lb-row .c-year, .lb-row .c-duration { text-align: right; color: var(--brush); }
+/* B22: on a hovered or selected row the dim numbers take the plain text colour (4.5:1) */
+.lb-row:hover .c-no, .lb-row:hover .c-year, .lb-row:hover .c-duration, .lb-row.sel .c-no, .lb-row.sel .c-year, .lb-row.sel .c-duration { color: var(--brushhi); }
 .lb-colhead { position: sticky; top: 0; z-index: 2; background: var(--case); color: var(--brush); border-bottom: 1px solid var(--panelhi); }
 .lb-colhead button { border: 0; background: none; padding: 0; text-align: left; color: inherit; }
 .lb-colhead button.on { background: none; color: var(--a); }

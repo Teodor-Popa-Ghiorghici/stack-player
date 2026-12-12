@@ -9,7 +9,7 @@ The lyrics panel: layout panel `lyrics` (preset Lyrics First, or any layout nami
 | model.js | pure, tested: `toDoc` (lifts the file's `[offset:]` into the slider), follow / Back to now (4 s), `lineWindow`, `estimateLine` (plain lyrics), `seekTarget`, `isDuet` |
 | lines.js | the line elements: only the window around the anchor exists; the strip glides so the anchor sits one third down |
 | panel.js | the panel: badge (Synced / Not synced / Loading / No lyrics), Back to now, view, gap dots, offset slider, translation toggle |
-| lyrics.css | looks; colours and font from theme tokens; `prefers-reduced-motion` jumps |
+| lyrics.css | looks; colours and font from theme tokens; reduced motion (`html.a11y-reduce`, B22) jumps |
 
 - The lit line is `pickLine(doc, engine.clock(), offset)` (src/shared/lyrics) each animation
   frame. Frames run only while the panel is mounted, the window is visible and the engine

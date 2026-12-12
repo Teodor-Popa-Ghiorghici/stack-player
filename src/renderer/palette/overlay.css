@@ -58,6 +58,11 @@
 .palette-list li[aria-selected='true'] {
   background: var(--ovl-hi);
 }
+/* B22: the dim words on the lit row take the row's own colour (4.5:1) */
+.palette-list li[aria-selected='true'] .palette-kind,
+.palette-list li[aria-selected='true'] .palette-hint {
+  color: inherit;
+}
 .palette-kind {
   flex: 0 0 64px;
   color: var(--ovl-dim);

@@ -1,0 +1,24 @@
+/* Accessibility (B22). The focus ring is two-toned (a light band between two dark ones),
+   so it reads on every theme's background, light or dark, at 3:1 or better. It shows for
+   keyboard use (html.a11y-kbd), so a click never leaves a frame behind. */
+html.a11y-kbd :focus-visible,
+.a11y-c:focus-visible {
+  outline: 3px solid var(--a11y-ring, #ffd400) !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 2px var(--a11y-halo, #000000), 0 0 0 7px var(--a11y-halo, #000000) !important;
+}
+/* the face's controls: transparent boxes laid over the canvas, the pointer goes through */
+.a11y-mirror { position: absolute; pointer-events: none; z-index: 1; }
+.a11y-c {
+  position: absolute; margin: 0; padding: 0; border: 0; border-radius: 2px;
+  background: transparent; color: transparent; pointer-events: none; font-size: 1px;
+}
+.a11y-c:focus { outline: none; }
+.a11y-live { position: fixed; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; }
+/* reduced motion: no animation and no glide anywhere in the page */
+html.a11y-reduce *, html.a11y-reduce *::before, html.a11y-reduce *::after {
+  animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important; scroll-behavior: auto !important;
+}
+/* targets of at least 24 x 24 CSS px (WCAG 2.5.8) for the page's command buttons */
+#app button[data-cmd], #app .em-wrench, #app .lay-btn, #app .sttab, .em button { min-height: 24px; min-width: 24px; box-sizing: border-box; }
