@@ -1,0 +1,30 @@
+/* The EQ editor (B17), in the overlay and in the 'peq' panel. Colours come from the
+   overlay variables, which themes set. */
+.eq-box { width: min(900px, 96vw); max-height: 88vh; overflow: hidden; }
+.eq-ed {
+  --ovl-bg: var(--ui-overlay-bg, #14170f);
+  --ovl-fg: var(--ui-overlay-fg, #d8f0c8);
+  --ovl-dim: var(--ui-overlay-dim, #7f9a72);
+  --ovl-hi: var(--ui-overlay-hi, #2c4a22);
+  --ovl-warn: var(--ui-warn, #f0b040);
+  display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; min-height: 0;
+  background: var(--ovl-bg); color: var(--ovl-fg); font-family: var(--font-overlay, system-ui, sans-serif); font-size: 13px;
+  height: 100%; box-sizing: border-box; overflow: auto; overflow-x: hidden;
+}
+.eq-bar { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+.eq-dim { color: var(--ovl-dim); }
+.eq-cv { box-sizing: border-box; width: 100%; height: 260px; min-height: 160px; flex: 0 0 auto; border: 1px solid var(--ovl-hi); border-radius: 4px; touch-action: none; cursor: crosshair; }
+.eq-cv:focus-visible { outline: 2px solid var(--ovl-warn); outline-offset: 1px; }
+.eq-in { font: inherit; background: var(--ovl-bg); color: var(--ovl-fg); border: 1px solid var(--ovl-hi); border-radius: 3px; padding: 2px 4px; }
+.eq-num { width: 6.5em; }
+.eq-btn { font: inherit; background: transparent; color: var(--ovl-fg); border: 1px solid var(--ovl-hi); border-radius: 3px; padding: 3px 8px; cursor: pointer; }
+.eq-btn[aria-pressed='true'] { border-color: var(--ovl-warn); color: var(--ovl-warn); }
+.eq-btn:disabled { opacity: 0.45; cursor: default; }
+.eq-check { display: inline-flex; gap: 4px; align-items: center; }
+.eq-bands { border-collapse: collapse; align-self: flex-start; }
+.eq-ed > .eq-btn { align-self: flex-start; }
+.eq-bands th { text-align: left; font-weight: 600; color: var(--ovl-dim); padding: 2px 6px 2px 0; }
+.eq-bands td { padding: 1px 6px 1px 0; }
+.eq-import { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--ovl-hi); padding-top: 8px; }
+.eq-import[hidden] { display: none; }
+.eq-paste { min-height: 9em; font-family: ui-monospace, monospace; font-size: 12px; }

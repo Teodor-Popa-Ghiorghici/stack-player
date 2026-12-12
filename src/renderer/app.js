@@ -264,3 +264,9 @@ const nowPlaying = mountNowPlaying({ commands, settings, i18n, engine, art: npAr
 const mini = mountMiniLink({ bridge, commands, settings, i18n, engine, lyrics: () => lyricsArea.lyrics, face: () => stack?.face, art: npArt });
 if (bridge.testMode)
   /** @type {any} */ (globalThis).__stack.nowplaying = () => ({ ...nowPlaying.hook(), visuals: visuals.hook(), mini: mini.hook(), themeDisc: npThemeDisc });
+
+/* B17: the parametric EQ (profiles, AutoEq import, per device / album / genre, A/B, crossfeed,
+   swap, polarity). Mounted at load: the engine's output must open with the EQ stage in it. */
+import { mountEq } from './eq/index.js';
+const eqArea = mountEq({ commands, settings, i18n, engine, bridge, ready, face: () => stack?.face });
+if (bridge.testMode) /** @type {any} */ (globalThis).__stack.eq = eqArea;
