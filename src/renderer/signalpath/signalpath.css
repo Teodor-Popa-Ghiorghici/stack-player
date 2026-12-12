@@ -1,0 +1,34 @@
+/* The signal path panel (B20). Colours from the overlay variables, which themes set;
+   green and amber from the theme's ok / warn inks. */
+.sp-box { width: min(760px, 96vw); max-height: 86vh; overflow: auto; }
+.sp {
+  --sp-bg: var(--ui-overlay-bg, #14170f);
+  --sp-fg: var(--ui-overlay-fg, #d8f0c8);
+  --sp-dim: var(--ui-overlay-dim, #7f9a72);
+  --sp-hi: var(--ui-overlay-hi, #2c4a22);
+  --sp-ok: var(--ui-ok, #5fd35f);
+  --sp-warn: var(--ui-warn, #f0b040);
+  display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; box-sizing: border-box; height: 100%; overflow: auto;
+  background: var(--sp-bg); color: var(--sp-fg); font-family: var(--font-overlay, system-ui, sans-serif); font-size: 13px;
+}
+.sp-verdict { margin: 0; font-weight: 600; padding-left: 8px; border-left: 4px solid var(--sp-dim); }
+.sp[data-state='pure'] .sp-verdict { border-color: var(--sp-ok); color: var(--sp-ok); }
+.sp[data-state='processed'] .sp-verdict { border-color: var(--sp-warn); color: var(--sp-warn); }
+.sp-why { margin: 0; color: var(--sp-dim); }
+.sp-why[hidden], .sp-dev[hidden] { display: none; }
+.sp-bar { display: flex; gap: 6px; flex-wrap: wrap; }
+.sp-btn, .sp-in { font: inherit; background: transparent; color: var(--sp-fg); border: 1px solid var(--sp-hi); border-radius: 3px; padding: 3px 8px; }
+.sp-btn { cursor: pointer; }
+.sp-btn[aria-pressed='true'] { border-color: var(--sp-warn); color: var(--sp-warn); }
+.sp-btn:focus-visible, .sp-in:focus-visible { outline: 2px solid var(--sp-warn); outline-offset: 1px; }
+.sp-in { background: var(--sp-bg); }
+.sp-dev { display: inline-flex; gap: 6px; align-items: center; }
+.sp-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.sp-row { display: grid; grid-template-columns: 12px 17em 9em 1fr; gap: 8px; align-items: baseline; padding: 2px 0; border-bottom: 1px solid var(--sp-hi); }
+.sp-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--sp-dim); align-self: center; }
+.sp-row[data-tone='pure'] .sp-dot { background: var(--sp-ok); }
+.sp-row[data-tone='processed'] .sp-dot { background: var(--sp-warn); }
+.sp-row[data-tone='processed'] .sp-name { color: var(--sp-warn); }
+.sp-row[data-tone='off'] { color: var(--sp-dim); }
+.sp-tone { color: var(--sp-dim); }
+.sp-detail { color: var(--sp-dim); overflow-wrap: anywhere; }

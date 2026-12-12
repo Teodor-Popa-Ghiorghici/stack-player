@@ -1,0 +1,17 @@
+{
+  "cmd": { "edit-files": "Edit tags in files…" },
+  "form": { "title": "Tags written into {count, plural, one {# file} other {# files}}", "preview": "Preview" },
+  "preview": {
+    "title": "Write these tags?",
+    "summary": "{count, plural, one {# file changes} other {# files change}}. {unsupported, plural, =0 {} one {# file is a format not written yet.} other {# files are formats not written yet.}} {same, plural, =0 {} one {# file already matches.} other {# files already match.}}",
+    "diff": "{field}: {from} → {to}",
+    "removed": "(removed)",
+    "write": "Write {count, plural, one {# file} other {# files}}",
+    "cancel": "Cancel"
+  },
+  "note": {
+    "written": "TAGS WRITTEN INTO {count, plural, one {# FILE} other {# FILES}}",
+    "writtenSome": "TAGS WRITTEN INTO {count}; {failed} FAILED",
+    "noDb": "This needs the music library (not the sample shelf)."
+  }
+}

@@ -1,0 +1,10 @@
+/* B26 tag editor preview (shares the .tl-veil / .tl-booklet frame look with library-tools) */
+.tl-veil { position: fixed; inset: 0; background: rgb(0 0 0 / 55%); display: grid; place-items: center; z-index: 60; }
+.te-preview { width: min(680px, 92vw); max-height: 86vh; display: grid; grid-template-rows: auto auto 1fr auto; gap: 8px; padding: 16px 20px;
+  background: var(--case, #1a1d22); color: var(--brushhi, #e8ecf2); border: 1px solid var(--panelhi, #444); }
+.te-preview h2 { margin: 0; font-weight: normal; color: var(--a, #e0b050); }
+.te-list { overflow: auto; min-height: 80px; }
+.te-file { padding: 4px 0; border-top: 1px solid var(--panelhi, #444); }
+.te-file b { font-weight: normal; color: var(--a2, #9cd); }
+.te-diff { color: var(--brush, #aab); padding-left: 12px; }
+.te-preview .tl-bar { display: flex; gap: 8px; justify-content: flex-end; }

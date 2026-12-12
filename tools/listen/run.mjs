@@ -15,7 +15,9 @@ const wanted = process.argv.slice(2).filter((a) => !a.startsWith('-'));
 const names = wanted.length ? wanted : SUITES;
 for (const n of names) if (!SUITES.includes(n)) throw new Error(`unknown suite ${n} (suites: ${SUITES.join(', ')})`);
 
-const { app, page, consoleErrors } = await launch({ env: { STACK_AUDIO_SINK: 'none' } });
+/* B20: the native suite's ALSA tap lives in this HOME (stack-out only), on a real-time clock */
+process.env.STACK_OUT_HOME ||= join(ROOT, 'artifacts', 'listen', 'alsa-home');
+const { app, page, consoleErrors } = await launch({ env: { STACK_AUDIO_SINK: 'none', STACK_OUT_HOME: process.env.STACK_OUT_HOME, STACK_OUT_PACED: '1' } });
 const ctx = makeCtx(ROOT, page);
 let failed = 0;
 /** @type {Record<string, unknown>} */

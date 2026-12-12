@@ -167,4 +167,14 @@ export const MIGRATIONS = [
   ALTER TABLE replaygain ADD COLUMN lufs REAL;
   ALTER TABLE replaygain ADD COLUMN scanned INTEGER;
   `,
+  /* 5 (B26): per-album extras the listener sets: liner notes and a chosen cover, kept
+     across rescans (rebuildAggregates lays the cover back on) */
+  `
+  CREATE TABLE album_extras (
+    key TEXT PRIMARY KEY,
+    notes TEXT,
+    cover_id TEXT,
+    updated INTEGER NOT NULL
+  );
+  `,
 ];

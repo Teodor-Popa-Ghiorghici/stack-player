@@ -12,6 +12,9 @@ import { rebuildAggregates } from './write.js';
 import { editor } from './edits.js';
 import { toSlash, isUnder } from '../../shared/library-model/paths.js';
 import { playlistMethods } from './playlists/index.js';
+import { toolMethods } from './tools/index.js';
+import { tagMethods } from './tag-write/index.js';
+import { analysisMethods } from './analysis/index.js';
 import { loudnessMethods } from './scan-r128/index.js';
 
 /** @typedef {(event: 'changed' | 'scan' | 'playlists' | 'loudness', data: any) => void} Emit */
@@ -177,6 +180,12 @@ export function createLibraryService(o) {
     ...playlistMethods(db, { emit }),
     /* B12: loudness scan (r128Scan, r128Stop, r128Status, r128Write) */
     ...r128,
+    /* B26: duplicates, covers, liner notes, on this day */
+    ...toolMethods(db, { coverDir, emit }),
+    /* B26: the batch tag editor (real tags into FLAC and MP3, with undo); a scan reads them back */
+    ...tagMethods(db, { dir: o.dir, rescan: () => queueScan(rootList()) }),
+    /* B26: DR, loudness, true peak and the fake-lossless check, on the user's press */
+    ...analysisMethods(db, { dir: o.dir, ffmpeg: o.ffmpeg }),
     idle: () => running,
     async close() {
       stop = true;

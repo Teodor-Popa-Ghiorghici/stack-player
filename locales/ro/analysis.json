@@ -1,0 +1,16 @@
+{
+  "cmd": { "show": "Analiză: loudness, goniometru, spectrogramă", "album": "Analizează albumul redat (DR, loudness, verificare transcodare)" },
+  "title": "Analiză",
+  "waiting": "Aștept sunet…",
+  "read": "M {m} LUFS   S {s} LUFS   I {i} LUFS   LRA {lra} LU   TP {tp} dBTP   corelație {corr}",
+  "gonio": "Goniometru",
+  "spectrogram": "Spectrogramă",
+  "cutoff": "Tăiere pe la {hz} Hz",
+  "act": { "album": "Analizează albumul", "close": "Închide" },
+  "noAlbum": "Redă o piesă din biblioteca muzicală ca să-i analizezi albumul.",
+  "working": "Analizez…",
+  "album": "DR album {dr}",
+  "track": "{n}. DR {dr}   {lufs} LUFS   {tp} dBTP   tăiere {cut} Hz {flag}",
+  "trackFailed": "{n}. nu a putut fi citită",
+  "transcoded": "· posibil transcodată dintr-un fișier cu pierderi"
+}
