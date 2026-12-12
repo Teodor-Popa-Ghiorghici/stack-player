@@ -3,7 +3,6 @@
    Up/Down choose a line and Left/Right move it, a click on a line taps again from there,
    Preview lights the lines as they would play, Save writes the .lrc. */
 import { el, cmdButton } from '../library/dom.js';
-import { formatStamp } from '../../shared/lyrics/time.js';
 
 /** @typedef {import('./api.js').ToolsCtx} ToolsCtx */
 /**
@@ -88,7 +87,7 @@ export function drawTap(o) {
         txt.dir = 'auto';
         if (m.words() && l.words.length) for (const w of l.words) txt.appendChild(el('span', w.t === null ? 'w' : 'w on', `${w.text} `));
         else txt.textContent = l.text;
-        row.append(el('span', 'lt-tap-t', l.t === null ? t('lyricstools:tap.untimed') : formatStamp(Math.round(l.t * 1000))), txt);
+        row.append(el('span', 'lt-tap-t', l.t === null ? t('lyricstools:tap.untimed') : stamp(l.t)), txt);
         return row;
       }),
     );
@@ -109,3 +108,9 @@ const wants = (ev) => TAP_KEYS.has(ev.key) && !ev.ctrlKey && !ev.altKey && !ev.m
 /* the stamp is when the key went down, not when the handler got to run */
 /** @param {KeyboardEvent} ev */
 const keyArgs = (ev) => ({ key: ev.key, shift: ev.shiftKey, lag: Math.max(0, performance.now() - ev.timeStamp) });
+
+/** mm:ss.mmm, the same width on every line. @param {number} t seconds */
+const stamp = (t) => {
+  const ms = Math.round(t * 1000);
+  return `${String(Math.floor(ms / 60000)).padStart(2, '0')}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}.${String(ms % 1000).padStart(3, '0')}`;
+};

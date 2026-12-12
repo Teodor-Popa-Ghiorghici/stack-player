@@ -3,7 +3,7 @@
    user clock. LT_SHOTS=<dir> also saves screenshots of the review and the tap editor. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, existsSync } from 'node:fs';
+import { mkdtempSync, readFileSync, existsSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { launch, closeApp } from './helpers.mjs';
@@ -214,6 +214,29 @@ test('G5: an album gets synced lyrics end to end in under 5 minutes of simulated
     console.log(`G5 flow, simulated user time ${sim.toFixed(1)} s (limit 300 s):\n  ${log.join('\n  ')}`);
     assert.deepEqual(missing, { songs: 0, batches: 0 }, 'every song of the album has synced lyrics');
     assert.ok(sim < 300, `G5 took ${sim.toFixed(1)} s of simulated user time`);
+  } finally {
+    await closeApp(app);
+  }
+});
+
+test('import a folder of .lrc files: matched by name, saved beside the song', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'stack-lt-imp-'));
+  const [song] = album(dir, 1, 10);
+  const lrcDir = mkdtempSync(join(tmpdir(), 'stack-lt-lrcget-'));
+  writeFileSync(join(lrcDir, '01 Paper Lanterns.lrc'), '[ti:Paper Lanterns]\n[00:01.00]imported invented line\n[00:03.00]second\n');
+  writeFileSync(join(lrcDir, 'Somebody - Else.lrc'), '[00:01.00]no song for this\n');
+  const { app, page } = await launch();
+  try {
+    await prepare(page);
+    await run(page, 'e.queue.set([a], 0)', song);
+    assert.deepEqual(await run(page, 'h.run("lyricstools.import", a)', lrcDir), { files: 2, matched: 1 });
+    const h = await tools(page);
+    assert.equal(h.imports[0].by, 'name');
+    assert.equal(await page.locator('.lt-import .lt-song').count(), 1);
+    await page.locator('.lt-save').click();
+    await until(page, 'h.lyricsTools().written.length === 1');
+    assert.match(readFileSync(join(dir, '01 Paper Lanterns.lrc'), 'utf8'), /\[00:01\.00\]imported invented line/);
+    await until(page, 'h.lyrics().state === "synced" && h.lyrics().lines === 2');
   } finally {
     await closeApp(app);
   }
