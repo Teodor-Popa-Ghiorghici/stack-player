@@ -11,11 +11,11 @@ import { createEqStage } from './stage.js';
 /** @typedef {import('./model.js').Profile} Profile */
 
 /**
- * @param {{settings: import('../../../contracts/settings.js').Settings, t?: (k: string, p?: Record<string, unknown>) => string}} o
+ * @param {{settings: import('../../../contracts/settings.js').Settings, t?: (k: string, p?: Record<string, any>) => string}} o
  */
 export function createEq(o) {
   const s = o.settings;
-  const t = (/** @type {string} */ k, /** @type {Record<string, unknown>} */ p = {}) => (o.t ? o.t(`eq:${k}`, p) : k);
+  const t = (/** @type {string} */ k, /** @type {Record<string, any>} */ p = {}) => (o.t ? o.t(`eq:${k}`, p) : k);
   /** @type {import('../../../contracts/events.js').Bus<{changed: {why: string}}>} */
   const events = createBus();
   const now = { device: '', track: /** @type {import('../../../contracts/library.js').Track | null} */ (null), compare: false };

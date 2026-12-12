@@ -6,12 +6,13 @@ import { albumKey, genreKey, newId, dropProfile } from './pick.js';
 /**
  * @param {{commands: import('../../../contracts/commands.js').Commands, settings: import('../../../contracts/settings.js').Settings,
  *   eq: import('./index.js').Eq, say: (key: string, p?: Record<string, unknown>) => void,
- *   setKnobs: (gains: number[]) => void, openEditor: (what?: string) => void}} o
+ *   setKnobs: (gains: number[]) => void, openEditor: (what?: string) => void, t: (k: string) => string}} o
  */
 export function registerEqCommands(o) {
   const { settings: s, eq, say } = o;
   const reg = (/** @type {Omit<import('../../../contracts/commands.js').CommandSpec, 'labelKey'>} */ c) =>
     o.commands.register({ labelKey: `eq:cmd.${c.id.slice('eq.'.length)}`, icon: 'eq', ...c });
+  const nameOf = (/** @type {string} */ id) => (id ? profiles()[id]?.name || id : o.t('eq:profile.flat'));
   const profiles = () => /** @type {Record<string, any>} */ ({ ...s.get('eq.profiles') });
   /** The profile being edited: the one that plays now, made (as "Custom") when it is flat. */
   function editable() {
@@ -75,7 +76,7 @@ export function registerEqCommands(o) {
       const ids = ['', ...Object.keys(profiles())];
       const v = typeof id === 'string' && ids.includes(id) ? id : ids[(ids.indexOf(String(s.get('eq.profile'))) + 1) % ids.length];
       s.set('eq.profile', v);
-      say('eq:note.profile', { name: v ? profiles()[v].name || v : '' });
+      say('eq:note.profile', { name: nameOf(v) });
       return v;
     },
   });
@@ -128,7 +129,7 @@ export function registerEqCommands(o) {
   const pin = (map, key, note) => {
     const id = eq.active().id;
     s.set(`eq.${map}`, { ...s.get(`eq.${map}`), [key]: id });
-    say(note, { name: id ? profiles()[id]?.name || id : '' });
+    say(note, { name: nameOf(id) });
   };
   /** @param {'albums' | 'genres'} map @param {string} key */
   const unpin = (map, key) => {

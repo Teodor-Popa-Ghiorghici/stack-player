@@ -241,3 +241,9 @@ if (bridge.testMode) {
   /** @type {any} */ (globalThis).__stack.lyrics = lyricsArea.hook;
   /** @type {any} */ (globalThis).__stack.lyricsHold = (/** @type {number} */ ms) => lyricsArea.lyrics.hold(ms);
 }
+
+/* B17: the parametric EQ (profiles, AutoEq import, per device / album / genre, A/B, crossfeed,
+   swap, polarity). Mounted at load: the engine's output must open with the EQ stage in it. */
+import { mountEq } from './eq/index.js';
+const eqArea = mountEq({ commands, settings, i18n, engine, bridge, ready, face: () => stack?.face });
+if (bridge.testMode) /** @type {any} */ (globalThis).__stack.eq = eqArea;
