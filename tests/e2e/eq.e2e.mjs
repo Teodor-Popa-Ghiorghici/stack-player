@@ -17,7 +17,11 @@ const stage = async (/** @type {import('playwright').Page} */ page, /** @type {s
 test('EQ editor: AutoEq paste, handles, knobs, A/B, pins, restart', async () => {
   let { app, page, profile, consoleErrors } = await launch({ env: { STACK_AUDIO_SINK: 'none' } });
   try {
-    await page.keyboard.press('Control+Shift+E');
+    /* the keymap loads after ready (keys.json from disk): press until it answers */
+    for (let k = 0; k < 40 && !(await page.locator('.eq-ovl:not([hidden])').count()); k++) {
+      await page.keyboard.press('Control+Shift+E');
+      await page.waitForTimeout(250);
+    }
     await page.waitForSelector('.eq-ovl:not([hidden]) .eq-cv', { timeout: 10000 });
     await run(page, 'h.run("eq.editor", "import")');
     await page.fill('.eq-import input', 'Open back (AutoEq)');
