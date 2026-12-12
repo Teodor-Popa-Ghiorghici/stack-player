@@ -12,12 +12,13 @@ import { rebuildAggregates } from './write.js';
 import { editor } from './edits.js';
 import { toSlash, isUnder } from '../../shared/library-model/paths.js';
 import { playlistMethods } from './playlists/index.js';
+import { loudnessMethods } from './scan-r128/index.js';
 
-/** @typedef {(event: 'changed' | 'scan' | 'playlists', data: any) => void} Emit */
+/** @typedef {(event: 'changed' | 'scan' | 'playlists' | 'loudness', data: any) => void} Emit */
 
 /**
- * @param {{dir: string, emit?: Emit, workers?: number, watchDelay?: number, log?: (lvl: string, msg: string, data?: object) => void}} o
- *   dir holds library.db and covers/
+ * @param {{dir: string, emit?: Emit, workers?: number, watchDelay?: number, log?: (lvl: string, msg: string, data?: object) => void, ffmpeg?: string}} o
+ *   dir holds library.db and covers/; ffmpeg: the decoder for the loudness scan (B12)
  */
 export function createLibraryService(o) {
   mkdirSync(o.dir, { recursive: true });
@@ -37,6 +38,8 @@ export function createLibraryService(o) {
   const watcher = createWatcher((root) => void queueScan([root]), o.watchDelay);
   /* B10: info edits, labels, facets, file moves */
   const ed = editor(db, () => rootList());
+  /* B12: the background loudness scan waits for a library scan to finish */
+  const r128 = loudnessMethods(db, { ffmpeg: o.ffmpeg, emit: /** @type {any} */ (emit), log, busy: () => running });
   /* B10: albums and artists appear while a long scan runs, not only at its end */
   let lastAgg = Date.now();
   const onBatch = () => {
@@ -172,9 +175,12 @@ export function createLibraryService(o) {
     },
     /* B16: playlists, smart playlists, ratings in halves, the listening log, resume points */
     ...playlistMethods(db, { emit }),
+    /* B12: loudness scan (r128Scan, r128Stop, r128Status, r128Write) */
+    ...r128,
     idle: () => running,
     async close() {
       stop = true;
+      await r128.r128Close();
       watcher.close();
       await running.catch(() => {});
       await pool?.close();

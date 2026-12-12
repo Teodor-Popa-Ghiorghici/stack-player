@@ -1,0 +1,30 @@
+{
+  "cmd": {
+    "mode": "Următorul mod de volum",
+    "mode-off": "Volum egalizat: oprit",
+    "mode-track": "Volum egalizat: pe piesă",
+    "mode-album": "Volum egalizat: pe album",
+    "mode-auto": "Volum egalizat: automat (pe album când un album rulează în ordine)",
+    "limiter": "Pornește sau oprește limitatorul de ieșire",
+    "headroom": "Pornește sau oprește rezerva automată",
+    "prevent-clipping": "Pornește sau oprește prevenirea saturării",
+    "scan": "Măsoară acum volumul pieselor fără etichete",
+    "stop-scan": "Oprește măsurarea volumului",
+    "write-tags": "Scrie etichetele de volum în fișierele albumului curent"
+  },
+  "mode": {
+    "off": "oprit",
+    "track": "piesă",
+    "album": "album",
+    "auto": "automat"
+  },
+  "note": {
+    "mode": "Volum egalizat: {mode}",
+    "limiter": "Limitator {on, select, yes {pornit} other {oprit}}",
+    "headroom": "Rezervă automată {on, select, yes {pornită} other {oprită}}",
+    "prevent": "Prevenirea saturării {on, select, yes {pornită} other {oprită}}",
+    "scan": "Se măsoară volumul: {done} din {total}",
+    "scanned": "Volum măsurat pentru {total} piese",
+    "written": "Etichete de volum scrise în {written} fișiere; {skipped} sărite (deocamdată doar FLAC)"
+  }
+}

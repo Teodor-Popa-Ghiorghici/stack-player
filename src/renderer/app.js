@@ -228,6 +228,12 @@ const a11y = ready.then(async () => {
 a11y.catch((e) => bridge.log('error', `a11y: ${e?.stack || e}`));
 if (bridge.testMode) /** @type {any} */ (globalThis).__stack.a11y = a11y;
 
+/* B12: loudness (ReplayGain modes, headroom, the true-peak limiter, clip lamps, the
+   background loudness scan). Mounted at load: the engine's output must open with it. */
+import { mountLoudness } from './engine/loudness/index.js';
+const loudness = mountLoudness({ commands, settings, i18n, engine, bridge, ready, say: (k, p) => stack?.face.say(k, p) });
+if (bridge.testMode) /** @type {any} */ (globalThis).__stack.loudness = loudness;
+
 /* B13: the lyrics panel (layout panel 'lyrics', the Lyrics First preset) and its sources */
 import { mountLyrics } from './lyrics/index.js';
 const lyricsArea = mountLyrics({ bridge, engine, settings, commands, i18n, ready });

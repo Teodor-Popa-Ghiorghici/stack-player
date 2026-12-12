@@ -36,6 +36,7 @@ class Voice {
     this.owed = 0;
     this.tail = -1; /* smart: silent frames at the end, once known */
     this.started = false;
+    this.rg = this.rgTo = m.gain ?? 1; /* B12: ReplayGain, eased toward rgTo when it changes */
     if (this.port) {
       for (const d of m.pre || []) this.onPort(d);
       this.port.onmessage = (e) => this.onPort(e.data);
@@ -71,8 +72,9 @@ class Voice {
     }
     if (!this.buffered) return false;
     const c = this.chunks[0];
-    o[0] = c[this.off];
-    o[1] = this.ch > 1 ? c[this.off + 1] : o[0];
+    if (this.rg !== this.rgTo) this.rg = Math.abs(this.rgTo - this.rg) < 1e-6 ? this.rgTo : this.rg + (this.rgTo - this.rg) * 0.002;
+    o[0] = c[this.off] * this.rg;
+    o[1] = (this.ch > 1 ? c[this.off + 1] : c[this.off]) * this.rg;
     this.off += this.ch;
     if (this.off >= c.length) {
       this.chunks.shift();
@@ -141,10 +143,7 @@ class Player extends Base {
     this.fadeLen = 0;
     this.sinceReport = REPORT_FRAMES;
     this.wantSound = false;
-    this.a = [0, 0];
-    this.b = [0, 0];
-    this.prev = [0, 0];
-    this.cur = [0, 0];
+    this.a = [0, 0], this.b = [0, 0], this.prev = [0, 0], this.cur = [0, 0]; // prettier-ignore
     this.port.onmessage = (e) => this.onCmd(e.data);
   }
   /** @param {any} m */
@@ -181,6 +180,7 @@ class Player extends Base {
     else if (m.cmd === 'pause') this.playing = false;
     else if (m.cmd === 'speed') this.speed = m.value;
     else if (m.cmd === 'xfade') this.xfade = Math.max(0, Math.round(m.frames));
+    else if (m.cmd === 'gain') for (const x of [...this.voices, ...this.fading.map((f) => f.v)]) if (x.id === m.id) x.rgTo = m.value;
   }
   /** Takes voices out of the play order: a heard one fades out, a silent one just closes. @param {Voice[]} gone */
   retire(gone) {

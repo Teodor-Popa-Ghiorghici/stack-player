@@ -1,12 +1,14 @@
 /* L3 loudness, decode level: each loudness fixture decoded by the app measures within
    0.1 LU of its target and of the manifest, and the hot track keeps its +3 dBTP
-   intersample peaks. Engine ReplayGain modes, limiter and clip indicator: pending (B12). */
+   intersample peaks. Then (B12) ReplayGain modes, the limiter and the clip lamp through the
+   engine: suites/loudness-engine.mjs. */
 import { join } from 'node:path';
 import { renderSidecar } from '../render.mjs';
 import { integratedLufs } from '../lib/loudness.mjs';
 import { truePeakDb, peakDb } from '../lib/level.mjs';
+import { run as runEngine } from './loudness-engine.mjs';
 
-export const COLS = ['file', 'target', 'LUFS', 'peak dBFS', 'true peak dBTP', 'status'];
+export const COLS = ['file', 'target', 'LUFS', 'peak dBFS', 'true peak dBTP', 'case', 'dBTP out', 'detail', 'status'];
 
 /** @param {import('./index.mjs').SuiteCtx} ctx */
 export async function run(ctx) {
@@ -34,6 +36,6 @@ export async function run(ctx) {
     const tp = truePeakDb(r.channels);
     rows.push({ file, target: 'tp > +2.5', 'peak dBFS': peakDb(r.channels), 'true peak dBTP': tp, status: tp > 2.5 ? 'pass' : ctx.known(`loudness:${file}`, ['intersample peaks lost']) });
   }
-  rows.push({ file: 'ReplayGain modes off/track/album/auto, limiter, clip indicator', status: 'pending (B12)' });
+  rows.push(...(await runEngine(ctx)));
   return { cols: COLS, rows };
 }

@@ -4,7 +4,9 @@
 import { app, ipcMain, BrowserWindow } from 'electron';
 import { createLibraryHost } from '../../src/main/library/host.js';
 import { METHODS } from '../../src/main/library/methods.js';
-import { userData } from '../paths.js';
+import { userData, ROOT } from '../paths.js';
+import { existsSync } from 'node:fs';
+import { findFfmpeg } from '../../src/main/decode/args.js';
 import { log } from '../log.js';
 import { ORIGIN } from '../resolve.js';
 
@@ -15,7 +17,9 @@ const fromApp = (e) => !!e.senderFrame?.url.startsWith(ORIGIN + '/');
 const RENDERER_METHODS = new Set(METHODS.filter((m) => m !== 'coverFile'));
 
 export function registerLibraryIpc() {
-  const host = createLibraryHost({ dir: userData(), log: (lvl, msg, data) => log(lvl, 'library', msg, data) });
+  /* B12: the loudness scan decodes with the same FFmpeg as playback */
+  const ffmpeg = findFfmpeg({ env: process.env, platform: process.platform, arch: process.arch, resourcesPath: process.resourcesPath, packaged: app.isPackaged, root: ROOT, exists: existsSync }).bin;
+  const host = createLibraryHost({ dir: userData(), ffmpeg, log: (lvl, msg, data) => log(lvl, 'library', msg, data) });
   host.on((event, data) => {
     for (const w of BrowserWindow.getAllWindows()) if (!w.isDestroyed()) w.webContents.send('stack:library:event', event, data);
   });

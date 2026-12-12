@@ -55,6 +55,9 @@ export function createMeters(S, engine) {
     let b = drive(rmsR, S.vuR, S.vuRv); S.vuR = b[0]; S.vuRv = b[1];
     S.peakL = Math.max(S.peakL - dt * 0.22, S.vuL);
     S.peakR = Math.max(S.peakR - dt * 0.22, S.vuR);
+    /* B12: the output's clip and limiting lamps (after the limiter, which the analysers precede) */
+    const lm = /** @type {any} */ (engine).loudness?.meter();
+    S.clip = !!lm?.clip; S.limiting = !!lm?.limiting;
   }
   return { M, meters };
 }
