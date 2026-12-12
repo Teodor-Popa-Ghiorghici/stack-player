@@ -22,7 +22,7 @@ import { FACE_SLOTS, CHIN_BUTTONS } from './slots.js';
  * @typedef {{v: 1, id: string, root: LayoutNode, bars: Record<string, Bar>, buttons: Record<string, Button>}} LayoutDoc
  */
 
-export const PANELS = ['rack', 'transport', 'art', 'nowplaying', 'lyrics', 'queue', 'library', 'eq', 'meters', 'spectrum', 'waveform'];
+export const PANELS = ['rack', 'transport', 'art', 'nowplaying', 'lyrics', 'queue', 'library', 'eq', 'meters', 'spectrum', 'waveform', 'now-playing', 'visuals'];
 export const SHAPES = ['square', 'round', 'pill'];
 export const FILLS = ['metal', 'accent', 'glass', 'dark', 'danger'];
 export const TEXTURES = ['none', 'brushed', 'grain', 'lines'];

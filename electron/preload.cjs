@@ -94,6 +94,37 @@ contextBridge.exposeInMainWorld(
       find: (track) => ipcRenderer.invoke('stack:lyrics:find', track),
       offset: (p) => ipcRenderer.invoke('stack:lyrics:offset', p),
     }),
+    /* B21: the mini player. The main window opens it and pushes state; the mini window
+       gets the state and sends back a few command ids (main checks who sends what) */
+    mini: Object.freeze({
+      open: (o) => ipcRenderer.invoke('stack:mini:open', o),
+      close: () => ipcRenderer.send('stack:mini:close'),
+      set: (o) => ipcRenderer.send('stack:mini:set', o),
+      push: (s) => ipcRenderer.send('stack:mini:push', s),
+      showMain: () => ipcRenderer.send('stack:mini:show-main'),
+      onCommand: (fn) => {
+        const h = (_e, id) => fn(String(id));
+        ipcRenderer.on('stack:mini:command', h);
+        return () => ipcRenderer.off('stack:mini:command', h);
+      },
+      onClosed: (fn) => {
+        const h = () => fn();
+        ipcRenderer.on('stack:mini:closed', h);
+        return () => ipcRenderer.off('stack:mini:closed', h);
+      },
+      onWant: (fn) => {
+        const h = () => fn();
+        ipcRenderer.on('stack:mini:want', h);
+        return () => ipcRenderer.off('stack:mini:want', h);
+      },
+      onState: (fn) => {
+        const h = (_e, s) => fn(s);
+        ipcRenderer.on('stack:mini:state', h);
+        return () => ipcRenderer.off('stack:mini:state', h);
+      },
+      ready: () => ipcRenderer.send('stack:mini:ready'),
+      command: (id) => ipcRenderer.send('stack:mini:command', String(id)),
+    }),
   }),
 );
 ipcRenderer.on('stack:decode:port', (e, msg) => {

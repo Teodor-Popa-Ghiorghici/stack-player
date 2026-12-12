@@ -30,7 +30,8 @@
     "turntable": "Aranjament: Pick-up",
     "cassette-deck": "Aranjament: Casetofon",
     "pocket": "Aranjament: De buzunar",
-    "big-screen": "Aranjament: Ecran mare"
+    "big-screen": "Aranjament: Ecran mare",
+    "now-playing": "Aranjament: Acum se aude"
   },
   "preset": {
     "hifi-rack": "Rack Hi-Fi",
@@ -40,7 +41,8 @@
     "turntable": "Pick-up",
     "cassette-deck": "Casetofon",
     "pocket": "De buzunar",
-    "big-screen": "Ecran mare"
+    "big-screen": "Ecran mare",
+    "now-playing": "Acum se aude"
   },
   "panel": {
     "rack": "Rack",
@@ -53,7 +55,9 @@
     "eq": "Egalizator",
     "meters": "Indicatoare",
     "spectrum": "Spectru",
-    "waveform": "Poziție"
+    "waveform": "Poziție",
+    "now-playing": "Acum se aude (mare)",
+    "visuals": "Vizualizări"
   },
   "wrench": {
     "label": "ARANJARE",
