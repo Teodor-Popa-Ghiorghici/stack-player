@@ -18,6 +18,7 @@
  * @property {{open: () => Promise<string | null>, save: (kind: 'playlist' | 'listens', name: string) => Promise<string | null>}} [playlists]  B16: file pickers
  * @property {{load: () => Promise<unknown>, save: (all: unknown) => Promise<void>}} [layout]  B19: layout.json
  * @property {{zoom: (factor: number) => void}} [a11y]  B22: the UI scale
+ * @property {{find: (track: {path: string, artist?: string, title?: string, duration?: number}) => Promise<import('../main/lyrics/find.js').Found>, offset: (p: {path: string, file?: string, ms: number}) => Promise<void>}} [lyrics]  B13
  */
 
 /**

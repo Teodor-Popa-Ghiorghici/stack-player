@@ -233,3 +233,11 @@ if (bridge.testMode) /** @type {any} */ (globalThis).__stack.a11y = a11y;
 import { mountLoudness } from './engine/loudness/index.js';
 const loudness = mountLoudness({ commands, settings, i18n, engine, bridge, ready, say: (k, p) => stack?.face.say(k, p) });
 if (bridge.testMode) /** @type {any} */ (globalThis).__stack.loudness = loudness;
+
+/* B13: the lyrics panel (layout panel 'lyrics', the Lyrics First preset) and its sources */
+import { mountLyrics } from './lyrics/index.js';
+const lyricsArea = mountLyrics({ bridge, engine, settings, commands, i18n, ready });
+if (bridge.testMode) {
+  /** @type {any} */ (globalThis).__stack.lyrics = lyricsArea.hook;
+  /** @type {any} */ (globalThis).__stack.lyricsHold = (/** @type {number} */ ms) => lyricsArea.lyrics.hold(ms);
+}

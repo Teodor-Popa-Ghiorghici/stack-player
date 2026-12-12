@@ -1,0 +1,40 @@
+{
+  "title": "Versuri",
+  "state": {
+    "synced": "Sincronizate",
+    "unsynced": "Nesincronizate",
+    "loading": "Se încarcă",
+    "none": "Fără versuri"
+  },
+  "empty": {
+    "none": "Melodia nu are încă versuri. Pune lângă ea un fișier .lrc cu același nume.",
+    "idle": "Versurile apar aici când cântă o melodie.",
+    "loading": "Caut versurile…"
+  },
+  "now": "Înapoi la acum",
+  "gap": "Instrumental",
+  "offset": {
+    "label": "Decalaj",
+    "value": "{sign}{s, number, ::.00} s",
+    "hint": "Pozitiv arată versurile mai devreme"
+  },
+  "source": {
+    "embedded-synced": "Din fișierul audio",
+    "sidecar": "Din fișierul .lrc de lângă melodie",
+    "store": "Din dosarul de versuri al aplicației",
+    "embedded": "Din fișierul audio (text simplu)"
+  },
+  "cmd": {
+    "show": "Arată versurile",
+    "seek-line": "Redă de la acest vers",
+    "back": "Versuri: înapoi la acum",
+    "scroll": "Derulează versurile",
+    "offset": "Setează decalajul versurilor",
+    "sooner": "Versuri mai devreme (0,1 s)",
+    "later": "Versuri mai târziu (0,1 s)",
+    "translation": "Versuri: arată traducerile",
+    "estimate": "Versuri: urmărește versurile simple",
+    "reload": "Versuri: caută din nou"
+  },
+  "translation": "Traducere"
+}

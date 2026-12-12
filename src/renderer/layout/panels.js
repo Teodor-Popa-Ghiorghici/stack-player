@@ -58,7 +58,8 @@ export function registerBuiltInPanels(o) {
     };
   });
   registerPanel('queue', () => queuePanel(o));
-  registerPanel('lyrics', () => notePanel(o.t('layout:lyrics.none')));
+  /* B13 registers the real lyrics panel first; this note stays for a build without it */
+  if (!REGISTRY.has('lyrics')) registerPanel('lyrics', () => notePanel(o.t('layout:lyrics.none')));
 }
 
 /** A panel that only says something. @param {string} words @returns {PanelComponent} */
