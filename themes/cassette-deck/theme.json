@@ -5,6 +5,7 @@
   "author": "The Stack",
   "description": "Silver plastic, carbon trim, orange and teal meters.",
   "albumColour": "off",
+  "disc": "cassette",
   "tokens": {
     "face.black": "#111214",
     "face.case": "#2a2c30",

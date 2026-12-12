@@ -30,7 +30,8 @@
     "turntable": "Layout: Turntable",
     "cassette-deck": "Layout: Cassette Deck",
     "pocket": "Layout: Pocket",
-    "big-screen": "Layout: Big Screen"
+    "big-screen": "Layout: Big Screen",
+    "now-playing": "Layout: Now Playing"
   },
   "preset": {
     "hifi-rack": "Hi-Fi Rack",
@@ -40,7 +41,8 @@
     "turntable": "Turntable",
     "cassette-deck": "Cassette Deck",
     "pocket": "Pocket",
-    "big-screen": "Big Screen"
+    "big-screen": "Big Screen",
+    "now-playing": "Now Playing"
   },
   "panel": {
     "rack": "Rack",
@@ -53,7 +55,9 @@
     "eq": "Equaliser",
     "meters": "Meters",
     "spectrum": "Spectrum",
-    "waveform": "Position"
+    "waveform": "Position",
+    "now-playing": "Now playing (big)",
+    "visuals": "Visuals"
   },
   "wrench": {
     "label": "LAYOUT",

@@ -242,6 +242,29 @@ if (bridge.testMode) {
   /** @type {any} */ (globalThis).__stack.lyricsHold = (/** @type {number} */ ms) => lyricsArea.lyrics.hold(ms);
 }
 
+/* B21: Now Playing (layout panel 'now-playing', Theater, disc styles), the visuals (panel
+   'visuals') and the mini player's window. Registered at load, before the layout's first
+   render; the disc follows the worn theme's `disc` unless the listener chose one. */
+import { createArt } from './nowplaying/art.js';
+import { mountVisuals } from './visuals/index.js';
+import { mountNowPlaying } from './nowplaying/index.js';
+import { mountMiniLink } from './mini/link.js';
+void i18n.load(['nowplaying']);
+const npArt = createArt({ engine, face: () => stack?.face, library: () => lib.current });
+const npInks = () => /** @type {Record<string, string>} */ (stack?.face?.P || {});
+/** @type {string | undefined} */
+let npThemeDisc;
+theme.then((th) => {
+  const read = () => { npThemeDisc = th?.current()?.theme?.disc; nowPlaying.theater.refresh(); };
+  settings.subscribe('theme', () => setTimeout(read, 0));
+  read();
+}).catch(() => {});
+const visuals = mountVisuals({ commands, settings, i18n, engine, inks: npInks, art: npArt.get, onArt: (f) => void npArt.on(f) });
+const nowPlaying = mountNowPlaying({ commands, settings, i18n, engine, art: npArt, inks: npInks, themeDisc: () => npThemeDisc, visual: visuals.create });
+const mini = mountMiniLink({ bridge, commands, settings, i18n, engine, lyrics: () => lyricsArea.lyrics, face: () => stack?.face, art: npArt });
+if (bridge.testMode)
+  /** @type {any} */ (globalThis).__stack.nowplaying = () => ({ ...nowPlaying.hook(), visuals: visuals.hook(), mini: mini.hook(), themeDisc: npThemeDisc });
+
 /* B17: the parametric EQ (profiles, AutoEq import, per device / album / genre, A/B, crossfeed,
    swap, polarity). Mounted at load: the engine's output must open with the EQ stage in it. */
 import { mountEq } from './eq/index.js';

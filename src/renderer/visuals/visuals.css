@@ -1,0 +1,3 @@
+/* Visuals (B21): the canvas fills its box; the box fills its panel or Theater. */
+.vis { position: absolute; inset: 0; overflow: hidden; background: var(--ui-chrome, #0a0a0c); cursor: pointer; }
+.vis-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }

@@ -4,6 +4,7 @@
    own message, wherever it appears, so a downloaded theme can never reach the network
    or run code. Errors are {code, path, params}; theme:error.<code> words them. */
 import { BY_NAME, ALBUM_MODES, SURFACES, PATTERNS, BLENDS } from './tokens.js';
+import { DISCS } from '../nowplaying/disc.js';
 
 export const FORMAT = 'stacktheme/1';
 export const LIMITS = { json: 64 * 1024, text: 80, stops: 8, depth: 6 };
@@ -18,6 +19,7 @@ export const LIMITS = { json: 64 * 1024, text: 80, stops: 8, depth: 6 };
  * @property {string} [author]
  * @property {string} [description]
  * @property {string} [albumColour]
+ * @property {string} [disc]  B21: the disc under the art in Now Playing ('cd', 'vinyl', 'cassette', 'none')
  * @property {Record<string, string | number>} [tokens]
  * @property {Record<string, Texture>} [textures]
  */
@@ -52,13 +54,14 @@ export function validateTheme(input, o = {}) {
   if (errors.length) return fail(errors);
   if (!isObj(v)) return fail([{ code: 'not-object', path: '' }]);
   const t = /** @type {Record<string, any>} */ (v);
-  only(t, ['format', 'id', 'name', 'author', 'description', 'albumColour', 'tokens', 'textures'], '', errors);
+  only(t, ['format', 'id', 'name', 'author', 'description', 'albumColour', 'tokens', 'textures', 'disc'], '', errors);
   if (t.format !== FORMAT) errors.push({ code: 'format', path: 'format', params: { want: FORMAT } });
   if (typeof t.id !== 'string' || !ID.test(t.id)) errors.push({ code: 'id', path: 'id' });
   text(t.name, 'name', true, errors);
   text(t.author, 'author', false, errors);
   text(t.description, 'description', false, errors);
   if (t.albumColour !== undefined) oneOf(t.albumColour, ALBUM_MODES, 'albumColour', errors);
+  if (t.disc !== undefined) oneOf(t.disc, [...DISCS], 'disc', errors);
   if (t.tokens !== undefined) {
     if (!isObj(t.tokens)) errors.push({ code: 'type', path: 'tokens', params: { want: 'object' } });
     else for (const [k, val] of Object.entries(t.tokens)) token(k, val, errors);
