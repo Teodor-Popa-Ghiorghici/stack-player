@@ -47,7 +47,7 @@ export function createCard(o) {
   cv.addEventListener('click', () => void commands.run('nowplaying.disc-next').catch(() => {}));
 
   const g = /** @type {CanvasRenderingContext2D} */ (cv.getContext('2d'));
-  let size = 0, raf = 0, onScreen = false, frames = 0, lastReduced = 0;
+  let size = 0, raf = 0, onScreen = false, frames = 0;
   /** @type {any} */ let lyrPanel = null;
   /** @type {any} */ let qPanel = null;
   const offs = /** @type {Array<() => void>} */ ([]);
@@ -63,14 +63,17 @@ export function createCard(o) {
     frames++;
   }
   const spins = () => onScreen && document.visibilityState === 'visible' && engine.state() === 'playing' && disc() !== 'none';
-  function loop(/** @type {number} */ now) {
+  /** @type {ReturnType<typeof setTimeout> | 0} */
+  let wait = 0;
+  function loop() {
     raf = 0;
-    if (!spins()) return draw();
+    draw();
+    if (!spins()) return;
     /* reduced motion: the disc holds still; the tonearm and reels still follow, once a second */
-    if (!reduced() || now - lastReduced > 1000) { lastReduced = now; draw(); }
-    raf = requestAnimationFrame(loop);
+    if (reduced()) wait = setTimeout(() => ((wait = 0), kick()), 1000);
+    else raf = requestAnimationFrame(loop);
   }
-  const kick = () => { if (!raf) raf = requestAnimationFrame(loop); };
+  const kick = () => { if (!raf && !wait) raf = requestAnimationFrame(loop); };
 
   function text() {
     const cur = engine.current();
@@ -133,10 +136,11 @@ export function createCard(o) {
     refresh,
     resize: place,
     frames: () => frames,
-    spinning: () => !!raf && spins(),
+    spinning: () => !!(raf || wait) && spins(),
     disc,
     dispose() {
       cancelAnimationFrame(raf); raf = 0;
+      clearTimeout(wait); wait = 0;
       offs.splice(0).forEach((f) => f());
       lyrPanel?.dispose(); qPanel?.dispose(); lyrPanel = qPanel = null;
       root.remove();

@@ -35,7 +35,11 @@ export function createTheater(o) {
     cur = { box, card, vis, prevFocus: document.activeElement };
     /** @type {HTMLElement | null} */ (box.querySelector('.np-thbtn'))?.focus();
     if (o.settings.get('nowplaying.theaterFullscreen') && !document.fullscreenElement)
-      document.documentElement.requestFullscreen?.().catch(() => {});
+      document.documentElement.requestFullscreen?.().then(() => {
+        /* Escape in full screen is Chromium's: it leaves full screen, and Theater with it */
+        const left = () => { if (!document.fullscreenElement) { document.removeEventListener('fullscreenchange', left); close(); } };
+        document.addEventListener('fullscreenchange', left);
+      }).catch(() => {});
   }
   function close() {
     if (!cur) return;
@@ -47,7 +51,6 @@ export function createTheater(o) {
     if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
     /** @type {HTMLElement | null} */ (c.prevFocus)?.focus?.();
   }
-  /* the window left full screen by itself (F11, the system): Theater stays, in the window */
   return {
     open, close,
     toggle: () => (cur ? close() : open()),

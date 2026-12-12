@@ -99,7 +99,7 @@ export function mountMiniLink(o) {
     b.onClosed(() => { open = false; pace(); });
     b.onWant(() => { lastArt = ''; push(); });
     b.onCommand((id) => { if (ALLOWED.has(id)) void commands.run(route(id)).catch(() => {}); });
-    engine.events.on('track', () => (o.art.refresh(), push()));
+    engine.events.on('track', push);
     engine.events.on('state', () => (push(), pace()));
     engine.events.on('seeked', push);
     o.art.on(() => { lastArt = ''; push(); });

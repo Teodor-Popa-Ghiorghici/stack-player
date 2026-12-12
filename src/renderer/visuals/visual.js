@@ -2,7 +2,7 @@
    engine's analyser. Frames run only while it is on screen, the window is shown, music
    plays and the listener has not paused it (src/shared/visuals/styles.js); otherwise it
    holds one still frame and costs nothing. Reduced motion draws a few frames a second. */
-import { bandEdges, readBands, holdPeaks, energy, styleOf, shouldAnimate, frameDue, createFpsMeter, heatTable } from '../../shared/visuals/index.js';
+import { bandEdges, readBands, holdPeaks, energy, styleOf, shouldAnimate, frameDue, createFpsMeter, heatTable, REDUCED_FPS } from '../../shared/visuals/index.js';
 import { mirrored, bargraph, scope, circular } from './draw_a.js';
 import { createSpectrogram, particles, artBars } from './draw_b.js';
 import { createParticles, PARTICLE_COUNT } from './particles_n.js';
@@ -81,16 +81,20 @@ export function createVisual(o) {
     o.onFrame?.({ frames: drawn });
   }
 
+  /** @type {ReturnType<typeof setTimeout> | 0} */
+  let wait = 0;
   function loop(/** @type {number} */ now) {
     raf = 0;
     if (!live()) { last = 0; meter.reset(); return; }
     if (frameDue(now, last, reduced())) frame(now, true);
-    raf = requestAnimationFrame(loop);
+    /* reduced motion sleeps between its few frames instead of waking every display frame */
+    if (reduced()) wait = setTimeout(() => ((wait = 0), kick()), 1000 / REDUCED_FPS);
+    else raf = requestAnimationFrame(loop);
   }
   /** Something changed: start the frames if they may run, else draw one still frame. */
   function kick() {
     if (!host) return;
-    if (live()) { if (!raf) raf = requestAnimationFrame(loop); }
+    if (live()) { if (!raf && !wait) raf = requestAnimationFrame(loop); }
     else if (onScreen) frame(performance.now(), false);
   }
   function size() {
@@ -124,12 +128,13 @@ export function createVisual(o) {
     kick,
     dispose() {
       cancelAnimationFrame(raf); raf = 0;
+      clearTimeout(wait); wait = 0;
       io?.disconnect(); ro?.disconnect();
       offs.splice(0).forEach((f) => f());
       cv.remove();
       host = null;
     },
-    stats: () => ({ frames: drawn, fps: meter.fps(), running: !!raf, w, h, style: styleOf(o.style()) }),
+    stats: () => ({ frames: drawn, fps: meter.fps(), running: !!(raf || wait), w, h, style: styleOf(o.style()) }),
   };
 }
 
