@@ -271,6 +271,11 @@ import { mountEq } from './eq/index.js';
 const eqArea = mountEq({ commands, settings, i18n, engine, bridge, ready, face: () => stack?.face });
 if (bridge.testMode) /** @type {any} */ (globalThis).__stack.eq = eqArea;
 
+/* B15: lyrics tools (Get lyrics with an AI, .lrc folder import, tap-to-sync) */
+import { mountLyricsTools } from './lyrics-tools/index.js';
+const lyricsTools = mountLyricsTools({ commands, settings, i18n, engine, bridge, library: () => lib.current, ui: () => stack?.lib.L ?? null, lyricsNow: () => lyricsArea.lyrics.get() });
+if (bridge.testMode) /** @type {any} */ (globalThis).__stack.lyricsTools = lyricsTools.hook;
+
 /* B26: library tools (duplicate finder, cover art manager, liner notes, on this day) */
 import { mountLibraryTools } from './library-tools/index.js';
 const libraryTools = mountLibraryTools({ commands, settings, i18n, engine, bridge, ready, say: (k, p) => stack?.face.say(k, p) });
