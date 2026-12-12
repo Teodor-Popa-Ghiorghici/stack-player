@@ -17,6 +17,7 @@ import lyricstools from './lyricstools.js';
 import playback from './playback.js';
 import output from './output.js';
 import looks from './looks.js';
+import fun from './fun.js';
 
 /** @type {import('../migrate.js').AreaSchema[]} */
-export const SCHEMAS = [app, face, keys, palette, library, engine, labels, theme, playlists, a11y, loudness, lyrics, nowplaying, eq, lyricstools, playback, output, looks];
+export const SCHEMAS = [app, face, keys, palette, library, engine, labels, theme, playlists, a11y, loudness, lyrics, nowplaying, eq, lyricstools, playback, output, looks, fun];

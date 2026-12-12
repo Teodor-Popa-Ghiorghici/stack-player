@@ -1,0 +1,26 @@
+{
+  "cmd": {
+    "big-screen": "Ecran mare (mașină, din capătul camerei)",
+    "sounds": "Sunete de interfață",
+    "shelf": "Raftul magazinului de discuri"
+  },
+  "big": {
+    "title": "Ecran mare",
+    "nothing": "Nu cântă nimic",
+    "play": "Redă",
+    "pause": "Pauză",
+    "prev": "Anterioara",
+    "next": "Următoarea",
+    "close": "Ieși din ecranul mare"
+  },
+  "shelf": {
+    "title": "Magazin de discuri",
+    "side": "Magazin de discuri",
+    "empty": "Încă nu sunt albume.",
+    "spine": "{artist} · {title}"
+  },
+  "games": {
+    "disc": "Disc de joc {n}",
+    "found": "AI GĂSIT DISCURILE DE JOC"
+  }
+}

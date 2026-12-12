@@ -3,6 +3,7 @@
 import { mountTagEditor } from './tag-edit/index.js';
 import { mountAnalysis } from './analysis/index.js';
 import { mountLooks } from './looks/index.js';
+import { mountFun } from './fun/index.js';
 
 /**
  * @param {{commands: any, settings: any, i18n: any, engine: any, bridge: any, theme: any, ready: Promise<unknown>,
@@ -20,6 +21,8 @@ export function mountMore(o) {
   hooks.analysis = mountAnalysis({ commands, i18n, engine, bridge, settings, inks: () => /** @type {Record<string, string>} */ (o.stack()?.face?.P || {}) }).hook;
   /* B26: looks (theme schedule and album rules, birthday, fonts per role, community folder, .wsz) */
   hooks.looks = mountLooks({ commands, settings, i18n, engine, bridge, theme, say }).hook;
+  /* B26: fun (interface sounds, big-screen mode, the record shop shelf, the game discs) */
+  hooks.fun = mountFun({ commands, settings, i18n, engine, testMode: bridge.testMode, library: o.library, bridge, say }).hook;
 
   if (bridge.testMode) Object.assign(/** @type {any} */ (globalThis).__stack, hooks);
 }

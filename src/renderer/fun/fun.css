@@ -1,0 +1,20 @@
+/* B26 fun: big-screen mode, the record shop shelf */
+.fn-big { position: fixed; inset: 0; z-index: 70; background: var(--ui-bg, #000); color: var(--ui-text-bright, #e8ecf2);
+  display: grid; grid-template-rows: 1fr auto auto auto 1.2fr; justify-items: center; align-items: center; gap: 2vh;
+  font-family: var(--font-overlay, system-ui, sans-serif); text-align: center; padding: 4vh 4vw; }
+.fn-big-title { grid-row: 2; font-size: clamp(32px, 8vw, 120px); line-height: 1.05; max-width: 92vw; overflow-wrap: anywhere; }
+.fn-big-sub { grid-row: 3; font-size: clamp(18px, 3.5vw, 52px); color: var(--ui-text, #b4b9c4); }
+.fn-big-time { grid-row: 4; font-size: clamp(18px, 3vw, 44px); color: var(--ui-accent, #ffb43c); font-variant-numeric: tabular-nums; }
+.fn-big-row { grid-row: 5; display: flex; gap: 4vw; align-self: start; }
+.fn-big-btn { width: clamp(90px, 16vw, 220px); aspect-ratio: 1; border-radius: 50%; font-size: clamp(36px, 7vw, 100px);
+  background: var(--ui-surface-raised, #2a2c33); color: inherit; border: 2px solid var(--ui-border, #4a4d56); cursor: pointer; }
+.fn-big-btn.on { background: var(--ui-accent, #ffb43c); color: var(--ui-on-accent, #000); }
+.fn-big-x { position: absolute; top: 2vh; right: 2vw; font-size: 32px; background: none; color: inherit; border: 0; cursor: pointer; }
+.fn-shop { padding: 18px 16px 30px; overflow: auto; height: 100%; box-sizing: border-box; perspective: 900px; }
+.fn-shelf { display: flex; align-items: flex-end; gap: 2px; height: 230px; padding: 0 10px; margin-bottom: 26px;
+  border-bottom: 14px solid #5a3a22; box-shadow: 0 10px 14px -8px rgb(0 0 0 / 70%); transform-style: preserve-3d; }
+.fn-shop button.fn-spine { width: calc(var(--w) * 1px); height: 200px; padding: 8px 0; border: 0; border-radius: 2px 2px 0 0; cursor: pointer;
+  background: linear-gradient(90deg, hsl(var(--hue) 45% 22%), hsl(var(--hue) 55% 38%) 45%, hsl(var(--hue) 45% 24%));
+  color: hsl(var(--hue) 30% 92%); writing-mode: vertical-rl; transform: rotate(180deg) translateZ(0); font: 13px/1 var(--font-overlay, system-ui);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: transform 140ms ease-out, filter 140ms; }
+.fn-shop button.fn-spine:hover, .fn-shop button.fn-spine:focus-visible { transform: rotate(180deg) translateY(22px) translateZ(30px); filter: brightness(1.25); }
