@@ -38,12 +38,20 @@ export async function createOutput(o) {
   const chain = createChain(ctx);
   if (o.eq) await o.eq(ctx, chain);
   const st = o.stage ? await o.stage(ctx, chain) : { input: chain.input, output: chain.out };
-  /* B26: speed with pitch kept, between the player and the chain (a copy at ratio 1) */
+  /* B26: speed with pitch kept. The pitch node is wired in only while it shifts; otherwise
+     the player feeds the chain directly, so normal playback costs nothing extra. */
   await ctx.audioWorklet.addModule(new URL('./pitch/pitch-worklet.js', import.meta.url).href);
   const pitch = new AudioWorkletNode(ctx, 'stack-pitch', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2] });
-  node.connect(pitch);
-  pitch.connect(st.input);
-  attachPitch(pitch.port);
+  node.connect(st.input);
+  let via = false;
+  const wire = (/** @type {boolean} */ on) => {
+    if (on === via) return;
+    via = on;
+    node.disconnect();
+    if (on) node.connect(pitch), pitch.connect(st.input);
+    else pitch.disconnect(), node.connect(st.input);
+  };
+  attachPitch(pitch.port, wire);
   await insertTap(ctx, st.output, ctx.destination, o.testMode);
   return {
     ctx,
