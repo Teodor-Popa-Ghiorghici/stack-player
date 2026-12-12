@@ -15,6 +15,7 @@ import { registerLyricsIpc } from './lyrics.js';
 import { registerMiniIpc } from './mini.js';
 import { registerLyricsToolsIpc } from './lyricstools.js';
 import { registerOutputIpc } from './output.js';
+import { registerLooksIpc } from './looks.js';
 
 export function registerIpc() {
   registerAppIpc();
@@ -33,4 +34,5 @@ export function registerIpc() {
   registerMiniIpc();
   registerLyricsToolsIpc();
   registerOutputIpc();
+  registerLooksIpc();
 }

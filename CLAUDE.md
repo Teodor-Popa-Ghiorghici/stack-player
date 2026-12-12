@@ -90,3 +90,6 @@ renderer console and uncaught errors are forwarded with `src: "renderer"`.
    suites before finishing.
 4. Finish with `docs/handoff/<prompt-id>.md` (40 lines max) and your area's README.md; mark
    the PR ready only when every acceptance item has evidence. PRs merge only on Teo's yes.
+
+Note (B26): `src/renderer/app.js` is at its 300-line budget; new areas mount in `src/renderer/app2.js`
+(`mountMore`), one block each, added at the end.

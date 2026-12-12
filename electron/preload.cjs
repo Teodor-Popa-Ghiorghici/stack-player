@@ -149,6 +149,17 @@ contextBridge.exposeInMainWorld(
         return () => ipcRenderer.off('stack:output:event', h);
       },
     }),
+    /* B26: the community themes folder (watched) and classic .wsz skins (colours only) */
+    looks: Object.freeze({
+      community: () => ipcRenderer.invoke('stack:looks:community'),
+      wszDialog: (label) => ipcRenderer.invoke('stack:looks:wsz-dialog', String(label || '')),
+      wszBytes: (bytes, name) => ipcRenderer.invoke('stack:looks:wsz-bytes', bytes, String(name || '')),
+      onFound: (fn) => {
+        const h = (_e, v) => fn(v);
+        ipcRenderer.on('stack:looks:found', h);
+        return () => ipcRenderer.off('stack:looks:found', h);
+      },
+    }),
   }),
 );
 ipcRenderer.on('stack:decode:port', (e, msg) => {

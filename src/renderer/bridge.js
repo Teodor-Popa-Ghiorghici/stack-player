@@ -22,6 +22,7 @@
  * @property {import('./mini/link.js').MiniBridge & {onState: (fn: (s: any) => void) => () => void, onShown: (fn: (v: boolean) => void) => () => void, ready: () => void, command: (id: string) => void}} [mini]  B21: the mini player
  * @property {import('./lyrics-tools/api.js').LyricsToolsBridge} [lyricstools]  B15: save, .lrc import, synced check, clipboard
  * @property {import('./engine/native/voices.js').OutputBridge} [output]  B20: native output (stack-out)
+ * @property {import('./looks/index.js').LooksBridge} [looks]  B26: community themes folder, .wsz skins
  */
 
 /**
