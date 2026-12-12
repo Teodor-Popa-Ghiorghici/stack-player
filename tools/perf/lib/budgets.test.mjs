@@ -9,6 +9,7 @@ import {
   median,
   wavChannel0,
   BUDGETS,
+  limitOf,
 } from './budgets.mjs';
 
 test('budget table: pass, miss and not measured', () => {
@@ -27,13 +28,15 @@ test('budget table: pass, miss and not measured', () => {
     seekToAudio: 'n/a',
     search: 'n/a',
     scrollFps: 'pass',
+    importTime: 'n/a',
     idleCpu: 'miss',
+    playCpu: 'n/a',
     memory: 'n/a',
   });
   const t = renderTable(rows);
-  assert.match(t, /\| Cold start to ready \| 812 ms \| <= 1000 ms \| pass \|/);
-  assert.match(t, /\| Idle CPU \(paused\) \| 2.5 % \| <= 1 % \| miss \|/);
-  assert.match(t, /\| Search latency \| - \| <= 50 ms \| n\/a \| no search command yet/);
+  assert.match(t, /\| Cold start to ready \| 812 ms \| <= 1000 ms \| > 1200 ms \| pass \|/);
+  assert.match(t, /\| Idle CPU \(paused, worst screen\) \| 2.5 % \| <= 1 % \| > 1.2 % \| miss \|/);
+  assert.match(t, /\| n\/a \| no search command yet/);
 });
 
 test('audio maths: first sound and gaps', () => {
@@ -84,4 +87,16 @@ test('reads float and 16-bit WAV channel 0', () => {
   assert.deepEqual([...f.samples], [0, 0.25, -0.5]);
   assert.deepEqual([...wavChannel0(wav(1, 16, [0, 0.5])).samples], [0, 0.5]);
   assert.throws(() => wavChannel0(new Uint8Array(12)), /data chunk/);
+});
+
+test('tolerance: over the budget but inside 20 % is tolerated, past it is a miss', () => {
+  const st = (/** @type {string} */ id, /** @type {number} */ value) =>
+    evaluate({ [id]: { value } }).find((r) => r.id === id)?.status;
+  assert.equal(st('coldStart', 1000), 'pass');
+  assert.equal(st('coldStart', 1190), 'tolerated');
+  assert.equal(st('coldStart', 1210), 'miss');
+  /* higher is better: 58 fps budget, fails below 58 / 1.2 */
+  assert.equal(st('scrollFps', 50), 'tolerated');
+  assert.equal(st('scrollFps', 47), 'miss');
+  assert.equal(limitOf(/** @type {any} */ (BUDGETS.find((b) => b.id === 'memory'))), 360);
 });

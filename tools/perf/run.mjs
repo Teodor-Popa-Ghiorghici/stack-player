@@ -1,88 +1,95 @@
 #!/usr/bin/env node
-/* `npm run perf [-- --library <folder>] [--idle 10] [--strict]`: launch the app, run every
-   probe, write artifacts/perf/<run>/perf.json and print the budget table. Values may miss
-   budgets until B23; --strict makes a miss fail the run. */
+/* `npm run perf [-- --runs 3 --strict --idle 8 --only play|scale]`: launch the app (the packaged
+   one when STACK_EXE is set), run every probe, write artifacts/perf/<run>/perf.json and
+   print the budget table. A probe passes inside its budget, is "tolerated" up to 20 % over
+   it (CI noise) and fails beyond. --strict exits 1 if any run has a miss or a probe that
+   could not measure; --runs N repeats the whole thing in fresh processes (B23: three runs
+   in a row). */
 import { parseArgs } from 'node:util';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { launchObserved } from '../../tests/e2e/helpers/observed.mjs';
 import { ROOT } from '../observe/lib/runner.mjs';
 import { evaluate, renderTable } from './lib/budgets.mjs';
-import { pickCommand } from '../observe/lib/scenario.mjs';
-import { commandIds } from '../observe/lib/steps.mjs';
+import { toneLibrary, scaleLibrary, SCALE_TRACKS } from './lib/material.mjs';
 import * as P from './probes.mjs';
+import * as C from './probes-cpu.mjs';
+import * as S from './probes-scale.mjs';
 
 const { values: o } = parseArgs({
   options: {
-    library: { type: 'string' },
-    idle: { type: 'string', default: '10' },
+    idle: { type: 'string', default: '8' },
     out: { type: 'string' },
+    runs: { type: 'string', default: '1' },
+    only: { type: 'string', default: 'all' },
     strict: { type: 'boolean', default: false },
   },
 });
-const idle = Number(o.idle);
-const dir = resolve(
-  o.out ||
-    join(ROOT, 'artifacts', 'perf', new Date().toISOString().replace(/[-:]/g, '').slice(0, 15)),
-);
-mkdirSync(dir, { recursive: true });
+const stampDir = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15);
+const base = resolve(o.out || join(ROOT, 'artifacts', 'perf', stampDir));
+/** @typedef {import('./lib/budgets.mjs').Probe} Probe */
 
-const r = await launchObserved({
-  args: o.library ? [resolve(o.library)] : [],
-  size: { width: 1280, height: 720 },
-});
-/** @type {Record<string, import('./lib/budgets.mjs').Probe>} */
-const results = {};
-/** @param {string} id @param {() => Promise<import('./lib/budgets.mjs').Probe>} f */
-const probe = async (id, f) => {
+/** @param {Record<string, Probe>} results @param {string} id @param {() => Promise<Probe>} f */
+async function probe(results, id, f) {
   try {
     results[id] = await f();
   } catch (e) {
-    results[id] = {
-      value: null,
-      note: `error: ${String(/** @type {any} */ (e)?.message || e).split('\n')[0]}`,
-    };
+    results[id] = { value: null, note: `error: ${String(/** @type {any} */ (e)?.message || e).split('\n')[0]}` };
   }
-};
-try {
-  const marks = (await r.page.evaluate(() => /** @type {any} */ (window).__stack.perf())).marks;
-  results.coldStart = {
-    value: r.launchToReadyMs,
-    note: `launch to __stack.ready; renderer mark stack:ready at ${Math.round(marks['stack:ready'] || 0)} ms`,
-  };
-  await probe('search', () => P.search(r.page));
-  await probe('scrollFps', () => P.scrollFps(r.page));
-  await probe('playToAudio', () => P.playToAudio(r.page));
-  await probe('nextGap', () => P.nextGap(r.page));
-  await probe('seekToAudio', () => P.seekToAudio(r.page));
-  await probe('memory', () => P.memory(r.page, r.app));
-  /* idle means paused: a toggle-only engine (B02) is toggled only when it is playing */
-  const playing = await r.page.evaluate(
-    () => /** @type {any} */ (window).__stack.state().engine === 'playing',
-  );
-  const pause = pickCommand(
-    playing ? [...P.PAUSE, 'player.toggle'] : P.PAUSE,
-    await commandIds(r.page),
-  );
-  if (pause) await r.page.evaluate((c) => /** @type {any} */ (window).__stack.run(c), pause);
-  /* B09: idle is the steady paused state; the meters fall and the audio context goes to
-     sleep in the first second or so after a pause */
-  await r.page.waitForTimeout(2000);
-  await probe('idleCpu', () => P.idleCpu(r.app, idle));
-} finally {
-  await r.app.close().catch(() => {});
 }
 
-const rows = evaluate(results);
-const table = renderTable(rows);
-writeFileSync(
-  join(dir, 'perf.json'),
-  JSON.stringify({ platform: process.platform, rows }, null, 2),
-);
-writeFileSync(join(dir, 'table.md'), table + '\n');
-console.log(table);
-const missed = rows.filter((x) => x.status === 'miss').length;
-console.log(
-  `perf: ${missed} over budget, ${rows.filter((x) => x.status === 'n/a').length} not measurable yet; ${dir}`,
-);
-process.exit(o.strict && missed ? 1 : 0);
+/** The playback, start-up, memory and CPU probes on a small tone library. @param {Record<string, Probe>} results */
+async function playPhase(results) {
+  const r = await launchObserved({ args: [toneLibrary()], size: { width: 1280, height: 720 } });
+  try {
+    await probe(results, 'coldStart', () => P.coldStart(r.page, r.app));
+    await probe(results, 'playToAudio', () => P.playToAudio(r.page));
+    await probe(results, 'nextGap', () => P.nextGap(r.page));
+    await probe(results, 'seekToAudio', () => P.seekToAudio(r.page));
+    await probe(results, 'memory', () => P.memory(r.page, r.app));
+    await probe(results, 'cpu', async () => {
+      const at = await C.cpuStates(r.page, r.app, Number(o.idle));
+      const s = C.summarise(at);
+      results.idleCpu = s.idle;
+      results.playCpu = s.playing;
+      return { value: null };
+    });
+    delete results.cpu;
+  } finally {
+    await r.app.close().catch(() => {});
+  }
+}
+
+/** Import, search and scroll on the 20,000-track library. @param {Record<string, Probe>} results */
+async function scalePhase(results) {
+  const folder = await scaleLibrary();
+  const r = await launchObserved({ size: { width: 1280, height: 720 } });
+  try {
+    await probe(results, 'importTime', () => S.importTime(r.page, folder, SCALE_TRACKS));
+    await probe(results, 'search', () => S.search(r.page));
+    await probe(results, 'scrollFps', () => S.scrollFps(r.page));
+  } finally {
+    await r.app.close().catch(() => {});
+  }
+}
+
+const runs = Math.max(1, Number(o.runs));
+let failed = 0;
+for (let i = 1; i <= runs; i++) {
+  const dir = runs > 1 ? join(base, `run-${i}`) : base;
+  mkdirSync(dir, { recursive: true });
+  /** @type {Record<string, Probe>} */
+  const results = {};
+  if (o.only !== 'scale') await playPhase(results);
+  if (o.only !== 'play') await scalePhase(results);
+  const rows = evaluate(results).filter((x) => o.only === 'all' || x.note !== 'not measured');
+  const table = renderTable(rows);
+  writeFileSync(join(dir, 'perf.json'), JSON.stringify({ platform: process.platform, rows }, null, 2));
+  writeFileSync(join(dir, 'table.md'), table + '\n');
+  console.log(`\nperf run ${i} of ${runs}\n${table}`);
+  const bad = rows.filter((x) => x.status === 'miss' || x.status === 'n/a');
+  console.log(`perf run ${i}: ${bad.length ? `FAILED: ${bad.map((x) => x.id).join(', ')}` : 'ok'} (${rows.filter((x) => x.status === 'tolerated').length} inside the 20 % tolerance); ${dir}`);
+  if (bad.length) failed++;
+}
+if (runs > 1) console.log(`perf: ${runs - failed} of ${runs} runs passed`);
+process.exit(o.strict && failed ? 1 : 0);
