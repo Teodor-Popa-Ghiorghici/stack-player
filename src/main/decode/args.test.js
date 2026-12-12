@@ -14,6 +14,15 @@ test('decode args: seek before the input, resample only when asked', () => {
   assert.deepEqual(b.slice(-5), ['-f', 'wav', '-c:a', 'pcm_f32le', '-']);
 });
 
+test('PCM containers get a short probe, compressed ones keep the default (B23)', () => {
+  for (const f of ['/m/a.wav', 'C:\\m\\A.WAV', '/m/a.aiff', '/m/a.AIF']) {
+    const a = decodeArgs({ path: f });
+    assert.deepEqual(a.slice(a.indexOf('-probesize'), a.indexOf('-probesize') + 4), ['-probesize', '65536', '-analyzeduration', '0']);
+    assert.ok(a.indexOf('-probesize') < a.indexOf('-i'));
+  }
+  for (const f of ['/m/a.flac', '/m/a.m4a', '/m/a.mp3', '/m/a.opus', '/m/wav.mp3']) assert.ok(!decodeArgs({ path: f }).includes('-probesize'), f);
+});
+
 test('binary: env, then packaged, then vendor, then PATH', () => {
   const base = { env: {}, platform: 'linux', arch: 'x64', resourcesPath: '/r', packaged: true, root: '/src' };
   assert.deepEqual(findFfmpeg({ ...base, env: { STACK_FFMPEG: '/x/ff' }, exists: () => true }), { bin: '/x/ff', from: 'env' });

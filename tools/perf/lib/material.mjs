@@ -1,11 +1,11 @@
 /* What the probes play and scan, generated once and reused (artifacts/ is gitignored):
-   three 30 s pink-noise WAVs for the playback probes (one tone library, no real music),
+   three 30 s pink-noise FLACs for the playback probes (one tone library, no real music),
    a lyrics file for the lyrics-panel CPU state, and the 20,000-file tagged library the
    speed budgets are defined against. */
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pinkNoise } from '../../fixtures/lib/signals.mjs';
-import { encodeWav } from '../../listen/lib/wav.mjs';
+import { writeFlac16 } from './flacwrite.mjs';
 import { makeLibrary } from '../../../src/main/library/testlib.js';
 import { ROOT } from '../../observe/lib/runner.mjs';
 
@@ -26,11 +26,13 @@ export function lrc(seconds) {
 /** A folder of three tracks (the first has lyrics beside it). @returns {string} */
 export function toneLibrary() {
   const dir = join(base, 'tones');
-  if (existsSync(join(dir, '03 Third.wav'))) return dir;
+  if (existsSync(join(dir, '03 Third.flac'))) return dir;
   mkdirSync(dir, { recursive: true });
-  ['01 First', '02 Second', '03 Third'].forEach((name, i) =>
-    writeFileSync(join(dir, `${name}.wav`), encodeWav(pinkNoise(44100, 30, -14, 11 + i), 's16')),
-  );
+  ['01 First', '02 Second', '03 Third'].forEach((name, i) => {
+    const pink = pinkNoise(44100, 30, -14, 11 + i);
+    const pcm = pink.channels.map((c) => Int16Array.from(c, (v) => Math.max(-32768, Math.min(32767, Math.round(v * 32767)))));
+    writeFileSync(join(dir, `${name}.flac`), writeFlac16(pcm));
+  });
   writeFileSync(join(dir, '01 First.lrc'), lrc(30));
   return dir;
 }
