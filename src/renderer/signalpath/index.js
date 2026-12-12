@@ -32,7 +32,8 @@ export function mountOutput(o) {
   const state = () => decide({ mode: /** @type {any} */ (s.get('output.mode')), available: !!cfg.available, blockers: blocking(), fallen: fallen?.code || null });
   /** @param {{code: string, msg: string, holder?: string | null}} f */
   const fall = (f) => {
-    fallen = f;
+    /* a track that is not a readable file says nothing about the device: the next one tries again */
+    if (f.code !== 'nofile' && f.code !== 'file') fallen = f;
     o.bridge.log?.('warn', `native output: ${f.code} ${f.msg}`);
     o.say(`output:fallback.${f.code}`, { holder: f.holder || 'none' }); // i18n-ok: a key
     changed();
@@ -55,19 +56,23 @@ export function mountOutput(o) {
   /* a change of mode or DSP moves the playing track across, once things settle */
   /** @type {ReturnType<typeof setTimeout> | null} */
   let timer = null;
+  /** @type {Promise<unknown>} */
   let moving = Promise.resolve();
   const check = () => {
     if (timer) clearTimeout(timer);
-    timer = setTimeout(() => {
+    timer = setTimeout(async () => {
       timer = null;
+      await moving.catch(() => {});
       if (engine.current() && route && state().native !== !!route.native) moving = engine.reroute();
       changed();
     }, 200);
   };
-  s.subscribe('output', (k, v) => {
+  /* a new mode or device always moves the track: the old device is let go of at once */
+  s.subscribe('output', async (k, v) => {
     if (k === 'output.native') return;
-    if (k === 'output.device') void api?.call('device', String(v || 'default'));
     fallen = null;
+    if (k === 'output.device') await api?.call('device', String(v || 'default')).catch(() => null);
+    if (engine.current() && route && (route.native || state().native)) moving = engine.reroute();
     check();
   });
   s.subscribe('eq', check);
