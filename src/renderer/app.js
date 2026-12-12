@@ -271,6 +271,10 @@ import { mountEq } from './eq/index.js';
 const eqArea = mountEq({ commands, settings, i18n, engine, bridge, ready, face: () => stack?.face });
 if (bridge.testMode) /** @type {any} */ (globalThis).__stack.eq = eqArea;
 
+/* B15: lyrics tools (Get lyrics with an AI, .lrc folder import, tap-to-sync) */
+import { mountLyricsTools } from './lyrics-tools/index.js';
+const lyricsTools = mountLyricsTools({ commands, settings, i18n, engine, bridge, library: () => lib.current, ui: () => stack?.lib.L ?? null, lyricsNow: () => lyricsArea.lyrics.get() });
+if (bridge.testMode) /** @type {any} */ (globalThis).__stack.lyricsTools = lyricsTools.hook;
 /* B20: native output (stack-out: exclusive / bit-perfect) and the signal path panel.
    Mounted at load: the engine's route must be in place before the first track opens. */
 import { mountOutput } from './signalpath/index.js';

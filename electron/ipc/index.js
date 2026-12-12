@@ -13,6 +13,7 @@ import { registerPlaylistsIpc } from './playlists.js';
 import { registerLayoutIpc } from './layout.js';
 import { registerLyricsIpc } from './lyrics.js';
 import { registerMiniIpc } from './mini.js';
+import { registerLyricsToolsIpc } from './lyricstools.js';
 import { registerOutputIpc } from './output.js';
 
 export function registerIpc() {
@@ -30,5 +31,6 @@ export function registerIpc() {
   registerLayoutIpc();
   registerLyricsIpc();
   registerMiniIpc();
+  registerLyricsToolsIpc();
   registerOutputIpc();
 }
