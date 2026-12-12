@@ -64,13 +64,13 @@ export function registerLyricsToolsIpc() {
       return tracks.map((/** @type {any} */ t) => (t.path ? flags[k++] : false));
     });
   });
-  ipcMain.handle('stack:lyricstools:copy', (e, /** @type {unknown} */ text) => {
+  ipcMain.handle('stack:lyricstools:copy', async (e, /** @type {unknown} */ text) => {
     fromApp(e);
     if (typeof text !== 'string' || text.length > 2 * 1024 * 1024) throw new Error('bad text');
-    clipboard.writeText(text);
+    await clipboard.writeText(text);
   });
-  ipcMain.handle('stack:lyricstools:paste', (e) => {
+  ipcMain.handle('stack:lyricstools:paste', async (e) => {
     fromApp(e);
-    return clipboard.readText().slice(0, 4 * 1024 * 1024);
+    return String(await clipboard.readText()).slice(0, 4 * 1024 * 1024);
   });
 }

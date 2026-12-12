@@ -21,7 +21,9 @@
     "tap-key": "Tap to sync: a key",
     "tap-words": "Tap to sync: tap each word",
     "tap-preview": "Tap to sync: preview",
-    "tap-save": "Tap to sync: save"
+    "tap-save": "Tap to sync: save",
+    "tap-text": "Tap to sync: the plain lyrics",
+    "tap-from": "Tap to sync: again from a line"
   },
   "ai": {
     "title": "Get lyrics with an AI",
@@ -100,7 +102,7 @@
     "words": "Tap each word",
     "preview": "Preview",
     "save": "Save",
-    "help": "Space or Enter: next line. Backspace: undo. Up and Down: choose a line, then Enter taps again from it. Left and Right: move the chosen line by 0.05 s.",
+    "help": "Space or Enter: next line. Backspace: undo. Up and Down: choose a line; Left and Right move it by 0.05 s. Click a line to tap again from it.",
     "progress": "{n} of {total} lines tapped",
     "untimed": "–",
     "saved": "Saved."

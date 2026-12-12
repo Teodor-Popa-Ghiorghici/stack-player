@@ -21,7 +21,9 @@
     "tap-key": "Sincronizare prin atingere: o tastă",
     "tap-words": "Sincronizare prin atingere: fiecare cuvânt",
     "tap-preview": "Sincronizare prin atingere: previzualizare",
-    "tap-save": "Sincronizare prin atingere: salvează"
+    "tap-save": "Sincronizare prin atingere: salvează",
+    "tap-text": "Sincronizare prin atingere: versurile simple",
+    "tap-from": "Sincronizare prin atingere: din nou de la un rând"
   },
   "ai": {
     "title": "Ia versurile cu un AI",
@@ -100,7 +102,7 @@
     "words": "Atinge fiecare cuvânt",
     "preview": "Previzualizare",
     "save": "Salvează",
-    "help": "Spațiu sau Enter: rândul următor. Backspace: anulează. Sus și Jos: alege un rând, apoi Enter atinge din nou de la el. Stânga și Dreapta: mută rândul ales cu 0,05 s.",
+    "help": "Spațiu sau Enter: rândul următor. Backspace: anulează. Sus și Jos: alege un rând; Stânga și Dreapta îl mută cu 0,05 s. Clic pe un rând ca să atingi din nou de la el.",
     "progress": "{n} din {total} rânduri atinse",
     "untimed": "–",
     "saved": "Salvat."

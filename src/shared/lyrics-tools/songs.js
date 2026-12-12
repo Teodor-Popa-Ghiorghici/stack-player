@@ -6,11 +6,12 @@ import { buildPrompts, BATCH_SIZE } from '../lyrics/prompt.js';
 /** @typedef {{id: string, path: string, title?: string, artist?: string, album?: string, trackNo?: number, duration?: number}} ToolTrack */
 
 /**
- * @param {ToolTrack[]} tracks
- * @returns {{songs: PromptSong[], byId: Map<string, ToolTrack>}}
+ * @template {ToolTrack} T
+ * @param {T[]} tracks
+ * @returns {{songs: PromptSong[], byId: Map<string, T>}}
  */
 export function toPromptSongs(tracks) {
-  /** @type {Map<string, ToolTrack>} */
+  /** @type {Map<string, T>} */
   const byId = new Map();
   const songs = tracks.map((t, i) => {
     const id = `S${String(i + 1).padStart(4, '0')}`;
