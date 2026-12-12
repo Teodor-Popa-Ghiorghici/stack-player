@@ -1,0 +1,38 @@
+{
+  "cmd": {
+    "open": "About The Stack",
+    "close": "Close the about page"
+  },
+  "title": "About The Stack",
+  "tagline": "An offline music player for your own files.",
+  "version": "Version {version}",
+  "system": "{platform}, Electron {electron}, Chromium {chromium}",
+  "maker": "Made by Teodor Popa-Ghiorghici.",
+  "offline": "No network, no account, no telemetry. The app refuses every request to the outside, on purpose.",
+  "libs": {
+    "title": "Bundled software and its licences",
+    "name": "Name",
+    "version": "Version",
+    "licence": "Licence",
+    "where": "Where on disk",
+    "show": "Show the licence text of {name}",
+    "hide": "Hide the licence text of {name}",
+    "missing": "The text could not be read here. It is in the file {where}.",
+    "folder": "Install folder: {folder}"
+  },
+  "component": {
+    "electron": "The shell the app runs in",
+    "chromium": "The web engine inside Electron",
+    "node": "The scripting runtime inside Electron",
+    "ffmpeg": "Decodes your music files",
+    "alsa": "Talks to Linux sound devices (exclusive output)",
+    "wasapi": "Talks to Windows sound devices (exclusive output)",
+    "vt323": "The pixel font on the face"
+  },
+  "ffmpeg": {
+    "title": "FFmpeg notice and source offer",
+    "notice": "The Stack decodes music with FFmpeg {version}, built by us as a separate program that sits beside the app, under the GNU Lesser General Public License, version 2.1 or later. The build has no GPL or non-free parts.",
+    "source": "The exact source is {source}. The recipe that builds it, with every option, is {recipe} in {repo}.",
+    "replace": "You may swap the ffmpeg program in the install folder for your own build of FFmpeg. The Stack will use it."
+  }
+}

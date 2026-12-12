@@ -1,0 +1,61 @@
+{
+  "cmd": {
+    "open": "Ajutor",
+    "close": "Închide ajutorul"
+  },
+  "title": "Ajutor",
+  "intro": "Tot ce e aici se află pe acest calculator. Nu ai nevoie de internet.",
+  "contents": "Subiecte",
+  "shortcuts": {
+    "title": "Scurtături de tastatură",
+    "note": "Lista este citită chiar din aplicație, deci arată și modificările tale.",
+    "area": "{area}",
+    "none": "Nu este setată nicio scurtătură."
+  },
+  "topic": {
+    "start": {
+      "title": "Începe aici",
+      "p1": "La prima pornire, The Stack te întreabă unde este muzica ta. Alege un folder: biblioteca se umple, iar tu poți deja asculta. Totul rămâne pe acest calculator.",
+      "p2": "Dă dublu clic pe o melodie sau trage un fișier sau un folder peste iconița programului ca să o asculți. Space redă și oprește, N trece la melodia următoare, Tab comută între player și bibliotecă.",
+      "p3": "Ctrl+K deschide paleta de comenzi. Orice acțiune din aplicație este acolo și poți scrie o parte din numele ei."
+    },
+    "library": {
+      "title": "Biblioteca",
+      "p1": "Biblioteca îți arată albumele, artiștii, melodiile și listele de redare. Caută cu / sau Ctrl+F. Săgețile se mută, Enter deschide sau redă, Escape șterge selecția.",
+      "p2": "Listele de redare, notele, regulile inteligente și istoricul ascultării sunt păstrate în propriul tău fișier de bibliotecă. Nu sunt încărcate nicăieri."
+    },
+    "lyrics": {
+      "title": "Versuri",
+      "p1": "Versurile vin dintr-un fișier .lrc de lângă melodie, din etichetele melodiei sau din propriul tău depozit de versuri. Versurile sincronizate derulează în ritmul muzicii.",
+      "p2": "Uneltele pentru versuri pot importa un folder întreg de fișiere .lrc, arată ce melodii nu au încă versuri sincronizate și te lasă să bați ritmul ca să sincronizezi tu o melodie."
+    },
+    "look": {
+      "title": "Fă-l al tău",
+      "p1": "Ctrl+Shift+T deschide editorul de teme, iar temele pot fi partajate ca fișiere .stacktheme. Ctrl+Shift+L editează aranjarea: mută, adaugă și scoate părți.",
+      "p2": "Etichetele butoanelor, acțiunile lor, scurtăturile de tastatură și limba pot fi schimbate. Caută în paleta de comenzi etichete, taste și limbă.",
+      "p3": "Schimbările se salvează pe măsură ce le faci. O temă sau o aranjare care nu-ți place poate fi schimbată înapoi oricând."
+    },
+    "sound": {
+      "title": "Sunet",
+      "p1": "Ctrl+Shift+E deschide egalizatorul. Ctrl+Shift+O arată calea semnalului: fiecare pas de la fișier la placa de sunet, verde unde mostrele rămân neatinse și chihlimbar unde sunt schimbate.",
+      "p2": "Ieșirea are trei moduri. Partajat redă prin mixerul sistemului, cu toate efectele. Exclusiv ține placa de sunet și convertește doar dacă ea cere. Bit-perfect trimite mostrele proprii ale fișierului.",
+      "p3": "Un efect care modelează sunetul, cum e egalizatorul, mută redarea înapoi pe partajat, iar calea semnalului spune de ce."
+    },
+    "views": {
+      "title": "Alte vederi",
+      "p1": "Ctrl+Shift+M deschide mini playerul, Ctrl+Shift+F vederea de teatru și Ctrl+Shift+B vederea pe ecran mare."
+    },
+    "files": {
+      "title": "Fișierele tale și confidențialitatea",
+      "p1": "Setările, biblioteca, temele și jurnalele stau în folderul de date al utilizatorului: pe Windows în %APPDATA%\\The Stack, pe Linux în ~/.config/The Stack.",
+      "p2": "Dezinstalarea aplicației nu șterge niciodată acel folder. Ca să o iei de la zero, închide aplicația și șterge-l tu.",
+      "p3": "Ca să ții totul lângă program, pune un fișier gol numit portable lângă program (descărcarea portabilă o face singură) și datele merg într-un folder numit data."
+    },
+    "trouble": {
+      "title": "Când ceva nu merge",
+      "p1": "Nu se aude nimic: deschide calea semnalului (Ctrl+Shift+O) și uită-te la ultimul pas. Dacă ieșirea exclusivă nu a putut deschide dispozitivul, aplicația trece pe partajat și spune cine îl ține.",
+      "p2": "Un fișier nu se redă: încearcă întâi alt fișier de același fel. Formatele foarte rare și fișierele video nu sunt suportate.",
+      "p3": "Jurnalul este fișierul stack.log din folderul logs al folderului de date. Rămâne pe calculatorul tău."
+    }
+  }
+}

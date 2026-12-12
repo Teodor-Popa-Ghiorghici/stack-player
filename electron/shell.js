@@ -4,6 +4,7 @@ import { app, ipcMain } from 'electron';
 import { readShellPrefs, cleanPrefs } from '../src/main/app/prefs.js';
 import { settingsFile } from './paths.js';
 import { setTray } from './tray.js';
+import { setThumbar } from './thumbar.js';
 import { setGlobalMediaKeys, mediaKeySwitches } from './media-keys.js';
 import { log } from './log.js';
 
@@ -15,6 +16,7 @@ export let prefs = cleanPrefs({});
 let win = null;
 let quitting = false;
 let flushed = false;
+let playing = false;
 /** @type {import('./tray.js').TrayLabels} */
 let labels = { show: 'The Stack', toggle: '⏯', next: '⏭', prev: '⏮', quit: '✕', tip: 'The Stack' };
 
@@ -46,6 +48,7 @@ function applyPrefs() {
     quit: () => app.quit(),
   });
   setGlobalMediaKeys(prefs.mediaKeys === 'global', sendAction);
+  setThumbar(win, { playing, labels, send: sendAction });
 }
 
 /** Asks the renderer to save the session; gives up after 1.5 s so quit never hangs. */
@@ -83,6 +86,8 @@ export function attachWindow(w) {
   w.on('closed', () => {
     win = null;
   });
+  /* the taskbar only takes thumbnail buttons once the window is on screen */
+  w.on('show', () => setThumbar(w, { playing, labels, send: sendAction }));
   applyPrefs();
 }
 
@@ -99,6 +104,11 @@ export function registerShellIpc() {
        Chromium media-key switch cannot change on a live window */
     prefs = { ...next, frame: prefs.frame, mediaKeys: prefs.mediaKeys };
     applyPrefs();
+  });
+  ipcMain.on('stack:shell:playing', (_e, on) => {
+    if (playing === !!on) return;
+    playing = !!on;
+    setThumbar(win, { playing, labels, send: sendAction });
   });
   ipcMain.on('stack:shell:window', (_e, what) => {
     if (!win || win.isDestroyed()) return;

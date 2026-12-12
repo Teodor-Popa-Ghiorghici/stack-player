@@ -1,0 +1,61 @@
+{
+  "cmd": {
+    "open": "Help",
+    "close": "Close help"
+  },
+  "title": "Help",
+  "intro": "Everything here is on this computer. No internet needed.",
+  "contents": "Topics",
+  "shortcuts": {
+    "title": "Keyboard shortcuts",
+    "note": "This list is read from the app itself, so it shows your own changes.",
+    "area": "{area}",
+    "none": "No shortcuts are set."
+  },
+  "topic": {
+    "start": {
+      "title": "Start here",
+      "p1": "The first time you start The Stack it asks where your music is. Pick a folder: the library fills in while you can already play. Everything stays on this computer.",
+      "p2": "Double-click a song, or drop a file or folder on the program icon, to play it. Space plays and pauses, N goes to the next track, Tab switches between the player and the library.",
+      "p3": "Ctrl+K opens the command palette. Every action in the app is in it, and you can type part of its name."
+    },
+    "library": {
+      "title": "The library",
+      "p1": "The library lists your albums, artists, tracks and playlists. Search with / or Ctrl+F. The arrow keys move, Enter opens or plays, Escape clears the selection.",
+      "p2": "Playlists, ratings, smart rules and the listening history are all kept in your own library file. It is never uploaded anywhere."
+    },
+    "lyrics": {
+      "title": "Lyrics",
+      "p1": "Lyrics come from a .lrc file beside the song, from the song's own tags, or from your own lyrics store. Synced lyrics scroll in time with the music.",
+      "p2": "The lyrics tools can import a whole folder of .lrc files, show which songs still miss synced lyrics, and let you tap the beat to time a song yourself."
+    },
+    "look": {
+      "title": "Make it yours",
+      "p1": "Ctrl+Shift+T opens the theme editor, and themes can be shared as .stacktheme files. Ctrl+Shift+L edits the layout: move, add and remove parts.",
+      "p2": "Button labels, button actions, keyboard shortcuts and the language can all be changed. Look in the command palette for labels, keys and language.",
+      "p3": "Your changes are saved as you make them. A theme or layout you do not like can be switched back at any time."
+    },
+    "sound": {
+      "title": "Sound",
+      "p1": "Ctrl+Shift+E opens the equaliser. Ctrl+Shift+O shows the signal path: every step from the file to the sound card, green where the samples are left alone and amber where they are changed.",
+      "p2": "Output has three modes. Shared plays through the system mixer with every effect. Exclusive holds the sound card and converts only if it asks. Bit-perfect sends the file's own samples.",
+      "p3": "An effect that shapes the sound, such as the equaliser, moves playback back to shared, and the signal path says why."
+    },
+    "views": {
+      "title": "Other views",
+      "p1": "Ctrl+Shift+M opens the mini player, Ctrl+Shift+F the theatre view and Ctrl+Shift+B the big-screen view."
+    },
+    "files": {
+      "title": "Your files and your privacy",
+      "p1": "Settings, the library, themes and logs live in the user data folder: on Windows in %APPDATA%\\The Stack, on Linux in ~/.config/The Stack.",
+      "p2": "Uninstalling the app never deletes that folder. To start fresh, close the app and delete it yourself.",
+      "p3": "To keep everything beside the program instead, put an empty file named portable next to the program (the portable download does this for you) and the data goes into a folder called data."
+    },
+    "trouble": {
+      "title": "When something goes wrong",
+      "p1": "No sound: open the signal path (Ctrl+Shift+O) and look at the last step. If exclusive output could not open the device, the app switches to shared and says who holds it.",
+      "p2": "A file will not play: try another file of the same kind first. Very rare formats and video files are not supported.",
+      "p3": "The log is the file stack.log in the logs folder of the user data folder. It stays on your computer."
+    }
+  }
+}

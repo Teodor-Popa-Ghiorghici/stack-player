@@ -48,6 +48,8 @@ contextBridge.exposeInMainWorld(
       flushed: () => ipcRenderer.send('stack:shell:flushed'),
       prefs: (p, labels) => ipcRenderer.send('stack:shell:prefs', p, labels),
       window: (what) => ipcRenderer.send('stack:shell:window', String(what)),
+      /* B24: the playing state, for the taskbar's play/pause button */
+      playing: (on) => ipcRenderer.send('stack:shell:playing', !!on),
     }),
     /* B10: the system folder picker */
     dialog: Object.freeze({
@@ -159,6 +161,11 @@ contextBridge.exposeInMainWorld(
         ipcRenderer.on('stack:looks:found', h);
         return () => ipcRenderer.off('stack:looks:found', h);
       },
+    }),
+    /* B24: licence texts for the About page, and the install folder */
+    about: Object.freeze({
+      licence: (id) => ipcRenderer.invoke('stack:about:licence', String(id)),
+      folder: () => ipcRenderer.invoke('stack:about:folder'),
     }),
   }),
 );
