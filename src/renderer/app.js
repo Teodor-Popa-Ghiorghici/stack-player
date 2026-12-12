@@ -216,3 +216,14 @@ const layout = Promise.all([ready, keys.loaded, theme]).then(() => mountLayout({
 }));
 layout.catch((e) => bridge.log('error', `layout: ${e?.stack || e}`));
 if (bridge.testMode) /** @type {any} */ (globalThis).__stack.layout = layout;
+
+/* B22: accessibility. The face's controls as real elements (Tab, screen readers), the keys a
+   focused control needs, the focus ring, UI scale, reduced motion, "now playing" aloud.
+   Mounted before the layout, so the panels' parts of the face are mirrored too. */
+import { mountA11y } from './a11y/index.js';
+const a11y = ready.then(async () => {
+  await i18n.load(['a11y']);
+  return stack ? mountA11y({ commands, settings, i18n, bridge, engine, face: stack.face, guards: keys.guards }) : null;
+});
+a11y.catch((e) => bridge.log('error', `a11y: ${e?.stack || e}`));
+if (bridge.testMode) /** @type {any} */ (globalThis).__stack.a11y = a11y;

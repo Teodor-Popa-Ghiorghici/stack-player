@@ -1,0 +1,48 @@
+{
+  "cmd": {
+    "scale-up": "Larger interface",
+    "scale-down": "Smaller interface",
+    "scale-reset": "Interface at normal size",
+    "tab-key": "Tab key moves focus (off: switches player and library)",
+    "motion": "Reduce motion",
+    "announce": "Announce track changes"
+  },
+  "region": {
+    "face": "Player controls",
+    "shelf": "Shelf",
+    "live": "Announcements",
+    "library": "Library",
+    "list": "Library list"
+  },
+  "knob": {
+    "eq": "Equaliser {band}",
+    "pre": "Trim",
+    "vol": "Volume",
+    "bal": "Balance",
+    "width": "Stereo width",
+    "speed": "Speed",
+    "room": "Room amount"
+  },
+  "value": {
+    "db": "{v, number, ::.0} dB",
+    "percent": "{v, number, percent}",
+    "centre": "Centre",
+    "left": "Left {v, number, percent}",
+    "right": "Right {v, number, percent}",
+    "speed": "{v, number, percent} speed",
+    "position": "{pos, duration} of {dur, duration}"
+  },
+  "band": "{hz, number, integer} Hz",
+  "bandK": "{khz, number} kHz",
+  "scrub": "Position in the disc",
+  "row": {
+    "disc": "{n, number, integer}. {title}{hasArtist, select, yes {, {artist}} other {}}",
+    "dir": "Folder {name}, {count, plural, one {# disc} other {# discs}}",
+    "back": "Back to the shelf"
+  },
+  "search": "Search the shelf",
+  "announce": {
+    "track": "Now playing: {title}{hasArtist, select, yes {, by {artist}} other {}}",
+    "scale": "Interface at {v, number, integer} %"
+  }
+}

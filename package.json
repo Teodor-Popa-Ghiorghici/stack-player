@@ -31,6 +31,7 @@
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
+    "axe-core": "^4.14.1",
     "electron": "^44.12.2",
     "electron-builder": "^26.18.0",
     "playwright": "^1.66.0",

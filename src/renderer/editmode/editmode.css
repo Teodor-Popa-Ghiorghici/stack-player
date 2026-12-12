@@ -18,7 +18,7 @@
   background: var(--ui-overlay-bg, #111111); color: var(--ui-overlay-fg, #eeeeee); border-left: 1px solid var(--ui-border, #4a4d56);
   font-family: var(--font-ui, 'VT323', 'Courier New', monospace); font-size: 16px; }
 .em h2 { font-size: 20px; margin: 0 0 6px; }
-.em h3 { font-size: 16px; margin: 12px 0 4px; color: var(--ui-overlay-hi, #ffb43c); }
+.em h3 { font-size: 16px; margin: 12px 0 4px; color: var(--ui-overlay-fg, #eeeeee); } /* B22: overlay-hi is a background ink (1.8:1 as text) */
 .em button, .em select, .em input { font: inherit; font-size: 15px; background: var(--ui-surface, #1a1a1a); color: var(--ui-text-bright, #ffffff); border: 1px solid var(--ui-border, #4a4d56); }
 .em button { cursor: pointer; padding: 0 8px; }
 .em button:disabled { opacity: 0.45; cursor: default; }

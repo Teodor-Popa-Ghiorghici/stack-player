@@ -17,6 +17,7 @@
  * @property {ThemeBridge} [theme]  B18: the user's themes
  * @property {{open: () => Promise<string | null>, save: (kind: 'playlist' | 'listens', name: string) => Promise<string | null>}} [playlists]  B16: file pickers
  * @property {{load: () => Promise<unknown>, save: (all: unknown) => Promise<void>}} [layout]  B19: layout.json
+ * @property {{zoom: (factor: number) => void}} [a11y]  B22: the UI scale
  */
 
 /**
