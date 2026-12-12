@@ -61,8 +61,18 @@ function set(o) {
   const sz = MINI_SIZES[sizeOf(String(o?.size))];
   const [x, y] = mini.getPosition(), [w, h] = mini.getSize();
   /* grow and shrink around the bottom right corner, where it was put */
-  mini.setBounds({ x: x + w - sz.w, y: y + h - sz.h, width: sz.w, height: sz.h });
+  const want = { x: x + w - sz.w, y: y + h - sz.h, width: sz.w, height: sz.h };
+  mini.setBounds(want);
   mini.setAlwaysOnTop(o?.onTop !== false, 'floating');
+  /* B23: on X11 a fixed-size frameless window sometimes drops a resize that arrives while
+     the previous one is still being applied (seen as a flaky size check on loaded CI):
+     look again shortly after and ask once more if it did not take */
+  const w0 = mini;
+  setTimeout(() => {
+    if (w0.isDestroyed()) return;
+    const [cw, ch] = w0.getSize();
+    if (cw !== want.width || ch !== want.height) w0.setBounds(want);
+  }, 250).unref?.();
 }
 
 const isMini = (/** @type {Electron.IpcMainEvent | Electron.IpcMainInvokeEvent} */ e) => !!mini && !mini.isDestroyed() && e.sender === mini.webContents;

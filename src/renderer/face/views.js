@@ -21,7 +21,7 @@ export const PARTS = {
 
 /** @param {any} X  the face's scope (face/index.js) */
 export function createViews(X) {
-  /** @type {Set<{blit: () => void}>} */
+  /** @type {Set<{blit: () => void, need?: () => number}>} */
   const live = new Set();
   X.views = live;
 
@@ -57,6 +57,8 @@ export function createViews(X) {
     };
     const off = attachCanvasInput(X, cv, map);
     const v = {
+      /** device pixels per room unit this part is shown at (the face draws at the largest of these) */
+      need: () => fit.s * (cv.width / Math.max(1, parseFloat(cv.style.width) || 1)),
       blit() {
         const src = X.cv, K = src.width / 480, dpr = cv.width / Math.max(1, parseFloat(cv.style.width) || 1);
         g.setTransform(1, 0, 0, 1, 0, 0);

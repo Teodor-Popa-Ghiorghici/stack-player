@@ -47,7 +47,7 @@ jobs:
     needs: decoder
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
@@ -101,12 +101,16 @@ jobs:
         run: npm run verify
       - name: End to end (source tree)
         run: eval $XV npm run e2e
-      - name: Observe tour and perf budget table (B03)
-        run: eval $XV npm run observe -- tour && eval $XV npm run perf -- --idle 5
+      - name: Observe tour (B03)
+        run: eval $XV npm run observe -- tour
       - name: Pack (unpacked app)
         run: npm run pack
       - name: End to end (packaged app)
         run: STACK_EXE="$PWD/${{ matrix.exe }}" eval $XV npm run e2e
+      # B23: every speed budget on the packaged app, three runs in fresh processes, all must
+      # pass; a probe fails past its budget plus 20 % (docs/decisions/010-performance-budgets.md)
+      - name: Performance budgets (packaged app, 3 runs)
+        run: STACK_EXE="$PWD/${{ matrix.exe }}" eval $XV npm run perf -- --idle 5 --runs 3 --strict
 
       - uses: actions/upload-artifact@v4
         if: always()

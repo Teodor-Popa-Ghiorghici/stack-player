@@ -49,11 +49,17 @@ export function startSession(o, on) {
   let ended = null;
 
   const bytesPerFrame = () => (fmt ? fmt.channels * 4 : 8);
+  /* B23: a plain SIGTERM waits until FFmpeg's blocked write to our paused pipe returns, which
+     it never does, so every seek and skip left a process (and its buffers) behind */
+  const kill = () => {
+    proc.stdout.destroy();
+    proc.kill('SIGKILL');
+  };
   const finish = () => {
     if (done) return;
     done = true;
     on.end(sent);
-    proc.kill();
+    kill();
   };
 
   function sendFormat() {
@@ -101,7 +107,7 @@ export function startSession(o, on) {
         h = parseWavHead(head);
       } catch (e) {
         done = true;
-        proc.kill();
+        kill();
         return on.error(String(/** @type {any} */ (e).message));
       }
       if (!h) return;
@@ -145,7 +151,7 @@ export function startSession(o, on) {
     },
     close() {
       done = true;
-      proc.kill();
+      kill();
     },
     pid: () => proc.pid,
   };

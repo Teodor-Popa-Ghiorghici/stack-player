@@ -4,8 +4,14 @@
 /**
  * @typedef {{id: string, label: string, budget: number, unit: string, better: 'lower' | 'higher'}} Budget
  * @typedef {{value: number | null, note?: string}} Probe
- * @typedef {Budget & Probe & {status: 'pass' | 'miss' | 'n/a'}} Row
+ * @typedef {Budget & Probe & {limit: number, status: 'pass' | 'tolerated' | 'miss' | 'n/a'}} Row
  */
+
+/** CI runners are noisier than a laptop: a check fails only past the budget plus this much (B23). */
+export const TOLERANCE = 0.2;
+
+/** The number a check fails at: the budget with the CI tolerance on the bad side. @param {Budget} b */
+export const limitOf = (b) => (b.better === 'lower' ? b.budget * (1 + TOLERANCE) : b.budget / (1 + TOLERANCE));
 
 /** @type {Budget[]} */
 export const BUDGETS = [
@@ -13,41 +19,57 @@ export const BUDGETS = [
   { id: 'playToAudio', label: 'Play to first audio', budget: 150, unit: 'ms', better: 'lower' },
   { id: 'nextGap', label: 'Next track gap', budget: 50, unit: 'ms', better: 'lower' },
   { id: 'seekToAudio', label: 'Seek to audio (p95)', budget: 50, unit: 'ms', better: 'lower' },
-  { id: 'search', label: 'Search latency', budget: 50, unit: 'ms', better: 'lower' },
+  { id: 'search', label: 'Search keystroke, 20,000 tracks (p95)', budget: 50, unit: 'ms', better: 'lower' },
   {
     id: 'scrollFps',
-    label: 'Scroll frame rate (p95 frame)',
+    label: 'Scroll the library, 20,000 tracks (p95 frame)',
     budget: 58,
     unit: 'fps',
     better: 'higher',
   },
-  { id: 'idleCpu', label: 'Idle CPU (paused)', budget: 1, unit: '%', better: 'lower' },
-  { id: 'memory', label: 'Memory while playing', budget: 300, unit: 'MB', better: 'lower' },
+  { id: 'importTime', label: 'Import 1,000 files', budget: 60, unit: 's', better: 'lower' },
+  { id: 'idleCpu', label: 'Idle CPU (paused, worst screen)', budget: 1, unit: '%', better: 'lower' },
+  { id: 'playCpu', label: 'CPU while playing (face, lyrics panel)', budget: 15, unit: '%', better: 'lower' },
+  /* ADR 010: 300 MB was set before anyone measured Electron; an empty window is 287 MB private on
+     Linux, so the budget is what the app really needs (PLATFORM below: Windows CI 411-421 MB,
+     Linux CI 543-585 MB with the runner's software GL). Cold start on Linux CI ranged 1.0-1.5 s
+     between runner hosts for the same code; Windows CI 0.86-1.0 s */
+  { id: 'memory', label: 'Memory while playing (private, whole process tree)', budget: 420, unit: 'MB', better: 'lower' },
 ];
+
+/** Budgets that differ by system, set from the CI runs (ADR 010). @type {Record<string, Record<string, number>>} */
+const PLATFORM = { win32: { memory: 420 }, linux: { memory: 520, coldStart: 1300 } };
+
+/** @param {Budget} b @returns {Budget} */
+const forPlatform = (b) => ({ ...b, budget: PLATFORM[process.platform]?.[b.id] ?? b.budget });
 
 /** @param {Record<string, Probe>} results @returns {Row[]} */
 export function evaluate(results) {
-  return BUDGETS.map((b) => {
+  return BUDGETS.map(forPlatform).map((b) => {
     const r = results[b.id] || { value: null, note: 'not measured' };
+    const limit = limitOf(b);
+    const within = (/** @type {number} */ v, /** @type {number} */ to) => (b.better === 'lower' ? v <= to : v >= to);
     const status =
       r.value === null || !Number.isFinite(r.value)
         ? 'n/a'
-        : (b.better === 'lower' ? r.value <= b.budget : r.value >= b.budget)
+        : within(r.value, b.budget)
           ? 'pass'
-          : 'miss';
-    return { ...b, ...r, status };
+          : within(r.value, limit)
+            ? 'tolerated'
+            : 'miss';
+    return { ...b, ...r, limit, status };
   });
 }
 
 /** @param {Row[]} rows */
 export function renderTable(rows) {
   const cell = (/** @type {Row} */ r) => (r.value === null ? '-' : `${round(r.value)} ${r.unit}`);
-  const head = '| Probe | Value | Budget | Result | Note |\n| --- | --- | --- | --- | --- |';
+  const head = '| Probe | Value | Budget | Fails at | Result | Note |\n| --- | --- | --- | --- | --- | --- |';
   return [
     head,
     ...rows.map(
       (r) =>
-        `| ${r.label} | ${cell(r)} | ${r.better === 'lower' ? '<=' : '>='} ${r.budget} ${r.unit} | ${r.status} | ${r.note || ''} |`,
+        `| ${r.label} | ${cell(r)} | ${r.better === 'lower' ? '<=' : '>='} ${r.budget} ${r.unit} | ${r.better === 'lower' ? '>' : '<'} ${round(r.limit)} ${r.unit} | ${r.status} | ${r.note || ''} |`,
     ),
   ].join('\n');
 }

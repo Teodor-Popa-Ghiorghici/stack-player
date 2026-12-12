@@ -70,3 +70,35 @@ test('seek starts at the exact frame; a trim limits the length', { skip: !have }
 test('a missing file is an error', { skip: !have }, async () => {
   await assert.rejects(collect({ bin, path: join(tmpdir(), 'no-such-file.flac') }));
 });
+
+/* B23: closing a decode whose pipe is full must end FFmpeg: it is blocked in a write, where
+   SIGTERM never gets through, so a seek or a skip used to leave a process behind each time */
+test('close ends an FFmpeg that is blocked on a full pipe', { skip: !have }, async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'stack-dec-'));
+  const n = 44100 * 120;
+  const b = Buffer.alloc(44 + n * 4);
+  b.write('RIFF', 0); b.writeUInt32LE(36 + n * 4, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16);
+  b.writeUInt16LE(1, 20); b.writeUInt16LE(2, 22); b.writeUInt32LE(44100, 24); b.writeUInt32LE(44100 * 4, 28);
+  b.writeUInt16LE(4, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n * 4, 40);
+  const file = join(dir, 'long.wav');
+  writeFileSync(file, b);
+  const s = startSession({ bin, path: file }, { format() {}, pcm() {}, end() {}, error() {} });
+  s.credit(1000);
+  await new Promise((r) => setTimeout(r, 700));
+  const pid = /** @type {number} */ (s.pid());
+  assert.doesNotThrow(() => process.kill(pid, 0), 'FFmpeg is running, held back by the full pipe');
+  s.close();
+  /** @param {number} ms */
+  const gone = async (ms) => {
+    for (let t = 0; t < ms; t += 50) {
+      try {
+        process.kill(pid, 0);
+      } catch {
+        return true;
+      }
+      await new Promise((r) => setTimeout(r, 50));
+    }
+    return false;
+  };
+  assert.ok(await gone(2000), 'FFmpeg exited after close');
+});

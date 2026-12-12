@@ -3,12 +3,12 @@
 import { readFileSync } from 'node:fs';
 import { pickCommand } from '../observe/lib/scenario.mjs';
 import { commandIds } from '../observe/lib/steps.mjs';
-import { firstSoundMs, longestGapMs, frameStats, median, wavChannel0 } from './lib/budgets.mjs';
+import { firstSoundMs, longestGapMs, wavChannel0 } from './lib/budgets.mjs';
+import { treeMemoryMb } from './lib/procs.mjs';
 
 export const PLAY = ['player.play', 'transport.play', 'engine.play', 'player.toggle'];
 export const NEXT = ['player.next', 'transport.next', 'engine.next'];
 export const PAUSE = ['player.pause', 'transport.pause', 'engine.pause'];
-const SEARCH = ['library.search', 'search.query', 'search.run'];
 
 /** @typedef {import('playwright').Page} Page @typedef {import('playwright').ElectronApplication} App */
 /** @typedef {import('./lib/budgets.mjs').Probe} Probe */
@@ -132,81 +132,34 @@ export async function nextGap(page) {
 }
 
 /** @param {Page} page @returns {Promise<Probe>} */
-export async function search(page) {
-  const id = pickCommand(SEARCH, await commandIds(page));
-  if (!id) return { value: null, note: 'no search command yet (B05/B10)' };
-  /** @type {number[]} */
-  const times = [];
-  for (const q of ['a', 'th', 'love', 'zz', 'e']) {
-    times.push(
-      await page.evaluate(
-        async ([c, a]) => {
-          const t = performance.now();
-          await /** @type {any} */ (window).__stack.run(c, a);
-          return performance.now() - t;
-        },
-        [id, q],
-      ),
-    );
-  }
-  return { value: median(times), note: `median of 5 via ${id}` };
-}
-
-/** @param {Page} page @returns {Promise<Probe>} */
-export async function scrollFps(page) {
-  const intervals = await page.evaluate(async () => {
-    const pick =
-      document.querySelector('[data-testid="library-list"]') ||
-      [...document.querySelectorAll('*')]
-        .filter(
-          (e) =>
-            e.scrollHeight > e.clientHeight + 200 && getComputedStyle(e).overflowY !== 'visible',
-        )
-        .sort((a, b) => b.scrollHeight - a.scrollHeight)[0];
-    if (!pick) return null;
-    /** @type {number[]} */
-    const out = [];
-    let last = performance.now();
-    for (let i = 0; i < 90; i++) {
-      await new Promise((r) => requestAnimationFrame(r));
-      const now = performance.now();
-      if (i) out.push(now - last);
-      last = now;
-      pick.scrollTop += 60;
-    }
-    return out;
-  });
-  if (!intervals) return { value: null, note: 'nothing scrollable yet (library list: B10)' };
-  const f = frameStats(intervals);
-  return f ? { value: f.fps, note: `p95 frame ${f.p95.toFixed(1)} ms` } : { value: null };
-}
-
-/** Sum of every app process's CPU share over `seconds` while paused. @param {App} app @param {number} seconds @returns {Promise<Probe>} */
-export async function idleCpu(app, seconds) {
-  const sample = () =>
-    app.evaluate(({ app: a }) => a.getAppMetrics().reduce((s, m) => s + m.cpu.percentCPUUsage, 0));
-  await sample();
-  await new Promise((r) => setTimeout(r, seconds * 1000));
-  return { value: await sample(), note: `all processes, ${seconds} s` };
-}
-
-/** @param {Page} page @param {App} app @returns {Promise<Probe>} */
-export async function memory(page, app) {
-  const play = pickCommand(PLAY, await commandIds(page));
-  if (play) {
-    await run(page, play);
-    await page.waitForTimeout(2000);
-  }
-  const kb = await app.evaluate(({ app: a }) =>
-    a.getAppMetrics().reduce((s, m) => s + m.memory.workingSetSize, 0),
-  );
-  const mb = Math.round(kb / 1024);
-  return play
-    ? { value: kb / 1024, note: 'working set, playing' }
-    : { value: null, note: `nothing playing yet (B02/B09); idle working set ${mb} MB` };
-}
-
-/** @param {Page} page @returns {Promise<Probe>} */
 export async function seekToAudio(page) {
   return (await engineLatency(page, 'seek')) || { value: null, note: 'nothing loaded to seek in (run with --library)' };
+}
+
+/**
+ * Process creation to the app being usable (the renderer's stack:ready), so the harness's
+ * own launch time (Playwright attaching) is not counted. @param {Page} page @param {App} app @returns {Promise<Probe>}
+ */
+export async function coldStart(page, app) {
+  const created = await app.evaluate(() => process.getCreationTime());
+  const m = await page.evaluate(() => ({
+    origin: performance.timeOrigin,
+    ready: /** @type {any} */ (window).__stack.perf().marks['stack:ready'] || 0,
+  }));
+  if (!created || !m.ready) return { value: null, note: 'no creation time or ready mark' };
+  return { value: m.origin + m.ready - created, note: 'process creation to stack:ready' };
+}
+
+/**
+ * Private memory of the whole process tree after 3 s of playback, in MB (lib/procs.mjs).
+ * @param {Page} page @param {App} app @returns {Promise<Probe>}
+ */
+export async function memory(page, app) {
+  const play = pickCommand(PLAY, await commandIds(page));
+  if (!play) return { value: null, note: 'no play command' };
+  await run(page, play);
+  await page.waitForTimeout(3000);
+  const pid = /** @type {number} */ (app.process().pid);
+  const m = treeMemoryMb(pid);
+  return { value: m.mb, note: `${m.processes} processes, ${process.platform === 'win32' ? 'private bytes' : 'PSS'}, playing` };
 }

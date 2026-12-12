@@ -1,7 +1,8 @@
 /* The player (AudioWorklet): voices in play order, each fed by its own FFmpeg over a
    MessagePort. The next voice starts on the exact frame the current one runs out (gapless),
-   or overlaps it by the crossfade. Plain script: worklets cannot import our modules, so
-   the crossfade curves here mirror xfade.js (which has the tests). */
+   or overlaps it by the crossfade. The crossfade curves here mirror xfade.js (which has the
+   tests); a voice is voice.js. */
+import { Voice, Snippet } from './voice.js';
 
 /* worklet globals, typed loosely (TypeScript's DOM lib does not describe the worklet scope) */
 const G = /** @type {any} */ (globalThis);
@@ -12,127 +13,15 @@ const frameNow = () => /** @type {number} */ (G.currentFrame);
 /* decoded audio held ahead per voice: 4 s, or the crossfade plus 2 s (the end of a track
    must be in hand before its crossfade starts) */
 const WINDOW_S = 4;
-const CREDIT_STEP_S = 0.5;
 const REPORT_FRAMES = 1024;
 const DECLICK = 128; /* frames of crossfade when a seek or a jump replaces what plays */
-const SILENT = 0.001; /* -60 dBFS: smart crossfade's idea of silence */
-
-class Voice {
-  /** @param {any} m @param {number} rate @param {number} window frames */
-  constructor(m, rate, window) {
-    this.id = m.id;
-    this.ch = m.channels || 2;
-    this.port = m.port || null;
-    /** @type {Float32Array[]} */
-    this.chunks = [];
-    this.off = 0; /* sample offset in chunks[0] */
-    this.buffered = 0; /* frames */
-    this.played = 0;
-    this.eof = !this.port;
-    this.total = this.port ? -1 : Math.max(0, Math.round(m.silentFrames || 0));
-    this.silent = !this.port;
-    this.xfadeIn = !!m.xfadeIn;
-    this.smart = !!m.smart;
-    this.owed = 0;
-    this.tail = -1; /* smart: silent frames at the end, once known */
-    this.started = false;
-    this.rg = this.rgTo = m.gain ?? 1; /* B12: ReplayGain, eased toward rgTo when it changes */
-    if (this.port) {
-      for (const d of m.pre || []) this.onPort(d);
-      this.port.onmessage = (e) => this.onPort(e.data);
-      const more = Math.round(window - (m.granted || 0));
-      if (more > 0) this.port.postMessage({ type: 'credit', frames: more });
-    }
-    this.creditStep = Math.round(CREDIT_STEP_S * rate);
-  }
-  /** @param {any} d */
-  onPort(d) {
-    if (d.type === 'pcm') {
-      this.chunks.push(d.data);
-      this.buffered += d.data.length / this.ch;
-    } else if (d.type === 'end') {
-      this.eof = true;
-      this.total = d.frames;
-    } else if (d.type === 'error') {
-      this.eof = true;
-      this.total = this.played + this.buffered;
-      this.error = d.message;
-    }
-  }
-  remaining() {
-    return this.total < 0 ? Infinity : this.total - this.played;
-  }
-  /** Writes the next frame into o[0], o[1]; false when nothing is buffered. @param {number[]} o */
-  pull(o) {
-    if (this.silent) {
-      if (this.played >= this.total) return false;
-      this.played++;
-      o[0] = o[1] = 0;
-      return true;
-    }
-    if (!this.buffered) return false;
-    const c = this.chunks[0];
-    if (this.rg !== this.rgTo) this.rg = Math.abs(this.rgTo - this.rg) < 1e-6 ? this.rgTo : this.rg + (this.rgTo - this.rg) * 0.002;
-    o[0] = c[this.off] * this.rg;
-    o[1] = (this.ch > 1 ? c[this.off + 1] : c[this.off]) * this.rg;
-    this.off += this.ch;
-    if (this.off >= c.length) {
-      this.chunks.shift();
-      this.off = 0;
-    }
-    this.buffered--;
-    this.played++;
-    if (++this.owed >= this.creditStep && this.port) {
-      this.port.postMessage({ type: 'credit', frames: this.owed });
-      this.owed = 0;
-    }
-    return true;
-  }
-  /** Frames of silence at the end, when the whole end is buffered (smart crossfade). */
-  trailingSilence() {
-    if (this.tail >= 0 || !this.eof || this.silent) return Math.max(0, this.tail);
-    let n = 0;
-    outer: for (let k = this.chunks.length - 1; k >= 0; k--) {
-      const c = this.chunks[k];
-      const from = k === 0 ? this.off : 0;
-      for (let i = c.length - 1; i >= from; i--) {
-        if (Math.abs(c[i]) > SILENT) break outer;
-        n++;
-      }
-    }
-    this.tail = Math.floor(n / this.ch);
-    return this.tail;
-  }
-  /** Drops leading silence that is already buffered (smart crossfade into this voice). */
-  skipLeadingSilence(max) {
-    const o = [0, 0];
-    let n = 0;
-    while (n < max && this.buffered) {
-      const c = this.chunks[0];
-      const a = Math.abs(c[this.off]), b = this.ch > 1 ? Math.abs(c[this.off + 1]) : a;
-      if (a > SILENT || b > SILENT) break;
-      this.pull(o);
-      n++;
-    }
-    return n;
-  }
-  close() {
-    if (this.port) {
-      this.port.postMessage({ type: 'close' });
-      this.port.onmessage = null;
-      this.port.close();
-    }
-    this.chunks = [];
-    this.buffered = 0;
-  }
-}
 
 class Player extends Base {
   constructor() {
     super();
     /** @type {Voice[]} */
     this.voices = [];
-    /** @type {{v: Voice, left: number}[]} */
+    /** @type {{v: Voice | Snippet, left: number}[]} */
     this.fading = [];
     this.playing = false;
     this.gain = 0; /* pause/play ramp */
@@ -162,6 +51,21 @@ class Player extends Base {
         this.started(v, 0);
         this.wantSound = true;
       } else this.voices.push(v);
+    } else if (m.cmd === 'seekIn') {
+      /* B23: a seek inside what the playing voice holds (8 s behind, 4 s ahead) moves in its buffer */
+      const v = this.voices[0];
+      let ok = false;
+      if (v && v.id === m.id && this.fadePos < 0) {
+        const delta = Math.round(m.to * rate()) - v.played;
+        const snip = delta ? v.snippet(DECLICK) : null;
+        ok = v.moveBy(delta);
+        if (ok) {
+          if (snip) this.fading.push({ v: new Snippet(snip), left: DECLICK });
+          this.wantSound = true;
+          this.sinceReport = REPORT_FRAMES;
+        }
+      }
+      this.port.postMessage({ ev: 'seekIn', tag: m.tag, ok, id: m.id, played: v ? v.played : 0, at: frameNow() });
     } else if (m.cmd === 'skip') {
       /* the next button, with the next track already decoded: no wait for FFmpeg */
       const old = this.voices.shift();

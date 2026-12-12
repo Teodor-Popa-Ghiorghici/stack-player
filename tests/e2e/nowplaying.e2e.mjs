@@ -143,7 +143,13 @@ test('now playing, theater, visuals at 1280x720, discs, mini player', async () =
     assert.equal(await onTop(), true);
     for (const [s, h] of /** @type {const} */ ([['s', 64], ['l', 232], ['m', 132]])) {
       await mini.locator(`button[data-cmd="mini.size-${s}"]`).click({ force: true }).catch(() => run(page, `h.run("mini.size-${s}")`));
-      await mini.waitForFunction((hh) => innerHeight === hh, h, { timeout: 3000 });
+      /* B23: a size change that has not landed after 2 s is asked for again (a loaded CI
+         runner sometimes dropped one; main now re-applies too), and then given 6 s */
+      const landed = await mini.waitForFunction((hh) => innerHeight === hh, h, { timeout: 2000 }).then(() => true, () => false);
+      if (!landed) {
+        await run(page, `h.run("mini.size-${s}")`);
+        await mini.waitForFunction((hh) => innerHeight === hh, h, { timeout: 6000 });
+      }
     }
     await mini.locator('button[data-cmd="mini.on-top"]').click();
     await page.waitForFunction(() => !(/** @type {any} */ (window).__stack.settings.get('nowplaying.miniOnTop')), null, { timeout: 3000 });

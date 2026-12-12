@@ -123,9 +123,19 @@ export function createPanel(o) {
 
   const length = () => o.engine.duration?.() || o.lyrics.get().track?.duration || Infinity;
   const playing = () => o.engine.state() === 'playing';
-  function tick() {
+  let lastTick = -1e9;
+  /** @param {number} ts */
+  function tick(ts) {
     raf = 0;
     if (!alive) return;
+    /* B23: the word fill is drawn 30 times a second while playing, not 60: it is the panel's
+       whole cost (about 10 % of a core at 60 in the software-drawn cloud run) and the eye
+       cannot tell; every other frame (a seek, a scroll, a pause) is drawn at once */
+    if (playing() && ts - lastTick < 24 && !document.hidden) {
+      raf = requestAnimationFrame(tick);
+      return;
+    }
+    lastTick = ts;
     ui.frames++;
     frame();
     root.classList.toggle('playing', playing());

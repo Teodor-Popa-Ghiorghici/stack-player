@@ -7,6 +7,11 @@ const LAYOUT = 'aformat=channel_layouts=mono|stereo';
 /* only used when a gapless join crosses sample rates: the context cannot change mid-stream */
 const RESAMPLE = 'filter_size=64:phase_shift=10:cutoff=0.97';
 
+/* B23 seek and play latency: for PCM files the header says everything, but FFmpeg's default
+   probe reads and decodes up to 5 s of audio first (15.7 ms to the first byte, 3.4 ms without).
+   Compressed formats keep the default: a short probe can miss an HE-AAC rate or a late stream. */
+const PCM_FILE = /\.(wav|wave|aif|aiff|aifc)$/i;
+
 /**
  * @param {{path: string, start?: number, rate?: number}} o
  *   start: seconds to seek to before decoding; rate: resample to this rate (0: the file's)
@@ -16,6 +21,7 @@ export function decodeArgs(o) {
   return [
     '-hide_banner', '-nostdin', '-nostats', '-loglevel', 'info',
     ...(o.start && o.start > 0 ? ['-ss', o.start.toFixed(6)] : []),
+    ...(PCM_FILE.test(o.path) ? ['-probesize', '65536', '-analyzeduration', '0'] : []),
     '-i', o.path, '-map', '0:a:0', '-vn', '-af', af,
     '-f', 'wav', '-c:a', 'pcm_f32le', '-',
   ];

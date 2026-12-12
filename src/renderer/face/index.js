@@ -19,6 +19,9 @@ import { attachChin } from './chin.js';
 import { createViews } from './views.js';
 import { initialState, PARAM_KEYS, TRANSPORT_KEYS } from './state.js';
 
+/** frames are 16.7 ms apart at 60 Hz: wait for the second one after a draw */
+const CALM_FRAME_MS = 24;
+
 /**
  * @param {{host: HTMLElement, engine: any, settings: import('../../contracts/settings.js').Settings,
  *   importFiles: (files: File[]) => void, setTab: (id: string) => void, onTheme: (P: Record<string, string>) => void,
@@ -82,9 +85,14 @@ export function mountFace(o) {
       (kick(), X.cmd) ? X.cmd.run(id, args).catch((/** @type {any} */ e) => console.error(`command ${id} failed: ${e?.message || e}`)) : Promise.resolve(),
   };
   X.fit = () => {
+    /* B23: in a layout the face is parked off screen at a fixed 1600 x 1290 and only copied
+       into its panels; drawing it that big every frame cost most of the CPU (lyrics layout:
+       the copies alone were 58 % of a playing core). It is drawn at the largest scale a panel
+       shows it at instead, so each panel's copy is 1:1 or a small reduction. */
+    const need = Math.max(0, ...[...(X.views || [])].map((/** @type {any} */ v) => (v.need ? v.need() : 0)));
     const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
-    if (r.width < 8) return;
-    const w = Math.min(2600, Math.round(r.width * dpr)), h = Math.round(w * 386 / 480);
+    if (!need && r.width < 8) return;
+    const w = Math.min(2600, need ? Math.max(480, Math.round(480 * need)) : Math.round(r.width * dpr)), h = Math.round(w * 386 / 480);
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; g.imageSmoothingEnabled = false; }
     F.K = cv.width / 480;
     g.setTransform(F.K, 0, 0, F.K, 0, 0);
@@ -157,7 +165,11 @@ export function mountFace(o) {
   const busy = () =>
     S.playing || S.noteT > 0 || S.disc > 0.001 || Math.abs(S.tray - (S.trayDir > 0 ? 1 : 0)) > 0.002 ||
     S.vuL > 0.002 || S.vuR > 0.002 || S.glow > 0.01 || performance.now() < busyUntil;
-  for (const ev of ['pointermove', 'pointerdown', 'pointerup', 'wheel', 'keydown', 'keyup', 'drop']) listen.on(window, ev, kick);
+  /* B23: playing and left alone, the face is drawn 30 times a second, not 60 (software-drawn
+     canvases cost most of a core at 60); a touch, a key or a change of track draws every frame */
+  let lastInput = -1e9, lastDraw = 0;
+  const touch = () => { lastInput = performance.now(); kick(); };
+  for (const ev of ['pointermove', 'pointerdown', 'pointerup', 'wheel', 'keydown', 'keyup', 'drop']) listen.on(window, ev, touch);
   listen.on(window, 'resize', kick);
   listen.on(document, 'visibilitychange', kick);
   for (const ev of ['state', 'track', 'seeked', 'queue']) offs.push(engine.events.on(ev, () => { busyUntil = performance.now() + 500; kick(); }));
@@ -165,6 +177,11 @@ export function mountFace(o) {
   function frame(ts) {
     raf = 0;
     if (!alive) return;
+    if (S.playing && ts - lastDraw < CALM_FRAME_MS && ts - lastInput > 1500 && S.disc < 0.001 && !S.noteT && performance.now() > busyUntil) {
+      raf = requestAnimationFrame(frame);
+      return;
+    }
+    lastDraw = ts;
     const dt = Math.min(0.1, (ts - last) / 1000 || 0); last = ts;
     sync();
     if (S.noteT > 0) { S.noteT -= dt; if (S.noteT <= 0) S.note = ''; }

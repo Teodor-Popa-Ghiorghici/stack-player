@@ -108,6 +108,32 @@ export function createVoices(o) {
     return { id };
   }
 
+  /** @type {Map<number, (a: any) => void>} */
+  const asked = new Map();
+  let tags = 0;
+  /**
+   * B23: a seek inside what the playing voice already holds is a move in its buffer, with no
+   * new FFmpeg (its start is most of a seek's time, and more than half on Windows). False when
+   * the worklet does not hold the target; the caller then decodes from there.
+   * @param {Track} track @param {number} to @param {number} my
+   */
+  async function seekIn(track, to, my) {
+    const m = curId ? meta.get(curId) : null;
+    const out = o.output();
+    if (!m || !out || !curId || m.track !== track || to < m.offset) return false;
+    const tag = ++tags;
+    const a = await new Promise((res) => {
+      asked.set(tag, res);
+      out.send({ cmd: 'seekIn', id: curId, to: to - m.offset, tag });
+      /* the worklet answers within a render quantum or two; a lost answer must not hold the seek */
+      setTimeout(() => asked.delete(tag) && res(null), 250);
+    });
+    if (!a || !a.ok || my !== seekSeq) return !!(a && a.ok);
+    base = { id: a.id, played: a.played, at: a.at };
+    if (o.playing()) frozen = null;
+    return true;
+  }
+
   return {
     /** A track started by hand: the context follows its rate. @param {Track} track @param {number} start @param {(fileRate: number) => Promise<number>} ensure */
     async open(track, start, ensure) {
@@ -131,6 +157,7 @@ export function createVoices(o) {
       await opening;
       if (my !== seekSeq || !o.output()) return;
       frozen = to;
+      if (await seekIn(track, to, my)) return;
       const r = await attach(track, to, { rate: rateNow(), front: true, keepNext: true, stale: () => my !== seekSeq });
       if (r.id) {
         if (curId) meta.delete(curId);
@@ -218,6 +245,9 @@ export function createVoices(o) {
         base = { id: d.id, played: 0, at: d.at };
         /* paused, the clock already holds where open or seek put it (a seek may be on its way) */
         if (o.playing()) frozen = null;
+      } else if (d.ev === 'seekIn') {
+        const res = asked.get(d.tag);
+        if (res) (asked.delete(d.tag), res(d));
       } else if (d.ev === 'pos') {
         if (d.id === curId) base = { id: d.id, played: d.played, at: d.at };
       } else if (d.ev === 'ended') {
