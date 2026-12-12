@@ -25,7 +25,7 @@ async function until(page, fn, ms = 5000) {
   for (;;) {
     const s = await state(page);
     if (fn(s)) return s;
-    if (Date.now() - t0 > ms) throw new Error(`timed out; last state ${JSON.stringify(s.face)}`);
+    if (Date.now() - t0 > ms) throw new Error(`timed out; last state ${JSON.stringify({ engine: s.engine, pos: s.pos, ...s.face })}`);
     await page.waitForTimeout(50);
   }
 }
@@ -88,6 +88,20 @@ test('a fixture folder plays from the face: play, clock, next, previous, EQ pres
     await until(page, (x) => x.engine === 'paused');
     await press(page, 179, 90);
     await until(page, (x) => x.engine === 'playing');
+    /* skips that land while a track still loads keep playing; the toggle then pauses (main's
+       CI flake after B09: >>| then |<< during the load dropped the play) */
+    await page.evaluate(() => {
+      const h = /** @type {any} */ (window).__stack;
+      void h.run('player.next');
+      void h.run('player.prev');
+    });
+    await until(page, (x) => x.engine === 'playing' && x.face.current === first.id);
+    await page.evaluate(() => {
+      const h = /** @type {any} */ (window).__stack;
+      void h.run('player.next');
+      void h.run('player.toggle');
+    });
+    await until(page, (x) => x.engine === 'paused');
 
     await page.locator('canvas.hificv').focus();
     for (const [key, want] of /** @type {[string, number[]][]} */ ([
