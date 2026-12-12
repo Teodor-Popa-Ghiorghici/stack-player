@@ -1,0 +1,9 @@
+/* B26 looks: the fonts form */
+.lk-veil { position: fixed; inset: 0; background: rgb(0 0 0 / 55%); display: grid; place-items: center; z-index: 60; }
+.lk-card { display: grid; gap: 10px; padding: 16px 20px; min-width: 360px; background: var(--ui-surface, #1c1d21);
+  color: var(--ui-text-bright, #e8ecf2); border: 1px solid var(--ui-border, #4a4d56); font-family: var(--font-overlay, system-ui, sans-serif); }
+.lk-card h2 { margin: 0; font-weight: normal; color: var(--ui-accent, #ffb43c); }
+.lk-card label { display: grid; gap: 3px; }
+.lk-card input { font: inherit; padding: 4px 6px; background: var(--ui-bg, #000); color: inherit; border: 1px solid var(--ui-border, #4a4d56); }
+.lk-bar { display: flex; gap: 8px; justify-content: flex-end; }
+.lk-bar .on { background: var(--ui-accent, #ffb43c); color: var(--ui-on-accent, #000); }

@@ -1,0 +1,24 @@
+{
+  "cmd": {
+    "schedule": "Theme schedule: off, follow the system, or by time of day",
+    "album-theme": "Wear this theme whenever the playing album plays",
+    "fonts": "Fonts for the interface, overlays and lyrics",
+    "import-wsz": "Import a classic .wsz skin's colours",
+    "community": "Where is the community themes folder?"
+  },
+  "fonts": { "title": "Fonts", "ui": "Interface", "overlay": "Overlays and dialogs", "lyrics": "Lyrics", "theme": "The theme's font" },
+  "act": { "save": "Save", "cancel": "Cancel", "reset": "Use the theme's" },
+  "note": {
+    "mode-off": "THEME SCHEDULE OFF",
+    "mode-system": "THEME FOLLOWS THE SYSTEM",
+    "mode-time": "THEME BY TIME OF DAY",
+    "noAlbum": "PLAY AN ALBUM FIRST",
+    "albumOn": "THIS ALBUM WEARS THIS THEME",
+    "albumOff": "ALBUM THEME CLEARED",
+    "refused": "THAT THEME WAS REFUSED",
+    "added": "THEME ADDED: {name}",
+    "community": "COMMUNITY THEMES: {dir}"
+  },
+  "birthday": "HAPPY BIRTHDAY!",
+  "wszFile": "Classic skin"
+}

@@ -1,0 +1,24 @@
+{
+  "cmd": {
+    "schedule": "Program teme: oprit, după sistem sau după ora zilei",
+    "album-theme": "Poartă tema asta ori de câte ori cântă albumul curent",
+    "fonts": "Fonturi pentru interfață, ferestre și versuri",
+    "import-wsz": "Importă culorile unui skin clasic .wsz",
+    "community": "Unde este folderul de teme al comunității?"
+  },
+  "fonts": { "title": "Fonturi", "ui": "Interfață", "overlay": "Ferestre și dialoguri", "lyrics": "Versuri", "theme": "Fontul temei" },
+  "act": { "save": "Salvează", "cancel": "Anulează", "reset": "Folosește-le pe ale temei" },
+  "note": {
+    "mode-off": "PROGRAM TEME OPRIT",
+    "mode-system": "TEMA URMEAZĂ SISTEMUL",
+    "mode-time": "TEMA DUPĂ ORA ZILEI",
+    "noAlbum": "PORNEȘTE ÎNTÂI UN ALBUM",
+    "albumOn": "ALBUMUL POARTĂ TEMA ASTA",
+    "albumOff": "TEMA ALBUMULUI ȘTEARSĂ",
+    "refused": "TEMA A FOST REFUZATĂ",
+    "added": "TEMĂ ADĂUGATĂ: {name}",
+    "community": "TEME COMUNITATE: {dir}"
+  },
+  "birthday": "LA MULȚI ANI!",
+  "wszFile": "Skin clasic"
+}

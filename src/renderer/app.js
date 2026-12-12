@@ -275,3 +275,8 @@ if (bridge.testMode) /** @type {any} */ (globalThis).__stack.eq = eqArea;
 import { mountLyricsTools } from './lyrics-tools/index.js';
 const lyricsTools = mountLyricsTools({ commands, settings, i18n, engine, bridge, library: () => lib.current, ui: () => stack?.lib.L ?? null, lyricsNow: () => lyricsArea.lyrics.get() });
 if (bridge.testMode) /** @type {any} */ (globalThis).__stack.lyricsTools = lyricsTools.hook;
+
+/* B26: looks (theme schedule and album rules, birthday, fonts per role, community folder, .wsz) */
+import { mountLooks } from './looks/index.js';
+const looks = mountLooks({ commands, settings, i18n, engine, bridge, theme, say: (k, p) => stack?.face.say(k, p) });
+if (bridge.testMode) /** @type {any} */ (globalThis).__stack.looks = looks.hook;
