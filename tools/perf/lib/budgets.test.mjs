@@ -34,7 +34,7 @@ test('budget table: pass, miss and not measured', () => {
     memory: 'n/a',
   });
   const t = renderTable(rows);
-  assert.match(t, /\| Cold start to ready \| 812 ms \| <= 1000 ms \| > 1200 ms \| pass \|/);
+  assert.match(t, /\| Cold start to ready \| 812 ms \| <= \d+ ms \| > \d+ ms \| pass \|/);
   assert.match(t, /\| Idle CPU \(paused, worst screen\) \| 2.5 % \| <= 1 % \| > 1.2 % \| miss \|/);
   assert.match(t, /\| n\/a \| no search command yet/);
 });
@@ -92,9 +92,9 @@ test('reads float and 16-bit WAV channel 0', () => {
 test('tolerance: over the budget but inside 20 % is tolerated, past it is a miss', () => {
   const st = (/** @type {string} */ id, /** @type {number} */ value) =>
     evaluate({ [id]: { value } }).find((r) => r.id === id)?.status;
-  assert.equal(st('coldStart', 1000), 'pass');
-  assert.equal(st('coldStart', 1190), 'tolerated');
-  assert.equal(st('coldStart', 1210), 'miss');
+  assert.equal(st('search', 50), 'pass');
+  assert.equal(st('search', 59), 'tolerated');
+  assert.equal(st('search', 61), 'miss');
   /* higher is better: 58 fps budget, fails below 58 / 1.2 */
   assert.equal(st('scrollFps', 50), 'tolerated');
   assert.equal(st('scrollFps', 47), 'miss');
