@@ -1,6 +1,7 @@
 //! Windows: WASAPI exclusive, event driven. cpal is not used because its WASAPI backend
 //! only opens shared streams (always through the Windows mixer). Compile-checked in the
 //! spike; it has not run on a real device yet (V3 on Teo's PC does that in B20).
+use crate::ev::{emit, esc};
 use crate::fmt::{s24_3_to_s32, Format, Sink};
 use wasapi::*;
 
@@ -116,9 +117,8 @@ pub fn list() {
     let Ok(col) = en.get_device_collection(Direction::Render) else { return };
     for d in &col {
         if let Ok(d) = d {
-            println!(r#"{{"ev":"device","id":"{}","desc":"{}"}}"#,
-                d.get_id().unwrap_or_default().replace('\\', "\\\\"),
-                d.get_friendlyname().unwrap_or_default().replace('"', "'"));
+            emit(format!(r#"{{"ev":"device","id":"{}","desc":"{}","kind":"exclusive"}}"#,
+                esc(&d.get_id().unwrap_or_default()), esc(&d.get_friendlyname().unwrap_or_default())));
         }
     }
 }

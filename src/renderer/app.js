@@ -270,3 +270,9 @@ if (bridge.testMode)
 import { mountEq } from './eq/index.js';
 const eqArea = mountEq({ commands, settings, i18n, engine, bridge, ready, face: () => stack?.face });
 if (bridge.testMode) /** @type {any} */ (globalThis).__stack.eq = eqArea;
+
+/* B20: native output (stack-out: exclusive / bit-perfect) and the signal path panel.
+   Mounted at load: the engine's route must be in place before the first track opens. */
+import { mountOutput } from './signalpath/index.js';
+const outputArea = mountOutput({ commands, settings, i18n, engine, bridge, ready, say: (k, p) => stack?.face.say(k, p) });
+if (bridge.testMode) /** @type {any} */ (globalThis).__stack.output = outputArea;

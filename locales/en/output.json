@@ -1,0 +1,81 @@
+{
+  "cmd": {
+    "exclusive": "Exclusive output on or off",
+    "mode": "Next output mode",
+    "mode-shared": "Output: shared (Web Audio, every effect)",
+    "mode-exclusive": "Output: exclusive (the device held, converted when it asks)",
+    "mode-bitperfect": "Output: bit-perfect (the file's own samples)",
+    "device": "Choose the device for exclusive output",
+    "signal-path": "Show the signal path",
+    "close": "Close the signal path"
+  },
+  "mode": {
+    "shared": "Shared",
+    "exclusive": "Exclusive",
+    "bitperfect": "Bit-perfect"
+  },
+  "note": {
+    "mode": "Output: {mode}",
+    "device": "Exclusive output device: {device}"
+  },
+  "fallback": {
+    "busy": "The device is busy{holder, select, none {} other { (held by {holder})}}: playing through Shared",
+    "format": "The device does not take this file's format: playing through Shared",
+    "device-lost": "The device went away: playing through Shared",
+    "nofile": "Exclusive output plays files on this computer only: playing through Shared",
+    "missing": "Exclusive output is not installed: playing through Shared",
+    "file": "The file could not be read for exclusive output: playing through Shared",
+    "exit": "Exclusive output stopped: playing through Shared",
+    "open": "The device could not be opened: playing through Shared"
+  },
+  "why": {
+    "dsp": "Playing through Shared while these are on: {stages}",
+    "busy": "Shared: the device was busy{holder, select, none {} other { (held by {holder})}}. Choose the mode again to retry.",
+    "format": "Shared: the device did not take the file's format. Choose the mode again to retry.",
+    "device-lost": "Shared: the device went away. Choose the mode again to retry.",
+    "nofile": "Shared: this track is not a file on this computer",
+    "missing": "Shared: exclusive output is not installed",
+    "file": "Shared: the file could not be read for exclusive output",
+    "exit": "Shared: exclusive output stopped. Choose the mode again to retry.",
+    "open": "Shared: the device could not be opened. Choose the mode again to retry."
+  },
+  "panel": {
+    "title": "Signal path",
+    "mode": "Output mode",
+    "device": "Device",
+    "default": "System default",
+    "pure": "Bit-perfect: nothing changes the samples",
+    "processed": "Processed by: {stages}",
+    "idle": "Nothing is playing",
+    "on": "on",
+    "off": "off",
+    "untouched": "untouched",
+    "changes": "changes the sound"
+  },
+  "stage": {
+    "file": "File",
+    "decode": "Decoder",
+    "downmix": "Downmix to stereo",
+    "resample": "Resample",
+    "replaygain": "ReplayGain",
+    "headroom": "Automatic headroom",
+    "speed": "Speed",
+    "peq": "Parametric EQ",
+    "peq-preamp": "EQ preamp",
+    "eq": "EQ knobs",
+    "compare": "A/B compare",
+    "crossfeed": "Crossfeed",
+    "swap": "Swap left and right",
+    "polarity": "Polarity",
+    "amp": "Trim, bass, loudness, width, balance",
+    "room": "Room",
+    "volume": "Volume",
+    "limiter": "True-peak limiter",
+    "os-resample": "Resampled for the device",
+    "pad": "Wider slot (lossless)",
+    "convert-rate": "Sample rate converted",
+    "convert-depth": "Bit depth converted",
+    "convert-channels": "Channels folded to stereo",
+    "out": "Output"
+  }
+}

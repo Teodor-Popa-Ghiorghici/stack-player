@@ -130,6 +130,16 @@ contextBridge.exposeInMainWorld(
       ready: () => ipcRenderer.send('stack:mini:ready'),
       command: (id) => ipcRenderer.send('stack:mini:command', String(id)),
     }),
+    /* B20: native output (stack-out): calls answer with a promise, events arrive on on() */
+    output: Object.freeze({
+      config: () => ipcRenderer.sendSync('stack:output:config'),
+      call: (method, arg) => ipcRenderer.invoke('stack:output:call', String(method), arg),
+      on: (fn) => {
+        const h = (_e, ev) => fn(ev);
+        ipcRenderer.on('stack:output:event', h);
+        return () => ipcRenderer.off('stack:output:event', h);
+      },
+    }),
   }),
 );
 ipcRenderer.on('stack:decode:port', (e, msg) => {
