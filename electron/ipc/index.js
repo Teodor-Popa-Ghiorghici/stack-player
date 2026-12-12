@@ -12,6 +12,7 @@ import { registerThemeIpc } from './theme.js';
 import { registerPlaylistsIpc } from './playlists.js';
 import { registerLayoutIpc } from './layout.js';
 import { registerLyricsIpc } from './lyrics.js';
+import { registerLyricsToolsIpc } from './lyricstools.js';
 
 export function registerIpc() {
   registerAppIpc();
@@ -27,4 +28,5 @@ export function registerIpc() {
   registerPlaylistsIpc();
   registerLayoutIpc();
   registerLyricsIpc();
+  registerLyricsToolsIpc();
 }

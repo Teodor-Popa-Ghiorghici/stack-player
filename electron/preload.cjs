@@ -94,6 +94,15 @@ contextBridge.exposeInMainWorld(
       find: (track) => ipcRenderer.invoke('stack:lyrics:find', track),
       offset: (p) => ipcRenderer.invoke('stack:lyrics:offset', p),
     }),
+    /* B15: lyrics tools (save, .lrc folder import, which songs miss synced lyrics, clipboard) */
+    lyricstools: Object.freeze({
+      save: (r) => ipcRenderer.invoke('stack:lyricstools:save', r),
+      scan: (q) => ipcRenderer.invoke('stack:lyricstools:scan', q),
+      read: (file) => ipcRenderer.invoke('stack:lyricstools:read', String(file)),
+      synced: (tracks) => ipcRenderer.invoke('stack:lyricstools:synced', tracks),
+      copy: (text) => ipcRenderer.invoke('stack:lyricstools:copy', String(text)),
+      paste: () => ipcRenderer.invoke('stack:lyricstools:paste'),
+    }),
   }),
 );
 ipcRenderer.on('stack:decode:port', (e, msg) => {
