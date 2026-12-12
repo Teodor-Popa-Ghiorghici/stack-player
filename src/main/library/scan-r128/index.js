@@ -43,12 +43,13 @@ export function loudnessMethods(db, o = {}) {
       const got = new Map();
       /** @param {any} m */
       const on = (m) => {
-        if (m.done) return w.off('message', on), w.off('error', reject), resolve(got);
+        if (m.done) return w.off('message', on), w.removeAllListeners('error'), resolve(got);
         got.set(m.id, m.error ? new Error(m.error) : m.m);
         if (m.error) log('warn', 'loudness scan: unreadable file', { id: m.id, err: m.error });
       };
       w.on('message', on);
-      w.once('error', reject);
+      /* a crashed worker is not reused: the next album starts a new one */
+      w.once('error', (e) => ((worker = null), reject(e)));
       w.postMessage({ bin: o.ffmpeg, items: album.map((c) => ({ id: c.id, path: c.path, rate: c.sample_rate || 0 })) });
     });
   }
