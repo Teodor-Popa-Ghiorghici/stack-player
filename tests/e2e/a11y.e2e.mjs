@@ -136,16 +136,23 @@ test('keyboard only: choose the folder, find an album, play, turn the EQ, read t
     let album = null;
     for (let i = 0; i < 40 && album?.type !== 'album'; i++) {
       if (i) await page.keyboard.press('ArrowDown');
-      await page.waitForTimeout(40);
+      /* read the row only once the list says which one has focus (the name follows a frame later) */
+      await page.waitForFunction(() => {
+        const f = document.querySelector('.lb-scroll .lb-layer > .focus');
+        return !!f && document.querySelector('.lb-scroll')?.getAttribute('aria-activedescendant') === f.id;
+      });
       album = await page.evaluate(() => {
         const id = document.querySelector('.lb-scroll')?.getAttribute('aria-activedescendant');
         const e = id ? document.getElementById(id) : null;
         return e && { role: e.getAttribute('role'), text: e.textContent, type: e.dataset.type || '' };
       });
     }
-    assert.ok(album && album.role === 'option' && album.text?.includes('Mirror'), `the focused row is read as the album: ${JSON.stringify(album)}`);
+    assert.ok(album && album.type === 'album' && album.role === 'option' && album.text?.includes('Mirror'), `the focused row is read as the album: ${JSON.stringify(album)}`);
     await page.keyboard.press('Enter');
-    await page.waitForSelector('.lb-head.page', { timeout: 15000 });
+    await page.waitForSelector('.lb-head.page', { timeout: 15000 }).catch(async (e) => {
+      const why = await page.evaluate(() => ({ focus: document.activeElement?.className, active: document.querySelector('.lb-scroll')?.getAttribute('aria-activedescendant'), head: document.querySelector('.lb-head')?.outerHTML.slice(0, 300), status: document.querySelector('.lb-status')?.textContent }));
+      throw new Error(`${e.message.split('\n')[0]} ${JSON.stringify(why)}`);
+    });
     await page.keyboard.press('Home');
     await page.keyboard.press('Enter');
     await page.waitForFunction(() => /** @type {any} */ (window).__stack.state().engine === 'playing', null, { timeout: 20000 });
