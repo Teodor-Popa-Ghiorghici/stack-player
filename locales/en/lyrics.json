@@ -1,0 +1,39 @@
+{
+  "title": "Lyrics",
+  "state": {
+    "synced": "Synced",
+    "unsynced": "Not synced",
+    "loading": "Loading",
+    "none": "No lyrics"
+  },
+  "empty": {
+    "none": "This song has no lyrics yet. Put an .lrc file with the same name next to it.",
+    "idle": "Lyrics appear here when a song plays.",
+    "loading": "Looking for lyrics…"
+  },
+  "now": "Back to now",
+  "gap": "Instrumental",
+  "offset": {
+    "label": "Offset",
+    "value": "{sign}{s, number, ::.00} s",
+    "hint": "Positive shows the lyrics sooner"
+  },
+  "source": {
+    "embedded-synced": "From the audio file",
+    "sidecar": "From the .lrc file next to the song",
+    "store": "From the app's lyrics folder",
+    "embedded": "From the audio file (plain text)"
+  },
+  "cmd": {
+    "show": "Show lyrics",
+    "seek-line": "Play from this lyric line",
+    "back": "Lyrics: back to now",
+    "scroll": "Scroll the lyrics",
+    "offset": "Set the lyrics offset",
+    "sooner": "Lyrics sooner (0.1 s)",
+    "later": "Lyrics later (0.1 s)",
+    "translation": "Lyrics: show translations",
+    "estimate": "Lyrics: follow plain lyrics",
+    "reload": "Lyrics: look again"
+  }
+}

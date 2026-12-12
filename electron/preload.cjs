@@ -84,6 +84,11 @@ contextBridge.exposeInMainWorld(
       load: () => ipcRenderer.invoke('stack:layout:load'),
       save: (all) => ipcRenderer.invoke('stack:layout:save', all),
     }),
+    /* B13: a track's lyrics (embedded, sidecar .lrc, the store) and its saved offset */
+    lyrics: Object.freeze({
+      find: (track) => ipcRenderer.invoke('stack:lyrics:find', track),
+      offset: (p) => ipcRenderer.invoke('stack:lyrics:offset', p),
+    }),
   }),
 );
 ipcRenderer.on('stack:decode:port', (e, msg) => {
