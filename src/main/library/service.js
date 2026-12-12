@@ -12,6 +12,7 @@ import { rebuildAggregates } from './write.js';
 import { editor } from './edits.js';
 import { toSlash, isUnder } from '../../shared/library-model/paths.js';
 import { playlistMethods } from './playlists/index.js';
+import { toolMethods } from './tools/index.js';
 import { loudnessMethods } from './scan-r128/index.js';
 
 /** @typedef {(event: 'changed' | 'scan' | 'playlists' | 'loudness', data: any) => void} Emit */
@@ -177,6 +178,8 @@ export function createLibraryService(o) {
     ...playlistMethods(db, { emit }),
     /* B12: loudness scan (r128Scan, r128Stop, r128Status, r128Write) */
     ...r128,
+    /* B26: duplicates, covers, liner notes, on this day */
+    ...toolMethods(db, { coverDir, emit }),
     idle: () => running,
     async close() {
       stop = true;
