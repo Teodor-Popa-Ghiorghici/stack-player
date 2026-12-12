@@ -1,0 +1,26 @@
+{
+  "cmd": {
+    "big-screen": "Big-screen mode (car, across the room)",
+    "sounds": "Interface sounds",
+    "shelf": "Record shop shelf"
+  },
+  "big": {
+    "title": "Big screen",
+    "nothing": "Nothing playing",
+    "play": "Play",
+    "pause": "Pause",
+    "prev": "Previous",
+    "next": "Next",
+    "close": "Leave big screen"
+  },
+  "shelf": {
+    "title": "Record shop",
+    "side": "Record shop",
+    "empty": "No albums yet.",
+    "spine": "{artist} · {title}"
+  },
+  "games": {
+    "disc": "Game Disc {n}",
+    "found": "YOU FOUND THE GAME DISCS"
+  }
+}

@@ -275,3 +275,8 @@ if (bridge.testMode) /** @type {any} */ (globalThis).__stack.eq = eqArea;
 import { mountLyricsTools } from './lyrics-tools/index.js';
 const lyricsTools = mountLyricsTools({ commands, settings, i18n, engine, bridge, library: () => lib.current, ui: () => stack?.lib.L ?? null, lyricsNow: () => lyricsArea.lyrics.get() });
 if (bridge.testMode) /** @type {any} */ (globalThis).__stack.lyricsTools = lyricsTools.hook;
+
+/* B26: fun (interface sounds, big-screen mode, the record shop shelf, the game discs) */
+import { mountFun } from './fun/index.js';
+const fun = mountFun({ commands, settings, i18n, engine, testMode: bridge.testMode, library: () => lib.current, bridge, say: (k, p) => stack?.face.say(k, p) });
+if (bridge.testMode) /** @type {any} */ (globalThis).__stack.fun = fun.hook;
