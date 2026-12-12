@@ -289,15 +289,6 @@ if (bridge.testMode) /** @type {any} */ (globalThis).__stack.output = outputArea
 import { mountLibraryTools } from './library-tools/index.js';
 const libraryTools = mountLibraryTools({ commands, settings, i18n, engine, bridge, ready, say: (k, p) => stack?.face.say(k, p) });
 if (bridge.testMode) /** @type {any} */ (globalThis).__stack.libraryTools = libraryTools.hook;
-/* B26: the batch tag editor (real tags into FLAC and MP3 files, preview first, one Undo) */
-import { mountTagEditor } from './tag-edit/index.js';
-const tagEditor = mountTagEditor({ commands, settings, i18n, bridge, ready, ui: () => stack?.lib.L ?? null });
-if (bridge.testMode) /** @type {any} */ (globalThis).__stack.tagEditor = tagEditor.hook;
-/* B26: analysis (live LUFS and true peak, goniometer, spectrogram, album DR and transcode check) */
-import { mountAnalysis } from './analysis/index.js';
-const analysis = mountAnalysis({ commands, i18n, engine, bridge, settings, inks: () => /** @type {Record<string, string>} */ (stack?.face?.P || {}) });
-if (bridge.testMode) /** @type {any} */ (globalThis).__stack.analysis = analysis.hook;
-/* B26: looks (theme schedule and album rules, birthday, fonts per role, community folder, .wsz) */
-import { mountLooks } from './looks/index.js';
-const looks = mountLooks({ commands, settings, i18n, engine, bridge, theme, say: (k, p) => stack?.face.say(k, p) });
-if (bridge.testMode) /** @type {any} */ (globalThis).__stack.looks = looks.hook;
+/* B26 on: later areas mount in app2.js (this file is at its 300-line budget) */
+import { mountMore } from './app2.js';
+mountMore({ commands, settings, i18n, engine, bridge, theme, ready, library: () => lib.current, stack: () => stack });

@@ -147,6 +147,8 @@ contextBridge.exposeInMainWorld(
         const h = (_e, ev) => fn(ev);
         ipcRenderer.on('stack:output:event', h);
         return () => ipcRenderer.off('stack:output:event', h);
+      },
+    }),
     /* B26: the community themes folder (watched) and classic .wsz skins (colours only) */
     looks: Object.freeze({
       community: () => ipcRenderer.invoke('stack:looks:community'),
