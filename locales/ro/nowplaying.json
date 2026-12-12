@@ -1,0 +1,104 @@
+{
+  "title": "Acum se aude",
+  "untitled": "Fără titlu",
+  "idle": "Nu se aude nimic",
+  "art": "Copertă pe {disc}",
+  "badge": {
+    "full": "{codec} {bits}/{khz}",
+    "rate": "{codec} {khz} kHz",
+    "codec": "{codec}"
+  },
+  "disc": {
+    "cd": "un CD",
+    "vinyl": "un disc de vinil",
+    "cassette": "o casetă",
+    "none": "copertă simplă",
+    "theme": "discul temei",
+    "cmd": {
+      "cd": "Disc: CD",
+      "vinyl": "Disc: vinil cu braț",
+      "cassette": "Disc: casetă cu role",
+      "none": "Disc: niciunul (doar coperta)",
+      "theme": "Disc: cum spune tema"
+    }
+  },
+  "queue": {
+    "show": "Coadă",
+    "hide": "Ascunde coada"
+  },
+  "theater": {
+    "enter": "Teatru",
+    "leave": "Ieși din teatru",
+    "title": "Teatru"
+  },
+  "cmd": {
+    "show": "Arată Acum se aude",
+    "theater": "Modul teatru",
+    "theater-leave": "Ieși din modul teatru",
+    "queue": "Acum se aude: arată coada",
+    "disc-next": "Următorul stil de disc",
+    "disc": "Alege un stil de disc",
+    "lyrics-place": "Acum se aude: mută versurile",
+    "visuals-next": "Următoarea vizualizare",
+    "visuals-prev": "Vizualizarea anterioară",
+    "visuals-style": "Alege o vizualizare",
+    "visuals-pause": "Oprește vizualizarea",
+    "mini-toggle": "Mini player",
+    "mini-size-s": "Mini player: mic",
+    "mini-size-m": "Mini player: mediu",
+    "mini-size-l": "Mini player: mare",
+    "mini-on-top": "Mini player: mereu deasupra",
+    "mini-lyrics": "Mini player: banda de versuri",
+    "mini-main": "Arată fereastra principală"
+  },
+  "visual": {
+    "aria": "Vizualizare: {name}. Clic pentru următoarea.",
+    "style": {
+      "mirrored": "În oglindă",
+      "bargraph": "Bare",
+      "scope": "Osciloscop",
+      "spectrogram": "Spectrogramă",
+      "circular": "Circulară",
+      "particles": "Particule",
+      "art-bars": "Bare peste copertă"
+    },
+    "cmd": {
+      "mirrored": "Vizualizare: în oglindă",
+      "bargraph": "Vizualizare: bare",
+      "scope": "Vizualizare: osciloscop",
+      "spectrogram": "Vizualizare: spectrogramă",
+      "circular": "Vizualizare: circulară",
+      "particles": "Vizualizare: particule",
+      "art-bars": "Vizualizare: bare peste copertă"
+    }
+  },
+  "mini": {
+    "window": "{title} - The Stack",
+    "idle": "The Stack",
+    "prev": "Anterioara",
+    "play": "Redă",
+    "pause": "Pauză",
+    "next": "Următoarea",
+    "size": {
+      "s": "Mic",
+      "m": "Mediu",
+      "l": "Mare"
+    },
+    "pin": "Mereu deasupra",
+    "main": "Arată fereastra principală",
+    "close": "Închide mini playerul",
+    "position": "Poziție",
+    "glyph": {
+      "prev": "⏮",
+      "play": "▶",
+      "pause": "❙❙",
+      "next": "⏭",
+      "s": "S",
+      "m": "M",
+      "l": "L",
+      "pin": "⊤",
+      "main": "▢",
+      "close": "✕"
+    }
+  }
+}

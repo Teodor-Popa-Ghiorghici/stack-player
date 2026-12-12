@@ -40,6 +40,7 @@ export function serializeTheme(theme) {
   if (theme.author) o.author = theme.author;
   if (theme.description) o.description = theme.description;
   if (theme.albumColour) o.albumColour = theme.albumColour;
+  if (theme.disc) o.disc = theme.disc;
   const tk = theme.tokens || {};
   const names = TOKENS.map((t) => t.name).filter((n) => n in tk);
   if (names.length) o.tokens = Object.fromEntries(names.map((n) => [n, tk[n]]));

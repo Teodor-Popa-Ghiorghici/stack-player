@@ -1,0 +1,104 @@
+{
+  "title": "Now playing",
+  "untitled": "Untitled",
+  "idle": "Nothing playing",
+  "art": "Album art on a {disc}",
+  "badge": {
+    "full": "{codec} {bits}/{khz}",
+    "rate": "{codec} {khz} kHz",
+    "codec": "{codec}"
+  },
+  "disc": {
+    "cd": "CD",
+    "vinyl": "vinyl record",
+    "cassette": "cassette",
+    "none": "plain cover",
+    "theme": "the theme's disc",
+    "cmd": {
+      "cd": "Disc: CD",
+      "vinyl": "Disc: vinyl with tonearm",
+      "cassette": "Disc: cassette reels",
+      "none": "Disc: none (art only)",
+      "theme": "Disc: as the theme says"
+    }
+  },
+  "queue": {
+    "show": "Queue",
+    "hide": "Hide queue"
+  },
+  "theater": {
+    "enter": "Theater",
+    "leave": "Leave theater",
+    "title": "Theater"
+  },
+  "cmd": {
+    "show": "Show Now Playing",
+    "theater": "Theater mode",
+    "theater-leave": "Leave theater mode",
+    "queue": "Now Playing: show the queue",
+    "disc-next": "Next disc style",
+    "disc": "Choose a disc style",
+    "lyrics-place": "Now Playing: move the lyrics",
+    "visuals-next": "Next visual",
+    "visuals-prev": "Previous visual",
+    "visuals-style": "Choose a visual",
+    "visuals-pause": "Pause the visual",
+    "mini-toggle": "Mini player",
+    "mini-size-s": "Mini player: small",
+    "mini-size-m": "Mini player: medium",
+    "mini-size-l": "Mini player: large",
+    "mini-on-top": "Mini player: always on top",
+    "mini-lyrics": "Mini player: lyric strip",
+    "mini-main": "Show the main window"
+  },
+  "visual": {
+    "aria": "Visual: {name}. Click for the next one.",
+    "style": {
+      "mirrored": "Mirrored",
+      "bargraph": "Bargraph",
+      "scope": "Scope",
+      "spectrogram": "Spectrogram",
+      "circular": "Circular",
+      "particles": "Particles",
+      "art-bars": "Bars over art"
+    },
+    "cmd": {
+      "mirrored": "Visual: mirrored",
+      "bargraph": "Visual: bargraph",
+      "scope": "Visual: scope",
+      "spectrogram": "Visual: spectrogram",
+      "circular": "Visual: circular",
+      "particles": "Visual: particles",
+      "art-bars": "Visual: bars over art"
+    }
+  },
+  "mini": {
+    "window": "{title} - The Stack",
+    "idle": "The Stack",
+    "prev": "Previous",
+    "play": "Play",
+    "pause": "Pause",
+    "next": "Next",
+    "size": {
+      "s": "Small",
+      "m": "Medium",
+      "l": "Large"
+    },
+    "pin": "Always on top",
+    "main": "Show the main window",
+    "close": "Close the mini player",
+    "position": "Position",
+    "glyph": {
+      "prev": "⏮",
+      "play": "▶",
+      "pause": "❙❙",
+      "next": "⏭",
+      "s": "S",
+      "m": "M",
+      "l": "L",
+      "pin": "⊤",
+      "main": "▢",
+      "close": "✕"
+    }
+  }
+}

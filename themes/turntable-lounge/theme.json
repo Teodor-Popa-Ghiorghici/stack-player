@@ -5,6 +5,7 @@
   "author": "The Stack",
   "description": "Walnut, felt and warm amber valves.",
   "albumColour": "accents",
+  "disc": "vinyl",
   "tokens": {
     "face.black": "#120a05",
     "face.case": "#2a1a10",
