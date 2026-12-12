@@ -7,7 +7,8 @@ import { EQ_BANDS, ROOMS } from './chain/chain.js';
 
 /**
  * @param {{info: SourceInfo | null, absent: boolean, decodeRate: number, ctxRate: number,
- *   deviceRate: number, params: import('./chain/chain.js').ChainParams, device: string, sink: string}} o
+ *   deviceRate: number, params: import('./chain/chain.js').ChainParams, device: string, sink: string,
+ *   loud?: {pre: Stage[], post: Stage[]}}} o  loud: B12's ReplayGain and headroom (before the tone controls), limiter (last)
  * @returns {Stage[]}
  */
 export function buildStages(o) {
@@ -27,6 +28,7 @@ export function buildStages(o) {
     s.push({ id: 'downmix', label: 'Downmix to stereo', active: true, bitPerfect: false, detail: `${i.layout} -> stereo` });
   if (i && i.rate !== o.decodeRate)
     s.push({ id: 'resample', label: 'Resample (FFmpeg, gapless join)', active: true, bitPerfect: false, detail: `${i.rate} -> ${o.decodeRate} Hz` });
+  s.push(...(o.loud?.pre || []));
   s.push(
     { id: 'speed', label: 'Speed', active: P.speed !== 1, bitPerfect: P.speed === 1, detail: `${P.speed}x` },
     { id: 'eq', label: `EQ ${EQ_BANDS.length} bands`, active: P.eqOn && !P.ab && P.eq.some((g) => g !== 0), bitPerfect: false },
@@ -34,6 +36,7 @@ export function buildStages(o) {
     { id: 'room', label: `Room ${ROOMS[P.roomIx]}`, active: P.roomIx > 0 && P.room > 0, bitPerfect: false },
     { id: 'volume', label: 'Volume', active: true, bitPerfect: false, detail: `${Math.round(P.vol * 100)} %` },
   );
+  s.push(...(o.loud?.post || []));
   if (o.deviceRate && o.deviceRate !== o.ctxRate)
     s.push({ id: 'os-resample', label: 'Chromium resamples for the device', active: true, bitPerfect: false, detail: `${o.ctxRate} -> ${o.deviceRate} Hz` });
   s.push({

@@ -22,7 +22,7 @@ export function writer(db) {
   const gain = db.prepare(
     `INSERT INTO replaygain (track_id, track_gain, track_peak, album_gain, album_peak) VALUES (?, ?, ?, ?, ?)
      ON CONFLICT(track_id) DO UPDATE SET track_gain = excluded.track_gain, track_peak = excluded.track_peak,
-     album_gain = excluded.album_gain, album_peak = excluded.album_peak WHERE source = 'tags'`,
+     album_gain = excluded.album_gain, album_peak = excluded.album_peak, source = 'tags'`, /* B12: tags found later replace a measured row */
   );
   const noGain = db.prepare(`DELETE FROM replaygain WHERE track_id = ? AND source = 'tags'`);
   const lyrDel = db.prepare(`DELETE FROM lyrics_refs WHERE track_id = ? AND kind IN ('embedded', 'embedded-synced')`);

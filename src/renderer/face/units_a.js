@@ -109,6 +109,9 @@ export function createUnitsA(X) {
     const pa = Math.PI * (1.20 + Math.max(0, Math.min(1, peak)) * 0.60);
     R(cx + Math.cos(pa) * (rad - 1) - 1, cy + Math.sin(pa) * (rad - 1) - 1, 2, 2, P.vuHot);
     if (val > 0.86) led(x + w - 7, y + 8, true, P.red);
+    /* B12: drawn only when lit, so a quiet face is the gift's face pixel for pixel */
+    if (S.clip) led(x + w - 14, y + 8, true, P.red);
+    if (S.limiting) led(x + w - 21, y + 8, true, P.amber);
   }
 
   function drawCorr(x, y, w, h) {

@@ -33,6 +33,8 @@ export function createEngine(o = {}) {
   /** @type {Engine['events']} */ const events = createBus();
   const q = createQueue();
   const P = defaultParams();
+  /** @type {any} B12 loudness (setLoudness): the gain per track, the stage around the chain */
+  let L = null;
   const T = { repeat: 0, shuffle: false, fade: true, auto: true };
   /** @type {import('./output.js').Output | null} */
   let out = null;
@@ -74,7 +76,7 @@ export function createEngine(o = {}) {
     if (out && (!rate || out.ctx.sampleRate === rate)) return out;
     const old = out;
     out = null;
-    building = createOutput({ rate, sink: sink || dev(), testMode: !!o.testMode });
+    building = createOutput({ rate, sink: sink || dev(), testMode: !!o.testMode, stage: L && ((c, ch) => L.stage(c, ch)) });
     try {
       out = await building;
     } finally {
@@ -97,6 +99,7 @@ export function createEngine(o = {}) {
     output: () => out,
     playing: () => st === 'playing',
     log,
+    gain: (t, i) => (L ? L.gain(t, q.list(), i < 0 ? q.index() : i) : 1),
     onStart(track, index) {
       if (index >= 0) q.jump(index);
       cur = track;
@@ -208,21 +211,10 @@ export function createEngine(o = {}) {
           setState('idle');
         }
       },
-      add(tracks, at) {
-        q.add(tracks, at);
-        invalidate();
-        emitQueue();
-      },
-      remove(i) {
-        q.remove(i);
-        invalidate();
-        emitQueue();
-      },
-      move(from, to) {
-        q.move(from, to);
-        invalidate();
-        emitQueue();
-      },
+      /* any change to the order: the decided next track is decoded again */
+      add: (tracks, at) => (q.add(tracks, at), invalidate(), emitQueue()),
+      remove: (i) => (q.remove(i), invalidate(), emitQueue()),
+      move: (from, to) => (q.move(from, to), invalidate(), emitQueue()),
       next: () => goTo(q.next(), willPlay()),
       prev: () => goTo(q.prev(), willPlay()),
       list: () => q.list(),
@@ -244,6 +236,7 @@ export function createEngine(o = {}) {
         params: P,
         device: dev(),
         sink,
+        loud: L?.stages(cur, q.list(), q.index()),
       }),
     setParam(stage, key, value) {
       if (stage === 'transport') {
@@ -273,11 +266,12 @@ export function createEngine(o = {}) {
     get ctx() {
       return out?.ctx || { sampleRate: 0, currentTime: 0 };
     },
-    analysers: {
-      get an() { return out?.chain.N.an; }, // prettier-ignore
-      get anL() { return out?.chain.N.anL; }, // prettier-ignore
-      get anR() { return out?.chain.N.anR; }, // prettier-ignore
-    },
+    analysers: { get an() { return out?.chain.N.an; }, get anL() { return out?.chain.N.anL; }, get anR() { return out?.chain.N.anR; } }, // prettier-ignore
+    /** B12: loudness (src/renderer/engine/loudness/), set before the output opens */
+    setLoudness: (/** @type {any} */ l) => void (L = l),
+    get loudness() { return L; }, // prettier-ignore
+    /** B12: a gain setting or the queue changed: every voice takes its gain again */
+    regain: () => voices.regain(),
     params: () => P,
     transportOpts: () => T,
     duration: () => voices.duration(cur),

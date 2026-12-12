@@ -43,3 +43,8 @@ since B09). The gapless suite also plays each join through the real engine (queu
 DSP chain at unity) and records it with the tap: the recording must null against the
 decoded tracks joined end to end below -90 dBFS; a crossfade row checks the overlap. Report: `artifacts/listen/report.json`, failing residuals
 as WAV beside it.
+The loudness suite (B12, `suites/loudness-engine.mjs`) adds the fixtures to the app's library,
+lets the background scan measure the untagged ones, and plays each through the engine: track
+mode within 0.5 LU, album mode keeps the in-album differences, the hot track with every EQ
+preset (+ BASS, LOUD) stays <= -1 dBTP with the clip lamp dark; a control row with the
+limiter off must light it.
