@@ -32,12 +32,13 @@ export const BUDGETS = [
   { id: 'playCpu', label: 'CPU while playing (face, lyrics panel)', budget: 15, unit: '%', better: 'lower' },
   /* ADR 010: 300 MB was set before anyone measured Electron; an empty window is 287 MB private on
      Linux, so the budget is what the app really needs (PLATFORM below: Windows CI 411-421 MB,
-     Linux CI 578-585 MB with the runner's software GL) */
+     Linux CI 543-585 MB with the runner's software GL). Cold start on Linux CI ranged 1.0-1.5 s
+     between runner hosts for the same code; Windows CI 0.86-1.0 s */
   { id: 'memory', label: 'Memory while playing (private, whole process tree)', budget: 420, unit: 'MB', better: 'lower' },
 ];
 
 /** Budgets that differ by system, set from the CI runs (ADR 010). @type {Record<string, Record<string, number>>} */
-const PLATFORM = { win32: { memory: 420 }, linux: { memory: 520 } };
+const PLATFORM = { win32: { memory: 420 }, linux: { memory: 520, coldStart: 1300 } };
 
 /** @param {Budget} b @returns {Budget} */
 const forPlatform = (b) => ({ ...b, budget: PLATFORM[process.platform]?.[b.id] ?? b.budget });
