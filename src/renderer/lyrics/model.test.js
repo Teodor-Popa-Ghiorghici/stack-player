@@ -68,6 +68,8 @@ test('seekTarget lands inside the line whatever the offset', () => {
 
 test('duets and offset clamping', () => {
   assert.ok(isDuet(toDoc({ source: 'x', lrc: '[00:01.00]v1: a\n[00:02.00]v2: b\n' }).doc));
+  assert.ok(isDuet(toDoc({ source: 'x', lrc: '[00:01.00]a\n[00:02.00]v2: b\n' }).doc));
+  assert.ok(!isDuet(toDoc({ source: 'x', lrc: '[00:01.00]v1: a\n' }).doc));
   assert.ok(!isDuet(toDoc({ source: 'x', lrc: '[00:01.00]a\n' }).doc));
   assert.equal(clampOffset(0.123), 0.12);
   assert.equal(clampOffset(99), 30);

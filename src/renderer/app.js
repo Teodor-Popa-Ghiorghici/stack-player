@@ -216,3 +216,11 @@ const layout = Promise.all([ready, keys.loaded, theme]).then(() => mountLayout({
 }));
 layout.catch((e) => bridge.log('error', `layout: ${e?.stack || e}`));
 if (bridge.testMode) /** @type {any} */ (globalThis).__stack.layout = layout;
+
+/* B13: the lyrics panel (layout panel 'lyrics', the Lyrics First preset) and its sources */
+import { mountLyrics } from './lyrics/index.js';
+const lyricsArea = mountLyrics({ bridge, engine, settings, commands, i18n, ready });
+if (bridge.testMode) {
+  /** @type {any} */ (globalThis).__stack.lyrics = lyricsArea.hook;
+  /** @type {any} */ (globalThis).__stack.lyricsHold = (/** @type {number} */ ms) => lyricsArea.lyrics.hold(ms);
+}

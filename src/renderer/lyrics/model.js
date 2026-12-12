@@ -99,8 +99,8 @@ export function seekTarget(doc, i, offset) {
   return Math.max(0, l.t - (doc.offset ?? 0) - offset + 0.001);
 }
 
-/** The singer layout: true when the doc has more than one voice. @param {LyricDoc} doc */
-export const isDuet = (doc) => new Set(doc.lines.map((l) => l.voice).filter(Boolean)).size > 1;
+/** Singers on their sides: any line sung by a voice other than the first. @param {LyricDoc} doc */
+export const isDuet = (doc) => doc.lines.some((l) => l.voice && l.voice !== 'v1');
 
 /** @param {number} s */
 export const clampOffset = (s) => Math.max(-30, Math.min(30, Math.round(s * 100) / 100));
