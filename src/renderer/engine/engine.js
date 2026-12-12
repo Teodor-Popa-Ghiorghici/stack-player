@@ -50,6 +50,7 @@ export function createEngine(o = {}) {
   let cur = null;
   let seq = 0;
   let wantPlay = false; /* a play asked for while the track loads */
+  const willPlay = () => st === 'playing' || (st === 'loading' && wantPlay); /* a skip then keeps playing */
   const peaks = createPeaks(source, client);
   /** @type {ReturnType<typeof setInterval> | null} */
   let ticker = null;
@@ -196,8 +197,7 @@ export function createEngine(o = {}) {
     },
     clock: () => voices.clock(),
     state: () => st,
-    /** playing, or loading a track that will play */
-    willPlay: () => st === 'playing' || (st === 'loading' && wantPlay),
+    willPlay,
     current: () => cur,
     queue: {
       async set(tracks, startAt = 0) {
@@ -215,8 +215,8 @@ export function createEngine(o = {}) {
       add: (tracks, at) => (q.add(tracks, at), invalidate(), emitQueue()),
       remove: (i) => (q.remove(i), invalidate(), emitQueue()),
       move: (from, to) => (q.move(from, to), invalidate(), emitQueue()),
-      next: () => goTo(q.next(), st === 'playing'),
-      prev: () => goTo(q.prev(), st === 'playing'),
+      next: () => goTo(q.next(), willPlay()),
+      prev: () => goTo(q.prev(), willPlay()),
       list: () => q.list(),
       index: () => q.index(),
     },
