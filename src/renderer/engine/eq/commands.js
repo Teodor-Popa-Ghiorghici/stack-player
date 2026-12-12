@@ -14,6 +14,18 @@ export function registerEqCommands(o) {
     o.commands.register({ labelKey: `eq:cmd.${c.id.slice('eq.'.length)}`, icon: 'eq', ...c });
   const nameOf = (/** @type {string} */ id) => (id ? profiles()[id]?.name || id : o.t('eq:profile.flat'));
   const profiles = () => /** @type {Record<string, any>} */ ({ ...s.get('eq.profiles') });
+  /**
+   * Plays `id` now: it takes the place of whatever chose the playing one (the album's,
+   * the genre's or the device's pin, or the default), so a pick is heard at once.
+   * @param {string} id
+   */
+  function choose(id) {
+    const a = eq.active();
+    if (a.why === 'default') return s.set('eq.profile', id);
+    const map = a.why === 'device' ? 'devices' : a.why === 'album' ? 'albums' : 'genres';
+    const key = a.why === 'device' ? eq.device() : a.why === 'album' ? albumKey(eq.track()) : genreKey(eq.track());
+    s.set(`eq.${map}`, { ...s.get(`eq.${map}`), [key]: id });
+  }
   /** The profile being edited: the one that plays now, made (as "Custom") when it is flat. */
   function editable() {
     const a = eq.active();
@@ -22,7 +34,7 @@ export function registerEqCommands(o) {
     const id = newId('custom', all);
     const p = cleanProfile({ name: '', bands: [], preamp: 0, auto: true });
     s.set('eq.profiles', { ...all, [id]: p });
-    s.set('eq.profile', id);
+    choose(id);
     return { id, p };
   }
   /** @param {string} id @param {import('./model.js').Profile} p */
@@ -74,8 +86,8 @@ export function registerEqCommands(o) {
     /* with an id, that one ('' flat); without, the next one in the list */
     run: (id) => {
       const ids = ['', ...Object.keys(profiles())];
-      const v = typeof id === 'string' && ids.includes(id) ? id : ids[(ids.indexOf(String(s.get('eq.profile'))) + 1) % ids.length];
-      s.set('eq.profile', v);
+      const v = typeof id === 'string' && ids.includes(id) ? id : ids[(ids.indexOf(eq.active().id) + 1) % ids.length];
+      choose(v);
       say('eq:note.profile', { name: nameOf(v) });
       return v;
     },
@@ -94,7 +106,7 @@ export function registerEqCommands(o) {
       const all = profiles();
       const id = newId(r.profile.name || 'autoeq', all);
       s.set('eq.profiles', { ...all, [id]: r.profile });
-      s.set('eq.profile', id);
+      choose(id);
       s.set('eq.on', true);
       say('eq:note.imported', { name: r.profile.name || id, bands: r.profile.bands.length, dropped: r.dropped });
       return { id, warnings: r.warnings, dropped: r.dropped };

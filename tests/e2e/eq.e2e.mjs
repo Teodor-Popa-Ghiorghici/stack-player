@@ -43,12 +43,15 @@ test('EQ editor: AutoEq paste, handles, knobs, A/B, pins, restart', async () => 
     assert.equal(added.type, 'peaking');
     assert.ok(added.gain > 5, `gain ${added.gain}`);
     /* the view may have rescaled to fit the new band: grab it where it is drawn now */
+    await page.waitForFunction(() => /** @type {any} */ (window).__stack.eq.handleAt('band', 10), null, { timeout: 5000 });
     await page.waitForTimeout(100);
     const at = await run(page, 'h.eq.handleAt("band", 10)');
     await page.mouse.move(at.x, at.y);
     await page.mouse.down();
     await page.mouse.move(at.x - box.width * 0.2, at.y + box.height * 0.5, { steps: 6 });
     await page.mouse.up();
+    /* commands run asynchronously: wait for the last move to land */
+    await page.waitForFunction((f) => /** @type {any} */ (window).__stack.eq.eq.active().profile.bands[10].freq < f / 3, added.freq, { timeout: 5000 }).catch(() => {});
     const moved = (await run(page, 'q.active()')).profile.bands[10];
     assert.ok(moved.freq < added.freq / 3, `freq ${added.freq} -> ${moved.freq}`);
     assert.ok(moved.gain < added.gain - 5, `gain ${added.gain} -> ${moved.gain}`);
@@ -76,16 +79,21 @@ test('EQ editor: AutoEq paste, handles, knobs, A/B, pins, restart', async () => 
     await run(page, 'h.run("eq.compare")');
     await run(page, 'h.run("face.eq-flat")');
 
-    /* pins: this device plays the profile even when the default is flat; an album's pin wins */
+    /* pins: this device plays the profile even when the default is flat; an album's pin wins;
+       picking a profile while the album's pin rules changes that pin */
     const id = a.id;
+    const who = '(({id, why}) => ({id, why}))(q.active())';
     await run(page, 'h.run("eq.for-device")');
-    await run(page, 'h.run("eq.profile", "")');
-    assert.deepEqual(await run(page, '(({id, why}) => ({id, why}))(q.active())'), { id, why: 'device' });
+    await run(page, 'h.settings.set("eq.profile", "")');
+    assert.deepEqual(await run(page, who), { id, why: 'device' });
     await run(page, 'q.setTrack({id: "t", album: "Blue Train", artist: "Coltrane", title: "x", path: "", duration: 1})');
-    await run(page, 'h.run("eq.profile", "")');
     await run(page, 'h.settings.set("eq.albums", {"coltrane\\u0001blue train": ""})');
-    assert.deepEqual(await run(page, '(({id, why}) => ({id, why}))(q.active())'), { id: '', why: 'album' });
+    assert.deepEqual(await run(page, who), { id: '', why: 'album' });
     assert.equal((await stage(page, 'peq')).active, false);
+    await run(page, `h.run("eq.profile", ${JSON.stringify(id)})`);
+    assert.deepEqual(await run(page, who), { id, why: 'album' });
+    await run(page, 'h.run("eq.clear-album")');
+    assert.deepEqual(await run(page, who), { id, why: 'device' });
 
     /* crossfeed, swap, polarity are stages of their own */
     await run(page, 'h.run("eq.crossfeed", 2)');
