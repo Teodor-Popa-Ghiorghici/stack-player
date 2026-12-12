@@ -47,8 +47,8 @@ test('feed args: raw PCM, no filter unless converting', () => {
 test('the sidecar binary: env, packaged, cargo build, else none', () => {
   const base = { env: {}, platform: 'linux', packaged: false, root: '/r', resourcesPath: '/res' };
   assert.equal(findStackOut({ ...base, env: { STACK_OUT: '/x' }, exists: () => false })?.from, 'env');
-  assert.equal(findStackOut({ ...base, packaged: true, exists: (p) => p.includes('/res/bin/stack-out') })?.from, 'packaged');
-  assert.equal(findStackOut({ ...base, exists: (p) => p.endsWith('release/stack-out') })?.from, 'cargo');
+  assert.equal(findStackOut({ ...base, packaged: true, exists: (p) => p.replace(/\\/g, '/').includes('/res/bin/stack-out') })?.from, 'packaged');
+  assert.equal(findStackOut({ ...base, exists: (p) => p.replace(/\\/g, '/').endsWith('release/stack-out') })?.from, 'cargo');
   assert.equal(findStackOut({ ...base, exists: () => false }), null);
   assert.equal(findStackOut({ ...base, platform: 'win32', exists: (p) => p.endsWith('stack-out.exe') })?.bin.endsWith('.exe'), true);
   assert.deepEqual(sidecarArgs({ device: '', paced: true }), ['--device', 'default', '--paced']);
