@@ -19,6 +19,7 @@
  * @property {{load: () => Promise<unknown>, save: (all: unknown) => Promise<void>}} [layout]  B19: layout.json
  * @property {{zoom: (factor: number) => void}} [a11y]  B22: the UI scale
  * @property {{find: (track: {path: string, artist?: string, title?: string, duration?: number}) => Promise<import('../main/lyrics/find.js').Found>, offset: (p: {path: string, file?: string, ms: number}) => Promise<void>}} [lyrics]  B13
+ * @property {import('./mini/link.js').MiniBridge & {onState: (fn: (s: any) => void) => () => void, onShown: (fn: (v: boolean) => void) => () => void, ready: () => void, command: (id: string) => void}} [mini]  B21: the mini player
  * @property {import('./lyrics-tools/api.js').LyricsToolsBridge} [lyricstools]  B15: save, .lrc import, synced check, clipboard
  */
 

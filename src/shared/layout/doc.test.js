@@ -5,7 +5,7 @@ import { FACE_SLOTS } from './slots.js';
 import { preset, PRESET_IDS } from './presets.js';
 
 test('every preset is a valid document with each face button once', () => {
-  assert.equal(PRESET_IDS.length, 8);
+  assert.equal(PRESET_IDS.length, 9);
   for (const id of PRESET_IDS) {
     const d = /** @type {any} */ (preset(id));
     assert.deepEqual(validate(d), [], id);

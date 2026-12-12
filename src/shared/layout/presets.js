@@ -1,4 +1,4 @@
-/* The eight starting layouts (B19). Hi-Fi Rack is today's face as it is (the rack panel,
+/* The starting layouts (B19, and B21's Now Playing). Hi-Fi Rack is today's face as it is (the rack panel,
    its buttons in their slots, the chin's in the chin). The others rearrange the face's
    units as panels beside the library, queue and lyrics; the transport buttons they show
    in a toolbar are the face's own buttons, moved off the canvas. */
@@ -51,6 +51,12 @@ const RAW = {
   'big-screen': {
     id: 'big-screen',
     root: col([4, _, 1], row([1, 1], col([2, 1], P('art'), P('nowplaying')), tabs(P('lyrics'), P('queue'), P('library'), P('eq'))), T('main'), P('spectrum')),
+    bars: { main: { items: [...TRANSPORT] } },
+  },
+  /* B21: the Now Playing card beside the visual, the queue and the library a tab away */
+  'now-playing': {
+    id: 'now-playing',
+    root: col([5, _, 2], row([3, 2], P('now-playing'), tabs(P('visuals'), P('queue'), P('library'))), T('main'), P('waveform')),
     bars: { main: { items: [...TRANSPORT] } },
   },
 };
