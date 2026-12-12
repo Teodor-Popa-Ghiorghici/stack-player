@@ -37,6 +37,19 @@ jobs:
       - name: ffmpeg (Windows)
         if: runner.os == 'Windows'
         run: choco install ffmpeg -y --no-progress
+      # B20: the native output sidecar, for the listen suite `native` (L5)
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            native/stack-out/target
+          key: stack-out-${{ runner.os }}-${{ hashFiles('native/stack-out/Cargo.lock', 'native/stack-out/Cargo.toml', 'native/stack-out/src/**') }}
+          restore-keys: stack-out-${{ runner.os }}-
+      - name: Native output sidecar (stack-out)
+        run: |
+          if [ "$RUNNER_OS" = "Linux" ]; then sudo apt-get install -y -qq libasound2-dev; fi
+          cd native/stack-out && cargo build --release --locked
       - name: Command prefix for GUI steps
         run: |
           if [ "$RUNNER_OS" = "Linux" ]; then echo 'XV=xvfb-run -a -s "-screen 0 1920x1080x24"' >> "$GITHUB_ENV"; else echo 'XV=' >> "$GITHUB_ENV"; fi
