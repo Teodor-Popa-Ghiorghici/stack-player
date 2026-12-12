@@ -30,12 +30,20 @@ export const BUDGETS = [
   { id: 'importTime', label: 'Import 1,000 files', budget: 60, unit: 's', better: 'lower' },
   { id: 'idleCpu', label: 'Idle CPU (paused, worst screen)', budget: 1, unit: '%', better: 'lower' },
   { id: 'playCpu', label: 'CPU while playing (face, lyrics panel)', budget: 25, unit: '%', better: 'lower' },
-  { id: 'memory', label: 'Memory while playing (private, whole process tree)', budget: 300, unit: 'MB', better: 'lower' },
+  /* ADR 010: 300 MB was set before anyone measured Electron; an empty window is 287 MB private on
+     Linux, so the budget is what the app really needs: the empty window plus its own share */
+  { id: 'memory', label: 'Memory while playing (private, whole process tree)', budget: 420, unit: 'MB', better: 'lower' },
 ];
+
+/** Budgets that differ by system, set from the CI runs (ADR 010). @type {Record<string, Record<string, number>>} */
+const PLATFORM = { win32: {} };
+
+/** @param {Budget} b @returns {Budget} */
+const forPlatform = (b) => ({ ...b, budget: PLATFORM[process.platform]?.[b.id] ?? b.budget });
 
 /** @param {Record<string, Probe>} results @returns {Row[]} */
 export function evaluate(results) {
-  return BUDGETS.map((b) => {
+  return BUDGETS.map(forPlatform).map((b) => {
     const r = results[b.id] || { value: null, note: 'not measured' };
     const limit = limitOf(b);
     const within = (/** @type {number} */ v, /** @type {number} */ to) => (b.better === 'lower' ? v <= to : v >= to);

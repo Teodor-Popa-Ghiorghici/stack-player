@@ -98,5 +98,5 @@ test('tolerance: over the budget but inside 20 % is tolerated, past it is a miss
   /* higher is better: 58 fps budget, fails below 58 / 1.2 */
   assert.equal(st('scrollFps', 50), 'tolerated');
   assert.equal(st('scrollFps', 47), 'miss');
-  assert.equal(limitOf(/** @type {any} */ (BUDGETS.find((b) => b.id === 'memory'))), 360);
+  assert.equal(limitOf(/** @type {any} */ (BUDGETS.find((b) => b.id === 'memory'))), 504);
 });
