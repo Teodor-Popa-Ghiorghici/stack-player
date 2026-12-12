@@ -144,6 +144,10 @@ export function createLines(strip) {
         if (s && s.style.getPropertyValue('--f') !== v) s.style.setProperty('--f', v);
       });
     },
+    /** The line Enter would play, shown while the listener scrolls. @param {number} i */
+    cue(i) {
+      for (const [k, el] of els) el.classList.toggle('cue', k === i);
+    },
     /** The lit line's element, for the test hook. */
     lit: () => [...els.entries()].find(([, el]) => el.classList.contains('on'))?.[0] ?? -1,
   };

@@ -129,6 +129,15 @@ test('lyrics panel follows the audio clock through seek, pause and speed', async
     await run(page, 'h.run("lyrics.scroll", 6)');
     assert.equal((await hook(page)).following, false);
     await page.locator('.lyr-now').waitFor({ state: 'visible', timeout: 2000 });
+    /* Enter on the focused view plays from the cued line */
+    await page.locator('.lyr-view').focus();
+    await page.keyboard.press('ArrowDown');
+    await page.waitForTimeout(200);
+    const cued = await page.evaluate(() => Number(/** @type {HTMLElement} */ (document.querySelector('.lyr-line.cue'))?.dataset.i ?? -1));
+    assert.ok(cued > 3, `a line is cued while scrolled (${cued})`);
+    await page.keyboard.press('Enter');
+    await page.waitForFunction((i) => /** @type {any} */ (window).__stack.lyrics().lit === i, cued, { timeout: 3000 });
+    await run(page, 'h.run("lyrics.scroll", 2)');
     await run(page, 'h.run("lyrics.back")');
     assert.equal((await hook(page)).following, true);
     await page.locator('.lyr-now').waitFor({ state: 'hidden', timeout: 2000 });

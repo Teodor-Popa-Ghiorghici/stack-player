@@ -59,7 +59,8 @@ export function createPanel(o) {
 
   /* handlers: each only turns the event into a command */
   view.addEventListener('wheel', (ev) => (ev.preventDefault(), void commands.run('lyrics.scroll', ev.deltaY / 40).catch(() => {})), { passive: false });
-  view.addEventListener('keydown', (ev) => KEYS[ev.key] && (ev.preventDefault(), void commands.run('lyrics.scroll', KEYS[ev.key]).catch(() => {})));
+  /* arrows scroll; Enter plays from the line at the anchor (the cued line while scrolled) */
+  view.addEventListener('keydown', (ev) => (KEYS[ev.key] || ev.key === 'Enter') && (ev.preventDefault(), void commands.run(ev.key === 'Enter' ? 'lyrics.seek-line' : 'lyrics.scroll', KEYS[ev.key] ?? Math.round(ui.anchor)).catch(() => {})));
   strip.addEventListener('click', (ev) => void commands.run('lyrics.seek-line', lineOf(ev.target)).catch(() => {}));
   now.addEventListener('click', () => void commands.run('lyrics.back').catch(() => {}));
   slider.addEventListener('input', () => void commands.run('lyrics.offset', Number(slider.value)).catch(() => {}));
@@ -113,6 +114,7 @@ export function createPanel(o) {
     if (following) ui.anchor = Math.max(0, p.index);
     lines.place(ui.anchor, height);
     lines.mark(p.index, p.active);
+    lines.cue(following ? -1 : Math.round(ui.anchor));
     if (p.active) lines.fill(p.index, p.words);
     dots.classList.toggle('on', p.gap);
     if (p.gap) dots.style.setProperty('--g', (Math.round(p.gapProgress * 100) / 100).toString());

@@ -15,7 +15,7 @@ The lyrics panel: layout panel `lyrics` (preset Lyrics First, or any layout nami
   frame. Frames run only while the panel is mounted, the window is visible and the engine
   plays; a pause, seek, track or offset change draws one frame.
 - Commands: `lyrics.show` (switches to Lyrics First when no lyrics panel is shown),
-  `lyrics.seek-line i`, `lyrics.back`, `lyrics.scroll d` (lines; wheel and arrow keys),
+  `lyrics.seek-line i` (click, or Enter on the view for the cued line), `lyrics.back`, `lyrics.scroll d` (lines; wheel and arrow keys),
   `lyrics.offset s`, `lyrics.sooner`, `lyrics.later`, `lyrics.translation`, `lyrics.estimate`,
   `lyrics.reload`. Settings: `lyrics.translation`, `lyrics.estimate`, `lyrics.align` (auto | start | center | end).
 - Test hook: `__stack.lyrics()` → `{state, source, offset, lines, panel, lit, rendered, index,

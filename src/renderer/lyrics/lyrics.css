@@ -26,6 +26,7 @@
 .lyr-line:hover { opacity: 0.85; text-decoration: underline dotted; text-underline-offset: 0.25em; }
 .lyr-line:focus-visible { outline: 2px solid var(--ui-accent, #ffb43c); outline-offset: 2px; }
 .lyr-line.past { opacity: 0.35; }
+.lyr-line.cue { opacity: 0.95; box-shadow: inset 3px 0 0 var(--ui-accent, #ffb43c); padding-inline-start: 0.4em; }
 .lyr-line.next { opacity: 0.8; color: var(--ui-text, #b4b9c4); }
 .lyr-line.on { opacity: 1; color: var(--ui-text-bright, #e8ecf2); font-weight: 700; transform: scale(1.06); }
 .lyr-break { min-height: 0.8em; }
