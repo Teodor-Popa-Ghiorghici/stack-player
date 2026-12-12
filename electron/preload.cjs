@@ -122,6 +122,11 @@ contextBridge.exposeInMainWorld(
         ipcRenderer.on('stack:mini:state', h);
         return () => ipcRenderer.off('stack:mini:state', h);
       },
+      onShown: (fn) => {
+        const h = (_e, v) => fn(!!v);
+        ipcRenderer.on('stack:mini:shown', h);
+        return () => ipcRenderer.off('stack:mini:shown', h);
+      },
       ready: () => ipcRenderer.send('stack:mini:ready'),
       command: (id) => ipcRenderer.send('stack:mini:command', String(id)),
     }),

@@ -4,6 +4,7 @@
 import { panelFactory } from '../layout/panels.js';
 import { drawDisc } from './disc.js';
 import { discOf, badge } from '../../shared/nowplaying/index.js';
+import { isShown, onShown } from '../visuals/shown.js';
 
 /**
  * @typedef {object} CardDeps
@@ -62,7 +63,7 @@ export function createCard(o) {
     drawDisc(g, size, { disc: disc(), art: o.art.get(), clock: reduced() ? 0 : clock, progress: cur?.duration ? clock / cur.duration : 0, engaged: !!cur && st !== 'idle' && st !== 'ended', inks: o.inks() });
     frames++;
   }
-  const spins = () => onScreen && document.visibilityState === 'visible' && engine.state() === 'playing' && disc() !== 'none';
+  const spins = () => onScreen && isShown() && engine.state() === 'playing' && disc() !== 'none';
   /** @type {ReturnType<typeof setTimeout> | 0} */
   let wait = 0;
   function loop() {
@@ -129,7 +130,7 @@ export function createCard(o) {
       const vis = () => kick();
       document.addEventListener('visibilitychange', vis);
       offs.push(() => io.disconnect(), () => ro.disconnect(), () => document.removeEventListener('visibilitychange', vis));
-      offs.push(engine.events.on('track', refresh), engine.events.on('state', kick), engine.events.on('seeked', kick));
+      offs.push(engine.events.on('track', refresh), engine.events.on('state', kick), engine.events.on('seeked', kick), onShown(kick));
       offs.push(o.art.on(kick), settings.subscribe('nowplaying', refresh), settings.subscribe('theme', () => setTimeout(refresh, 50)));
       refresh();
     },

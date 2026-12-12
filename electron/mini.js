@@ -2,7 +2,7 @@
    S, M and L. It plays nothing: the main window sends it what is playing
    (stack:mini:push) and runs what it asks for (stack:mini:command). Only the window that
    opened it may drive it, and only the mini window may send commands. */
-import { BrowserWindow, ipcMain, screen } from 'electron';
+import { app, BrowserWindow, ipcMain, screen } from 'electron';
 import { ROOT } from './paths.js';
 import { ORIGIN } from './resolve.js';
 import { log } from './log.js';
@@ -68,7 +68,18 @@ function set(o) {
 const isMini = (/** @type {Electron.IpcMainEvent | Electron.IpcMainInvokeEvent} */ e) => !!mini && !mini.isDestroyed() && e.sender === mini.webContents;
 const isOwner = (/** @type {Electron.IpcMainEvent | Electron.IpcMainInvokeEvent} */ e) => !isMini(e) && (!owner || owner.isDestroyed() || e.sender === owner);
 
+/* Every window hears when it is hidden or shown: with background throttling off, Chromium
+   keeps a hidden window "visible", and visuals must stop there (src/renderer/visuals/shown.js) */
+function watchShown(/** @type {BrowserWindow} */ w) {
+  const tell = (/** @type {boolean} */ v) => { if (!w.isDestroyed()) w.webContents.send('stack:mini:shown', v); };
+  w.on('hide', () => tell(false));
+  w.on('minimize', () => tell(false));
+  w.on('show', () => tell(true));
+  w.on('restore', () => tell(!!w.isVisible()));
+}
+
 export function registerMiniIpc() {
+  app.on('browser-window-created', (_e, w) => watchShown(w));
   ipcMain.handle('stack:mini:open', (e, o) => (isMini(e) ? false : open(e.sender, o)));
   ipcMain.on('stack:mini:close', (e) => { if (isOwner(e) || isMini(e)) mini?.close(); });
   ipcMain.on('stack:mini:set', (e, o) => { if (isOwner(e)) set(o); });

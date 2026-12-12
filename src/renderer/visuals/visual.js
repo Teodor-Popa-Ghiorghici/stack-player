@@ -6,6 +6,7 @@ import { bandEdges, readBands, holdPeaks, energy, styleOf, shouldAnimate, frameD
 import { mirrored, bargraph, scope, circular } from './draw_a.js';
 import { createSpectrogram, particles, artBars } from './draw_b.js';
 import { createParticles, PARTICLE_COUNT } from './particles_n.js';
+import { isShown, onShown } from './shown.js';
 
 const BANDS = 48;
 /* fallbacks for a face that has not worn a theme yet (the Holytron Rack's inks) */
@@ -43,7 +44,7 @@ export function createVisual(o) {
 
   const reduced = () => document.documentElement.classList.contains('a11y-reduce');
   const playing = () => o.engine.state() === 'playing';
-  const live = () => shouldAnimate({ onScreen, pageVisible: document.visibilityState === 'visible', playing: playing(), paused: o.paused() });
+  const live = () => shouldAnimate({ onScreen, pageVisible: isShown(), playing: playing(), paused: o.paused() });
 
   function read() {
     const an = o.engine.analysers?.an;
@@ -121,7 +122,7 @@ export function createVisual(o) {
       const vis = () => kick();
       document.addEventListener('visibilitychange', vis);
       offs.push(() => document.removeEventListener('visibilitychange', vis));
-      offs.push(o.engine.events.on('state', kick));
+      offs.push(o.engine.events.on('state', kick), onShown(kick));
       size();
     },
     resize: size,
