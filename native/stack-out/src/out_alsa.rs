@@ -1,6 +1,7 @@
 //! Linux: open the named PCM (hw:CARD,DEV for bit-perfect) with no plug layer, at the
 //! file's exact rate and format. If the device cannot take the format, fail; the app then
 //! falls back to shared output with a reason instead of resampling silently.
+use crate::ev::{emit, esc};
 use crate::fmt::{s24_3_to_s32, Format, Sink};
 use alsa::pcm::{Access, Format as AF, HwParams, PCM};
 use alsa::{Direction, ValueOr};
@@ -94,12 +95,19 @@ impl Sink for AlsaSink {
     }
 }
 
+/// PCM names from ALSA's hints. Only `hw:` names reach the card with no plug layer, so the
+/// app offers those for bit-perfect; the rest (default, sysdefault, pipewire...) are listed
+/// as shared so the choice is visible but honest.
 pub fn list() {
     if let Ok(hints) = alsa::device_name::HintIter::new_str(None, "pcm") {
         for h in hints {
             if let Some(n) = h.name {
-                println!(r#"{{"ev":"device","id":"{}","desc":"{}"}}"#, n,
-                    h.desc.unwrap_or_default().replace('\n', " ").replace('"', "'"));
+                if h.direction == Some(Direction::Capture) {
+                    continue;
+                }
+                let kind = if n.starts_with("hw:") { "exclusive" } else { "shared" };
+                emit(format!(r#"{{"ev":"device","id":"{}","desc":"{}","kind":"{kind}"}}"#,
+                    esc(&n), esc(&h.desc.unwrap_or_default())));
             }
         }
     }

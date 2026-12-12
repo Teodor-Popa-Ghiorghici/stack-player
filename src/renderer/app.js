@@ -280,6 +280,11 @@ if (bridge.testMode) /** @type {any} */ (globalThis).__stack.lyricsTools = lyric
 import { mountPlayback } from './playback/index.js';
 const playback = mountPlayback({ commands, settings, i18n, ready, say: (k, p) => stack?.face.say(k, p) });
 if (bridge.testMode) /** @type {any} */ (globalThis).__stack.playback = playback.hook;
+/* B20: native output (stack-out: exclusive / bit-perfect) and the signal path panel.
+   Mounted at load: the engine's route must be in place before the first track opens. */
+import { mountOutput } from './signalpath/index.js';
+const outputArea = mountOutput({ commands, settings, i18n, engine, bridge, ready, say: (k, p) => stack?.face.say(k, p) });
+if (bridge.testMode) /** @type {any} */ (globalThis).__stack.output = outputArea;
 /* B26: library tools (duplicate finder, cover art manager, liner notes, on this day) */
 import { mountLibraryTools } from './library-tools/index.js';
 const libraryTools = mountLibraryTools({ commands, settings, i18n, engine, bridge, ready, say: (k, p) => stack?.face.say(k, p) });

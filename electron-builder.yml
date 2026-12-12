@@ -37,6 +37,10 @@ win:
     - from: vendor/ffmpeg/win32-x64
       to: ffmpeg
       filter: [ffmpeg.exe, COPYING.LGPLv2.1]
+    # B20: the native output sidecar (native/stack-out, docs/decisions/008)
+    - from: native/stack-out/target/release
+      to: bin
+      filter: [stack-out.exe]
 
 nsis:
   oneClick: false
@@ -69,6 +73,10 @@ linux:
     - from: vendor/ffmpeg/linux-x64
       to: ffmpeg
       filter: [ffmpeg, COPYING.LGPLv2.1]
+    # B20: the native output sidecar (native/stack-out, docs/decisions/008)
+    - from: native/stack-out/target/release
+      to: bin
+      filter: [stack-out]
 
 portable:
   artifactName: The-Stack-${version}-portable.${ext}

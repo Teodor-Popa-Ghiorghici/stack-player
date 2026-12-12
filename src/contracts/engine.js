@@ -8,7 +8,8 @@ import { createBus } from './events.js';
 /** @typedef {{id: string, label: string, kind: 'shared' | 'exclusive' | 'none'}} Device */
 /**
  * A stage of the signal path, shown in the signal-path view (B20).
- * @typedef {{id: string, label: string, active: boolean, bitPerfect: boolean, detail?: string}} Stage
+ * @typedef {{id: string, label: string, active: boolean, bitPerfect: boolean, detail?: string, reason?: string}} Stage
+ *   reason (B20): why the stage does or does not touch the sound, for the signal-path panel
  */
 /**
  * @typedef {object} EngineEvents
