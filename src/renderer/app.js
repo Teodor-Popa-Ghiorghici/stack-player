@@ -261,6 +261,6 @@ theme.then((th) => {
 }).catch(() => {});
 const visuals = mountVisuals({ commands, settings, i18n, engine, inks: npInks, art: npArt.get, onArt: (f) => void npArt.on(f) });
 const nowPlaying = mountNowPlaying({ commands, settings, i18n, engine, art: npArt, inks: npInks, themeDisc: () => npThemeDisc, visual: visuals.create });
-const mini = mountMiniLink({ bridge, commands, settings, i18n, engine, lyrics: () => lyricsArea.lyrics, art: npArt });
+const mini = mountMiniLink({ bridge, commands, settings, i18n, engine, lyrics: () => lyricsArea.lyrics, face: () => stack?.face, art: npArt });
 if (bridge.testMode)
   /** @type {any} */ (globalThis).__stack.nowplaying = () => ({ ...nowPlaying.hook(), visuals: visuals.hook(), mini: mini.hook(), themeDisc: npThemeDisc });

@@ -23,7 +23,7 @@ const LOOK = ['--ui-bg', '--ui-fg', '--ui-surface', '--ui-surface-raised', '--ui
 
 /**
  * @param {{bridge: any, commands: import('../../contracts/commands.js').Commands, settings: import('../../contracts/settings.js').Settings,
- *   i18n: import('../../contracts/i18n.js').I18n, engine: any, lyrics: () => any, art: ReturnType<typeof import('../nowplaying/art.js').createArt>}} o
+ *   i18n: import('../../contracts/i18n.js').I18n, engine: any, lyrics: () => any, face: () => any, art: ReturnType<typeof import('../nowplaying/art.js').createArt>}} o
  */
 export function mountMiniLink(o) {
   const { commands, settings, engine } = o;
@@ -74,6 +74,13 @@ export function mountMiniLink(o) {
     }, 125);
   }
 
+  /* play/pause goes through the rack's transport when the rack holds the disc (its lamps
+     follow), else straight to the engine (a track queued by another area) */
+  function route(/** @type {string} */ id) {
+    if (id !== 'player.toggle' || o.face()?.S?.list?.length) return id;
+    return engine.state() === 'playing' ? 'player.pause' : 'player.play';
+  }
+
   async function show() {
     if (!b) return false;
     open = await b.open({ size: sizeOf(settings.get('nowplaying.miniSize')), onTop: !!settings.get('nowplaying.miniOnTop') });
@@ -91,7 +98,7 @@ export function mountMiniLink(o) {
   if (b) {
     b.onClosed(() => { open = false; pace(); });
     b.onWant(() => { lastArt = ''; push(); });
-    b.onCommand((id) => { if (ALLOWED.has(id)) void commands.run(id).catch(() => {}); });
+    b.onCommand((id) => { if (ALLOWED.has(id)) void commands.run(route(id)).catch(() => {}); });
     engine.events.on('track', () => (o.art.refresh(), push()));
     engine.events.on('state', () => (push(), pace()));
     engine.events.on('seeked', push);

@@ -25,6 +25,7 @@ const v = buildMini(root, commands);
 /** @type {any} */
 let st = null;
 let art = '';
+let lang = '';
 let raf = 0;
 
 function tick() {
@@ -36,7 +37,7 @@ function tick() {
 }
 
 async function wear(/** @type {any} */ s) {
-  if (i18n.lang() !== s.lang) { await i18n.setLang(s.lang || 'en'); await i18n.load(['nowplaying']); }
+  if (lang !== s.lang) { lang = s.lang; await i18n.setLang(s.lang || 'en'); await i18n.load(['nowplaying']); }
   for (const [k, val] of Object.entries(s.look || {})) if (/^--[a-z-]+$/.test(k)) document.documentElement.style.setProperty(k, String(val));
   if (s.art !== '\u0000same') art = /^data:image\/png;base64,/.test(s.art) ? s.art : '';
   st = s;
