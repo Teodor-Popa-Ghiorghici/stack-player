@@ -39,3 +39,9 @@ fi
 echo "setup-cloud: ready (node $(node -v), ffmpeg $(ffmpeg -version | head -1 | cut -d' ' -f3))"
 # B09: the bundled decoder (builds once, about 30 s; skipped when current)
 node vendor/ffmpeg/fetch.mjs || echo "setup-cloud: bundled ffmpeg not built; the app falls back to ffmpeg on PATH" >&2
+# B20: the native output sidecar (Rust; needs ALSA headers). Skipped without cargo: the
+# app then offers Shared output only.
+if command -v cargo >/dev/null; then
+  dpkg -s libasound2-dev >/dev/null 2>&1 || { $SUDO apt-get update -qq && $SUDO apt-get install -y -qq libasound2-dev; }
+  (cd native/stack-out && cargo build --release -q) || echo "setup-cloud: stack-out not built; exclusive output unavailable" >&2
+fi

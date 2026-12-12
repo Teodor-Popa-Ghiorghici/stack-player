@@ -1,9 +1,9 @@
 [package]
 name = "stack-out"
-version = "0.0.1"
+version = "0.1.0"
 edition = "2021"
 publish = false
-description = "B08 spike: bit-perfect output sidecar for The Stack (throwaway)"
+description = "Exclusive, bit-perfect output sidecar for The Stack (B20, docs/decisions/008)"
 
 [dependencies]
 

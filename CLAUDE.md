@@ -74,6 +74,9 @@ npm run observe | listen | perf   suites from B03 / B04 / B23
 | `STACK_AUDIO_SINK=none` | null audio output (cloud, CI) |
 | `STACK_RULES_STRICT=1` | rule warnings become errors (from gate G4) |
 | `STACK_SINGLE_INSTANCE=1` | keep the single-instance lock even with STACK_USER_DATA (B01 specs) |
+| `STACK_OUT` | the stack-out binary to use (B20; default: packaged, else native/stack-out cargo build) |
+| `STACK_OUT_HOME` | HOME for stack-out only (B20 listen: an .asoundrc with the ALSA `file` tap) |
+| `STACK_OUT_PACED=1` | stack-out plays a clockless device at real time (tests only) |
 
 Logs: `<userData>/logs/stack.log`, one JSON object per line `{t, lvl, src, msg, ...}`;
 renderer console and uncaught errors are forwarded with `src: "renderer"`.

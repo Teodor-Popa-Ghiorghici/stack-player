@@ -1,0 +1,81 @@
+{
+  "cmd": {
+    "exclusive": "Ieșire exclusivă pornită sau oprită",
+    "mode": "Următorul mod de ieșire",
+    "mode-shared": "Ieșire: partajată (Web Audio, toate efectele)",
+    "mode-exclusive": "Ieșire: exclusivă (dispozitivul rezervat, convertit la cerere)",
+    "mode-bitperfect": "Ieșire: bit-perfect (eșantioanele fișierului)",
+    "device": "Alege dispozitivul pentru ieșirea exclusivă",
+    "signal-path": "Arată calea semnalului",
+    "close": "Închide calea semnalului"
+  },
+  "mode": {
+    "shared": "Partajată",
+    "exclusive": "Exclusivă",
+    "bitperfect": "Bit-perfect"
+  },
+  "note": {
+    "mode": "Ieșire: {mode}",
+    "device": "Dispozitiv pentru ieșirea exclusivă: {device}"
+  },
+  "fallback": {
+    "busy": "Dispozitivul este ocupat{holder, select, none {} other { (de {holder})}}: se redă prin ieșirea partajată",
+    "format": "Dispozitivul nu acceptă formatul fișierului: se redă prin ieșirea partajată",
+    "device-lost": "Dispozitivul a dispărut: se redă prin ieșirea partajată",
+    "nofile": "Ieșirea exclusivă redă doar fișiere de pe acest calculator: se redă prin ieșirea partajată",
+    "missing": "Ieșirea exclusivă nu este instalată: se redă prin ieșirea partajată",
+    "file": "Fișierul nu a putut fi citit pentru ieșirea exclusivă: se redă prin ieșirea partajată",
+    "exit": "Ieșirea exclusivă s-a oprit: se redă prin ieșirea partajată",
+    "open": "Dispozitivul nu a putut fi deschis: se redă prin ieșirea partajată"
+  },
+  "why": {
+    "dsp": "Se redă prin ieșirea partajată cât timp sunt pornite: {stages}",
+    "busy": "Partajată: dispozitivul era ocupat{holder, select, none {} other { (de {holder})}}. Alege din nou modul pentru a reîncerca.",
+    "format": "Partajată: dispozitivul nu a acceptat formatul. Alege din nou modul pentru a reîncerca.",
+    "device-lost": "Partajată: dispozitivul a dispărut. Alege din nou modul pentru a reîncerca.",
+    "nofile": "Partajată: piesa nu este un fișier de pe acest calculator",
+    "missing": "Partajată: ieșirea exclusivă nu este instalată",
+    "file": "Partajată: fișierul nu a putut fi citit pentru ieșirea exclusivă",
+    "exit": "Partajată: ieșirea exclusivă s-a oprit. Alege din nou modul pentru a reîncerca.",
+    "open": "Partajată: dispozitivul nu a putut fi deschis. Alege din nou modul pentru a reîncerca."
+  },
+  "panel": {
+    "title": "Calea semnalului",
+    "mode": "Mod de ieșire",
+    "device": "Dispozitiv",
+    "default": "Implicit (sistem)",
+    "pure": "Bit-perfect: nimic nu schimbă eșantioanele",
+    "processed": "Procesat de: {stages}",
+    "idle": "Nu se redă nimic",
+    "on": "pornit",
+    "off": "oprit",
+    "untouched": "neatins",
+    "changes": "schimbă sunetul"
+  },
+  "stage": {
+    "file": "Fișier",
+    "decode": "Decodor",
+    "downmix": "Mixare la stereo",
+    "resample": "Reeșantionare",
+    "replaygain": "ReplayGain",
+    "headroom": "Rezervă automată",
+    "speed": "Viteză",
+    "peq": "EQ parametric",
+    "peq-preamp": "Preamplificare EQ",
+    "eq": "Butoanele EQ",
+    "compare": "Comparație A/B",
+    "crossfeed": "Crossfeed",
+    "swap": "Stânga și dreapta inversate",
+    "polarity": "Polaritate",
+    "amp": "Trim, bas, loudness, lățime, balans",
+    "room": "Cameră",
+    "volume": "Volum",
+    "limiter": "Limitator de vârf",
+    "os-resample": "Reeșantionat pentru dispozitiv",
+    "pad": "Cuvânt mai lat (fără pierderi)",
+    "convert-rate": "Frecvență convertită",
+    "convert-depth": "Adâncime convertită",
+    "convert-channels": "Canale reduse la stereo",
+    "out": "Ieșire"
+  }
+}
