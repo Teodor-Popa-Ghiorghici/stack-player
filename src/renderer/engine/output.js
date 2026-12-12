@@ -3,6 +3,7 @@
    built when a track at another rate is started by hand; joins never rebuild it. */
 import { createChain } from './chain/chain.js';
 import { insertTap } from './tap/tap.js';
+import { attachPitch, pitchSpeed } from './pitch/link.js';
 
 /**
  * @param {{rate?: number, sink?: string, testMode: boolean,
@@ -37,18 +38,24 @@ export async function createOutput(o) {
   const chain = createChain(ctx);
   if (o.eq) await o.eq(ctx, chain);
   const st = o.stage ? await o.stage(ctx, chain) : { input: chain.input, output: chain.out };
-  node.connect(st.input);
+  /* B26: speed with pitch kept, between the player and the chain (a copy at ratio 1) */
+  await ctx.audioWorklet.addModule(new URL('./pitch/pitch-worklet.js', import.meta.url).href);
+  const pitch = new AudioWorkletNode(ctx, 'stack-pitch', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2] });
+  node.connect(pitch);
+  pitch.connect(st.input);
+  attachPitch(pitch.port);
   await insertTap(ctx, st.output, ctx.destination, o.testMode);
   return {
     ctx,
     node,
     chain,
     /** @param {any} m @param {Transferable[]} [t] */
-    send: (m, t) => node.port.postMessage(m, t || []),
+    send: (m, t) => (node.port.postMessage(m, t || []), m.cmd === 'speed' && pitchSpeed(m.value)),
     close() {
       node.port.onmessage = null;
       try {
         node.disconnect();
+        pitch.disconnect();
       } catch {}
       chain.close();
       ctx.close().catch(() => {});

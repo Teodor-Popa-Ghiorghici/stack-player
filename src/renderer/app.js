@@ -270,3 +270,8 @@ if (bridge.testMode)
 import { mountEq } from './eq/index.js';
 const eqArea = mountEq({ commands, settings, i18n, engine, bridge, ready, face: () => stack?.face });
 if (bridge.testMode) /** @type {any} */ (globalThis).__stack.eq = eqArea;
+
+/* B26: playback extras (quick skip lengths, speed with pitch kept, a wait step for sequences) */
+import { mountPlayback } from './playback/index.js';
+const playback = mountPlayback({ commands, settings, i18n, ready, say: (k, p) => stack?.face.say(k, p) });
+if (bridge.testMode) /** @type {any} */ (globalThis).__stack.playback = playback.hook;
