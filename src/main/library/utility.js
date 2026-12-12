@@ -27,6 +27,8 @@ port?.on('message', async (/** @type {{data: any}} */ e) => {
   try {
     if (!svc) throw new Error('library not initialised');
     if (!METHODS.includes(m.method)) throw new Error(`unknown library method ${m.method}`);
+    /* B12: the background loudness scan pauses while the library is being used */
+    if (!m.method.startsWith('r128')) svc.r128Touch();
     const result = await /** @type {any} */ (svc)[m.method](...(m.args || []));
     port.postMessage({ type: 'reply', id: m.id, result });
   } catch (err) {

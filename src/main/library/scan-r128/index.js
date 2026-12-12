@@ -34,6 +34,10 @@ export function loudnessMethods(db, o = {}) {
   let total = 0;
   /** @type {Worker | null} */
   let worker = null;
+  /* the scan steps aside while the library is in use (search as you type, scrolling) */
+  let touched = 0;
+  const QUIET_MS = 1500;
+  const sleep = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms));
 
   /** @param {Candidate[]} album @returns {Promise<Map<number, any>>} */
   function measureAlbum(album) {
@@ -65,6 +69,7 @@ export function loudnessMethods(db, o = {}) {
     let seconds = 0;
     emit('loudness', { done, total, phase: 'scan' });
     for (const album of albums) {
+      while (!stop && Date.now() - touched < QUIET_MS) await sleep(250);
       if (stop) break;
       const measured = await measureAlbum(album);
       const now = Date.now();
@@ -90,6 +95,10 @@ export function loudnessMethods(db, o = {}) {
     },
     r128Stop() {
       stop = true;
+    },
+    /** Any other library call: the scan waits until the library has been quiet a moment. */
+    r128Touch() {
+      touched = Date.now();
     },
     r128Status: () => ({ running: !!running, done, total, pending: /** @type {any} */ (db.prepare(`SELECT COUNT(*) AS n FROM (${PENDING})`).get()).n }),
     /**

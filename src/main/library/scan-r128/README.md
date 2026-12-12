@@ -15,6 +15,10 @@ user's `loudness.write-tags` command), FLAC only for now (other formats: `unsupp
 
 Events: `loudness {done, total, phase: 'scan' | 'done'}`, then `changed`.
 
+It keeps out of the way: the renderer starts it 10 s after the last library change, and
+between albums it waits until no other library call came for 1.5 s (`r128Touch`, called by
+utility.js), so search-as-you-type never competes with it.
+
 Which meter: FFmpeg's `ebur128` filter is not in our decode-only build; adding it would
 mean another filter in the LGPL build. Measured in the cloud container (4 cores) on a
 5-minute 44.1 kHz stereo file: our FFmpeg + the B07 meter 0.45 s (about 670x real time);

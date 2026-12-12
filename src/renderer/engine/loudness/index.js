@@ -7,6 +7,9 @@ import { createLamps } from './lamp.js';
 import { registerLoudnessCommands } from './commands.js';
 
 /** @typedef {import('../../../contracts/library.js').Track} Track */
+
+/* the background scan starts this long after the last library change */
+const SETTLE_MS = 10000;
 /** @typedef {import('../../../contracts/engine.js').Stage} Stage */
 
 /** @param {{settings: import('../../../contracts/settings.js').Settings}} o */
@@ -92,14 +95,20 @@ export function mountLoudness(o) {
     if (r?.done) await refreshQueue();
     return r;
   };
-  let busy = false;
+  /* a library scan that changed files: measure what is new, once things settle (the app
+     has just started, or a folder was just added and is being browsed) */
+  /** @type {ReturnType<typeof setTimeout> | null} */
+  let later = null;
+  const scanSoon = () => {
+    if (later) clearTimeout(later);
+    later = setTimeout(() => ((later = null), void scan()), SETTLE_MS);
+  };
   lib?.on((/** @type {string} */ event, /** @type {any} */ data) => {
-    /* a library scan that changed files: measure what is new (r128Scan waits for it) */
-    if (event === 'changed' && (data?.added || data?.updated) && !busy) (busy = true), void scan().finally(() => (busy = false));
+    if (event === 'changed' && (data?.added || data?.updated)) scanSoon();
   });
   o.ready.then(() => o.i18n.load(['loudness'])).then(() => {
     registerLoudnessCommands({ ...o, refresh: refreshQueue, lib });
-    void scan();
+    scanSoon();
   }).catch((e) => o.bridge.log?.('error', `loudness: ${e?.stack || e}`));
   return L;
 }
