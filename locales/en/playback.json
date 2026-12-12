@@ -1,0 +1,18 @@
+{
+  "cmd": {
+    "keep-pitch": "Keep pitch when the speed changes",
+    "skip-short": "Change the short skip length",
+    "skip-long": "Change the long skip length",
+    "wait": "Wait one second"
+  },
+  "note": {
+    "pitch-on": "SPEED KEEPS PITCH",
+    "pitch-off": "SPEED MOVES PITCH",
+    "skip": "SKIP {len}",
+    "skip-long": "LONG SKIP {len}"
+  },
+  "unit": {
+    "s": "{n} S",
+    "min": "{n} MIN"
+  }
+}

@@ -275,6 +275,11 @@ if (bridge.testMode) /** @type {any} */ (globalThis).__stack.eq = eqArea;
 import { mountLyricsTools } from './lyrics-tools/index.js';
 const lyricsTools = mountLyricsTools({ commands, settings, i18n, engine, bridge, library: () => lib.current, ui: () => stack?.lib.L ?? null, lyricsNow: () => lyricsArea.lyrics.get() });
 if (bridge.testMode) /** @type {any} */ (globalThis).__stack.lyricsTools = lyricsTools.hook;
+
+/* B26: playback extras (quick skip lengths, speed with pitch kept, a wait step for sequences) */
+import { mountPlayback } from './playback/index.js';
+const playback = mountPlayback({ commands, settings, i18n, ready, say: (k, p) => stack?.face.say(k, p) });
+if (bridge.testMode) /** @type {any} */ (globalThis).__stack.playback = playback.hook;
 /* B20: native output (stack-out: exclusive / bit-perfect) and the signal path panel.
    Mounted at load: the engine's route must be in place before the first track opens. */
 import { mountOutput } from './signalpath/index.js';
