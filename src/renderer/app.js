@@ -276,6 +276,10 @@ import { mountLyricsTools } from './lyrics-tools/index.js';
 const lyricsTools = mountLyricsTools({ commands, settings, i18n, engine, bridge, library: () => lib.current, ui: () => stack?.lib.L ?? null, lyricsNow: () => lyricsArea.lyrics.get() });
 if (bridge.testMode) /** @type {any} */ (globalThis).__stack.lyricsTools = lyricsTools.hook;
 
+/* B26: playback extras (quick skip lengths, speed with pitch kept, a wait step for sequences) */
+import { mountPlayback } from './playback/index.js';
+const playback = mountPlayback({ commands, settings, i18n, ready, say: (k, p) => stack?.face.say(k, p) });
+if (bridge.testMode) /** @type {any} */ (globalThis).__stack.playback = playback.hook;
 /* B26: library tools (duplicate finder, cover art manager, liner notes, on this day) */
 import { mountLibraryTools } from './library-tools/index.js';
 const libraryTools = mountLibraryTools({ commands, settings, i18n, engine, bridge, ready, say: (k, p) => stack?.face.say(k, p) });

@@ -1,0 +1,18 @@
+{
+  "cmd": {
+    "keep-pitch": "Păstrează tonalitatea când se schimbă viteza",
+    "skip-short": "Schimbă lungimea saltului scurt",
+    "skip-long": "Schimbă lungimea saltului lung",
+    "wait": "Așteaptă o secundă"
+  },
+  "note": {
+    "pitch-on": "VITEZA PĂSTREAZĂ TONUL",
+    "pitch-off": "VITEZA MUTĂ TONUL",
+    "skip": "SALT {len}",
+    "skip-long": "SALT LUNG {len}"
+  },
+  "unit": {
+    "s": "{n} S",
+    "min": "{n} MIN"
+  }
+}
