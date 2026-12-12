@@ -98,6 +98,10 @@ export function rebuildAggregates(db, roots) {
       SELECT album_key, MAX(album), MAX(album_artist), MAX(artist_key), MAX(year), COUNT(*), SUM(duration),
              MAX(cover_id), MAX(sort_artist) || char(0) || MAX(sort_album)
       FROM tracks GROUP BY album_key;
+    UPDATE tracks SET cover_id = (SELECT cover_id FROM album_extras e WHERE e.key = tracks.album_key)
+      WHERE album_key IN (SELECT key FROM album_extras WHERE cover_id IS NOT NULL);
+    UPDATE albums SET cover_id = (SELECT cover_id FROM album_extras e WHERE e.key = albums.key)
+      WHERE key IN (SELECT key FROM album_extras WHERE cover_id IS NOT NULL);
     DELETE FROM artists;
     INSERT INTO artists (key, name, album_count, track_count, sort)
       SELECT artist_key, MAX(album_artist), COUNT(DISTINCT album_key), COUNT(*), MAX(sort_artist)

@@ -1,0 +1,45 @@
+{
+  "cmd": {
+    "dupes": "Găsește melodiile duplicate",
+    "covers": "Albume fără copertă",
+    "on-this-day": "În această zi: albume ascultate prima dată acum un an",
+    "label-dupes": "Etichetează copiile în plus ca duplicat",
+    "liner-notes": "Note de album"
+  },
+  "place": {
+    "dupes": "Duplicate",
+    "nocover": "Coperți lipsă",
+    "onthisday": "În această zi"
+  },
+  "side": { "tools": "UNELTE" },
+  "act": {
+    "refresh": "Caută din nou",
+    "labelDupes": "Etichetează copiile în plus",
+    "play": "Redă",
+    "findImages": "Caută imagini",
+    "useImage": "Folosește {name}",
+    "edit": "Editează",
+    "save": "Salvează",
+    "cancel": "Anulează",
+    "close": "Închide"
+  },
+  "dupes": {
+    "none": "Nu s-au găsit duplicate.",
+    "summary": "{groups, plural, one {# melodie are} few {# melodii au} other {# de melodii au}} mai multe copii ({extra} în plus).",
+    "keep": "PĂSTREAZĂ",
+    "labelName": "duplicat"
+  },
+  "covers": {
+    "none": "Toate albumele au copertă.",
+    "summary": "{count, plural, one {# album nu are} few {# albume nu au} other {# de albume nu au}} copertă.",
+    "noImages": "Nicio imagine în folderele acestui album.",
+    "set": "COPERTĂ SETATĂ"
+  },
+  "notes": {
+    "title": "Note de album · {album}",
+    "empty": "Încă nu sunt note. Apasă Editează ca să scrii.",
+    "page": "{n} / {of}"
+  },
+  "onthisday": { "sub": "Ascultate prima dată acum un an" },
+  "noDb": "Pentru asta e nevoie de biblioteca muzicală (nu de raftul de probă)."
+}

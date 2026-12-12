@@ -139,6 +139,16 @@ contextBridge.exposeInMainWorld(
       copy: (text) => ipcRenderer.invoke('stack:lyricstools:copy', String(text)),
       paste: () => ipcRenderer.invoke('stack:lyricstools:paste'),
     }),
+    /* B20: native output (stack-out): calls answer with a promise, events arrive on on() */
+    output: Object.freeze({
+      config: () => ipcRenderer.sendSync('stack:output:config'),
+      call: (method, arg) => ipcRenderer.invoke('stack:output:call', String(method), arg),
+      on: (fn) => {
+        const h = (_e, ev) => fn(ev);
+        ipcRenderer.on('stack:output:event', h);
+        return () => ipcRenderer.off('stack:output:event', h);
+      },
+    }),
   }),
 );
 ipcRenderer.on('stack:decode:port', (e, msg) => {
