@@ -1,0 +1,16 @@
+{
+  "cmd": { "show": "Analysis: loudness, goniometer, spectrogram", "album": "Analyse the playing album (DR, loudness, transcode check)" },
+  "title": "Analysis",
+  "waiting": "Waiting for sound…",
+  "read": "M {m} LUFS   S {s} LUFS   I {i} LUFS   LRA {lra} LU   TP {tp} dBTP   corr {corr}",
+  "gonio": "Goniometer",
+  "spectrogram": "Spectrogram",
+  "cutoff": "Cutoff near {hz} Hz",
+  "act": { "album": "Analyse album", "close": "Close" },
+  "noAlbum": "Play a track from the music library to analyse its album.",
+  "working": "Analysing…",
+  "album": "Album DR {dr}",
+  "track": "{n}. DR {dr}   {lufs} LUFS   {tp} dBTP   cutoff {cut} Hz {flag}",
+  "trackFailed": "{n}. could not be read",
+  "transcoded": "· possibly transcoded from a lossy file"
+}

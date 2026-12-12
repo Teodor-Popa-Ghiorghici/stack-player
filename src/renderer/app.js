@@ -275,3 +275,8 @@ if (bridge.testMode) /** @type {any} */ (globalThis).__stack.eq = eqArea;
 import { mountLyricsTools } from './lyrics-tools/index.js';
 const lyricsTools = mountLyricsTools({ commands, settings, i18n, engine, bridge, library: () => lib.current, ui: () => stack?.lib.L ?? null, lyricsNow: () => lyricsArea.lyrics.get() });
 if (bridge.testMode) /** @type {any} */ (globalThis).__stack.lyricsTools = lyricsTools.hook;
+
+/* B26: analysis (live LUFS and true peak, goniometer, spectrogram, album DR and transcode check) */
+import { mountAnalysis } from './analysis/index.js';
+const analysis = mountAnalysis({ commands, i18n, engine, bridge, settings, inks: () => /** @type {Record<string, string>} */ (stack?.face?.P || {}) });
+if (bridge.testMode) /** @type {any} */ (globalThis).__stack.analysis = analysis.hook;
