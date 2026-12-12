@@ -87,21 +87,26 @@ const set = (page, values) =>
     for (const [k, x] of Object.entries(v)) s.set(k, x);
   }, values);
 
-/** Worst sample difference between the recording (after its first sound) and ref * sign, lined up. @param {Float32Array[]} rec @param {Float32Array[]} ref */
-function worstNull(rec, ref, sign = 1) {
+/**
+ * Worst sample difference between the recording and ref * sign, lined up, from `skip`
+ * frames into ref (the play declick shapes the start; the sweep's own fade-in is 50 ms).
+ * @param {Float32Array[]} rec @param {Float32Array[]} ref
+ */
+function worstNull(rec, ref, sign = 1, skip = 8192) {
   let s = 0;
   while (s < rec[0].length && rec[0][s] === 0 && rec[1][s] === 0) s++;
-  /* the play declick shapes the first few ms */
   s += 2048;
   const a = rec.map((c) => c.subarray(s));
   /* ref[i + lag] lines up with a[i] */
   const from = findLag(a[0], ref[0].map((v) => v * sign), 8192);
   let worst = 0;
   let n = 0;
+  let where = 0;
   for (let c = 0; c < 2; c++)
     for (let i = 0; i < a[c].length && from + i < ref[c].length; i++) {
-      if (from + i < 0) continue;
-      worst = Math.max(worst, Math.abs(a[c][i] - sign * ref[c][from + i]));
+      if (from + i < skip) continue;
+      const d = Math.abs(a[c][i] - sign * ref[c][from + i]);
+      if (d > worst) (worst = d), (where = from + i);
       n++;
     }
   return { db: n ? toDb(worst) : Infinity, frames: n / 2 };
@@ -123,6 +128,9 @@ export async function run(ctx) {
       const tail = join(ctx.artifacts, `silence-${rate}.wav`);
       writeFileSync(tail, encodeWav({ sampleRate: rate, channels: [new Float32Array(rate * 3), new Float32Array(rate * 3)] }));
       await set(page, { 'eq.on': false, 'eq.crossfeed': 0, 'eq.swap': false, 'eq.invert': 'none' });
+      /* a throwaway play first: gains another suite left ramping (headroom, knobs) only
+         settle while the context runs */
+      await record(page, path, tail, 1.5);
       const flat = await record(page, path, tail, seconds);
       const decoded = await renderSidecar(page, path);
       if ('error' in decoded) {

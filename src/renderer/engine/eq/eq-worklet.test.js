@@ -91,3 +91,27 @@ test('no input: silence', () => {
   p.process([[]], [out]);
   assert.equal(out[0].every((v) => v === 0), true);
 });
+
+test('a knob moved while bass plays: no thump (the filters keep their state)', () => {
+  const n = 128 * 376;
+  const h = n / 2;
+  const s = Float32Array.from({ length: n }, (_, i) => 0.5 * Math.sin((2 * Math.PI * 30 * i) / 48000));
+  const a = plan({ ...base, knobs: [6, 0, 0, 0, 0, 0, 0, 0] });
+  const b = plan({ ...base, knobs: [6.5, 0, 0, 0, 0, 0, 0, 0] });
+  const onlyA = runAll(make(a), s, s.slice())[0];
+  const onlyB = runAll(make(b), s, s.slice())[0];
+  const p = make(a);
+  runAll(p, s.subarray(0, h), s.slice(0, h));
+  p.port.onmessage({ data: { cmd: 'plan', plan: b, now: false } });
+  const after = runAll(p, s.subarray(h), s.slice(h))[0];
+  /* during and after the switch the sound stays between the two settings' sounds */
+  let apart = 0;
+  let off = 0;
+  for (let i = 0; i < 4800; i++) {
+    const lo = Math.min(onlyA[h + i], onlyB[h + i]);
+    const hi = Math.max(onlyA[h + i], onlyB[h + i]);
+    apart = Math.max(apart, hi - lo);
+    off = Math.max(off, after[i] < lo ? lo - after[i] : after[i] > hi ? after[i] - hi : 0);
+  }
+  assert.ok(off < apart * 0.05, `${off} outside, settings ${apart} apart`);
+});

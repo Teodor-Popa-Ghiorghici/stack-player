@@ -6,7 +6,7 @@ player worklet -> headroom gain (B12) -> EQ worklet (this) -> legacy chain (trim
 
 | File | What |
 | --- | --- |
-| eq-worklet.js | `stack-eq` AudioWorklet: preamp, profile bands + the 8 knobs (B07 `createChain`, float64 state), Bauer crossfeed, swap, polarity. An identity plan copies samples untouched (bit-perfect bypass); a new plan crossfades over 10 ms |
+| eq-worklet.js | `stack-eq` AudioWorklet: preamp, profile bands + the 8 knobs (B07 `coefficients()`, the same TDF-II float64 loop as `createChain`, state carried to a new plan with as many bands), Bauer crossfeed, swap, polarity. An identity plan copies samples untouched (bit-perfect bypass); a new plan crossfades over 10 ms |
 | stage.js | puts the worklet at the chain's input (mutates `chain.input` / `chain.apply`, like B12's stage); the chain is told its knobs are off and the knobs run here |
 | model.js | pure: profile shape (≤ 20 bands, preamp, auto), AutoEq import/export, `knobBands()` (the legacy chain's freqs and Q), `matchDb()` for A/B, `plan()` = what the worklet runs |
 | pick.js | pure: which profile plays — album pin > genre pin > device pin > `eq.profile`; `newId`, `dropProfile` |
