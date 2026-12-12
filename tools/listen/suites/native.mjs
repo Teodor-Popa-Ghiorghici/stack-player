@@ -37,11 +37,16 @@ function makeFiles(dir) {
 export async function run(ctx) {
   /** @type {Record<string, unknown>[]} */
   const rows = [];
+  /* the capture tap is ALSA's: elsewhere stack-out would play to a real device (V3 by hand) */
+  if (process.platform !== 'linux') {
+    rows.push({ case: 'native output', detail: 'the L5 capture tap is ALSA (Linux only)', status: 'pending' });
+    return { cols: COLS, rows };
+  }
   const home = process.env.STACK_OUT_HOME;
   const hook = await ctx.page.evaluate(() => /** @type {any} */ (window).__stack.output?.hook());
   if (!hook?.available || !home) {
     const why = !home ? 'STACK_OUT_HOME not set' : 'stack-out not built (cargo build in native/stack-out)';
-    rows.push({ case: 'native output', detail: why, status: process.platform === 'linux' ? `FAIL ${why}` : 'pending' });
+    rows.push({ case: 'native output', detail: why, status: `FAIL ${why}` });
     return { cols: COLS, rows };
   }
   const dir = join(ctx.fixtures, 'native');
