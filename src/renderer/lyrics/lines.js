@@ -16,6 +16,10 @@ export function createLines(strip) {
   let y = 0;
   let duet = false;
   let showTr = true;
+  /* what the last place() and mark() did: most frames change neither, and reading
+     offsetTop after the word fill wrote styles would force a layout every frame */
+  let placed = '';
+  let marked = '';
 
   /** @param {LyricLine} l @param {number} i */
   function make(l, i) {
@@ -72,6 +76,7 @@ export function createLines(strip) {
       strip.replaceChildren();
       strip.style.transition = 'none';
       y = 0;
+      placed = marked = '';
       strip.style.transform = '';
     },
     /**
@@ -80,6 +85,10 @@ export function createLines(strip) {
      */
     place(at, height) {
       const { from, to } = lineWindow(lines.length, at, height);
+      const memo = `${at}|${height}|${from}|${to}`;
+      if (memo === placed) return;
+      placed = memo;
+      marked = '';
       /* a line that stays keeps its place on screen while lines come and go above it */
       const keep = [...els.keys()].find((k) => k >= from && k < to);
       const before = keep === undefined ? null : /** @type {HTMLElement} */ (els.get(keep)).offsetTop;
@@ -115,6 +124,9 @@ export function createLines(strip) {
     },
     /** Classes for the lit line, the lines already sung and the next ones. @param {number} index @param {boolean} active @param {number} nextCount */
     mark(index, active, nextCount = 2) {
+      const memo = `${index}|${active}`;
+      if (memo === marked) return;
+      marked = memo;
       for (const [k, el] of els) {
         el.classList.toggle('on', active && k === index);
         el.classList.toggle('past', k < index || (!active && k === index));

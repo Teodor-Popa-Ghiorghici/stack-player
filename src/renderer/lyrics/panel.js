@@ -104,7 +104,7 @@ export function createPanel(o) {
     if (c.state !== 'synced' && c.state !== 'unsynced') return;
     const pos = o.engine.clock();
     if (c.state === 'unsynced') {
-      if (following) ui.anchor = o.settings.get('lyrics.estimate') ? estimateLine(pos, length(), doc.lines.length) : ui.anchor;
+      if (following) ui.anchor = o.settings.get('lyrics.estimate') ? Math.round(estimateLine(pos, length(), doc.lines.length) * 20) / 20 : ui.anchor;
       lines.place(ui.anchor, height);
       ui.shown = { index: -1, active: false, gap: false, pos };
       return;
