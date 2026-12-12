@@ -118,3 +118,59 @@ test('drop by id removes only that voice; a seek mid-crossfade replaces the inco
   assert.deepEqual(w.voices.map((/** @type {any} */ v) => v.id), ['s']);
   assert.equal(w.fadePos, -1);
 });
+
+test('seekIn moves inside the buffer: forward, back into the history, and refuses what is not held (B23)', () => {
+  const w = new Player();
+  const a = port();
+  w.onCmd({ cmd: 'voice', id: 'a', port: a, channels: 1, front: true });
+  feed(a, 6000, 0); /* ramp: frame i holds i / 1e4 */
+  w.gain = 1;
+  w.onCmd({ cmd: 'play' });
+  render(w, 4); /* 512 frames played */
+  const seek = (/** @type {number} */ to, tag = 1) => {
+    w.sent.length = 0;
+    w.onCmd({ cmd: 'seekIn', id: 'a', to, tag });
+    return w.sent.find((/** @type {any} */ m) => m.ev === 'seekIn');
+  };
+  /* forward to 3.0 s (frame 3000): the sound continues from there once the 128-frame fade is over */
+  let ack = seek(3);
+  assert.equal(ack.ok, true);
+  assert.equal(ack.played, 3000);
+  let out = render(w, 3);
+  assert.equal(Math.round(out[200] * 1e4), 3200);
+  assert.equal(Math.round(out[383] * 1e4), 3383);
+  /* back into what was played (history keeps 8 s) */
+  ack = seek(0.5, 2);
+  assert.equal(ack.ok, true);
+  assert.equal(ack.played, 500);
+  out = render(w, 2);
+  assert.equal(Math.round(out[150] * 1e4), 650);
+  /* the old sound fades out over DECLICK frames instead of cutting: not silence right after the seek */
+  ack = seek(5, 3);
+  out = render(w, 2);
+  assert.notEqual(Math.round(out[0] * 1e4), 5000, 'the old sound is still in the first frames');
+  assert.equal(Math.round(out[200] * 1e4), 5200);
+  /* past what is buffered: refused, nothing moves */
+  const before = w.voices[0].played;
+  ack = seek(30, 4);
+  assert.equal(ack.ok, false);
+  assert.equal(w.voices[0].played, before);
+  /* an unknown voice or a crossfade in progress is refused too */
+  w.sent.length = 0;
+  w.onCmd({ cmd: 'seekIn', id: 'zzz', to: 1, tag: 5 });
+  assert.equal(w.sent.find((/** @type {any} */ m) => m.ev === 'seekIn').ok, false);
+  assert.ok(a.sent.some((m) => m.type === 'credit'), 'a forward move hands credit back to the decoder');
+});
+
+test('history is capped at about 8 s of played audio', () => {
+  const w = new Player();
+  const a = port();
+  w.onCmd({ cmd: 'voice', id: 'a', port: a, channels: 1, front: true });
+  feed(a, 40000, 0);
+  w.gain = 1;
+  w.onCmd({ cmd: 'play' });
+  for (let i = 0; i < 20; i++) render(w, 10);
+  const v = w.voices[0];
+  assert.ok(v.histFrames >= 8000 && v.histFrames < 8000 + 100, `history ${v.histFrames}`);
+  assert.equal(v.moveBy(-(v.histFrames + 200)), false);
+});

@@ -29,14 +29,15 @@ export const BUDGETS = [
   },
   { id: 'importTime', label: 'Import 1,000 files', budget: 60, unit: 's', better: 'lower' },
   { id: 'idleCpu', label: 'Idle CPU (paused, worst screen)', budget: 1, unit: '%', better: 'lower' },
-  { id: 'playCpu', label: 'CPU while playing (face, lyrics panel)', budget: 25, unit: '%', better: 'lower' },
+  { id: 'playCpu', label: 'CPU while playing (face, lyrics panel)', budget: 15, unit: '%', better: 'lower' },
   /* ADR 010: 300 MB was set before anyone measured Electron; an empty window is 287 MB private on
-     Linux, so the budget is what the app really needs: the empty window plus its own share */
+     Linux, so the budget is what the app really needs (PLATFORM below: Windows CI 411-421 MB,
+     Linux CI 578-585 MB with the runner's software GL) */
   { id: 'memory', label: 'Memory while playing (private, whole process tree)', budget: 420, unit: 'MB', better: 'lower' },
 ];
 
 /** Budgets that differ by system, set from the CI runs (ADR 010). @type {Record<string, Record<string, number>>} */
-const PLATFORM = { win32: {} };
+const PLATFORM = { win32: { memory: 420 }, linux: { memory: 520 } };
 
 /** @param {Budget} b @returns {Budget} */
 const forPlatform = (b) => ({ ...b, budget: PLATFORM[process.platform]?.[b.id] ?? b.budget });
