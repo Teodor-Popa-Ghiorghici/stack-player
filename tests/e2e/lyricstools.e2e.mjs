@@ -16,7 +16,7 @@ const run = (page, expr, arg) => page.evaluate(/** @type {any} */ (new Function(
 /** @param {import('playwright').Page} page */
 const tools = (page) => page.evaluate(() => /** @type {any} */ (window).__stack.lyricsTools());
 /** @param {import('playwright').Page} page @param {string} expr @param {number} [ms] */
-const until = (page, expr, ms = 10000) => page.waitForFunction(new Function(`const h = window.__stack; return (${expr});`), null, { timeout: ms });
+const until = (page, expr, ms = 10000) => page.waitForFunction(/** @type {any} */ (new Function(`const h = window.__stack; return (${expr});`)), null, { timeout: ms });
 /** @param {import('playwright').ElectronApplication} app @param {string} text */
 const setClipboard = (app, text) => app.evaluate(({ clipboard }, t) => clipboard.writeText(t), text);
 /** @param {import('playwright').ElectronApplication} app */
