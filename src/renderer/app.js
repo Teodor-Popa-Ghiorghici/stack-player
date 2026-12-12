@@ -275,3 +275,8 @@ if (bridge.testMode) /** @type {any} */ (globalThis).__stack.eq = eqArea;
 import { mountLyricsTools } from './lyrics-tools/index.js';
 const lyricsTools = mountLyricsTools({ commands, settings, i18n, engine, bridge, library: () => lib.current, ui: () => stack?.lib.L ?? null, lyricsNow: () => lyricsArea.lyrics.get() });
 if (bridge.testMode) /** @type {any} */ (globalThis).__stack.lyricsTools = lyricsTools.hook;
+
+/* B26: the batch tag editor (real tags into FLAC and MP3 files, preview first, one Undo) */
+import { mountTagEditor } from './tag-edit/index.js';
+const tagEditor = mountTagEditor({ commands, settings, i18n, bridge, ready, ui: () => stack?.lib.L ?? null });
+if (bridge.testMode) /** @type {any} */ (globalThis).__stack.tagEditor = tagEditor.hook;

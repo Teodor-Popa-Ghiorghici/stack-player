@@ -12,6 +12,7 @@ import { rebuildAggregates } from './write.js';
 import { editor } from './edits.js';
 import { toSlash, isUnder } from '../../shared/library-model/paths.js';
 import { playlistMethods } from './playlists/index.js';
+import { tagMethods } from './tag-write/index.js';
 import { loudnessMethods } from './scan-r128/index.js';
 
 /** @typedef {(event: 'changed' | 'scan' | 'playlists' | 'loudness', data: any) => void} Emit */
@@ -177,6 +178,8 @@ export function createLibraryService(o) {
     ...playlistMethods(db, { emit }),
     /* B12: loudness scan (r128Scan, r128Stop, r128Status, r128Write) */
     ...r128,
+    /* B26: the batch tag editor (real tags into FLAC and MP3, with undo); a scan reads them back */
+    ...tagMethods(db, { dir: o.dir, rescan: () => queueScan(rootList()) }),
     idle: () => running,
     async close() {
       stop = true;
