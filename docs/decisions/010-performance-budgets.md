@@ -9,7 +9,7 @@ packaged app, three runs in fresh processes. A probe fails past its budget plus 
 | Budget | Roadmap | Now | Why |
 | --- | --- | --- | --- |
 | Memory while playing | 300 MB | 420 MB Windows, 520 MB Linux (fails at +20 %) | An empty Electron window is 287 MB of private memory on Linux (6 processes). The app adds about 110 MB (library process 42, audio service 24, renderer, FFmpeg). 300 MB cannot be met on this stack. CI measured Windows 411-421 MB, Linux 578-585 MB (the runner's software GL). |
-| Cold start (Linux only) | 1.0 s | 1.3 s (fails at 1.56 s) | The same code measured 1.0-1.15 s on one Linux runner host and 1.44-1.51 s on another; Windows CI is 0.86-1.0 s and keeps 1.0 s. A real fix needs fewer module requests (a bundle), which the repo avoids by design. |
+| Cold start (Linux only) | 1.0 s | 1.8 s (fails at 2.16 s) | Raised from 1.3 s on 2026-12-13 (Teo's choice) when `ubuntu-latest` became Ubuntu 26.04: main itself measured 1.65-1.72 s there, this branch 1.77-1.87 s. Before: the same code measured 1.0-1.15 s on one Linux runner host and 1.44-1.51 s on another; Windows CI is 0.86-1.0 s and keeps 1.0 s. A real fix needs fewer module requests (a bundle), which the repo avoids by design. |
 | CPU while playing | none | 15 % of a core, face and lyrics layout | Added because idle CPU alone let the face and the lyrics panel cost 20-30 % while playing. Measured on CI: Linux 9.8 %, Windows 7.8 %. |
 
 ## How memory is measured
