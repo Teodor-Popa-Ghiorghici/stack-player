@@ -45,9 +45,13 @@ test('about page: version, components, notice, licence text, Escape', { timeout:
 test('help page: F1, every topic, shortcuts from the registry, Escape', { timeout: 90000 }, async () => {
   const { app, page, consoleErrors } = await launch();
   try {
-    await page.keyboard.press('F1');
     const box = page.locator('.help-page:not([hidden]) .page-box');
-    await box.waitFor({ timeout: 10000 });
+    /* the keymap loads keys.json after boot; a person cannot press F1 that early, a spec can: press until it takes */
+    for (let i = 0; i < 12 && !(await box.isVisible()); i++) {
+      await page.keyboard.press('F1');
+      await box.waitFor({ timeout: 1500 }).catch(() => {});
+    }
+    await box.waitFor({ timeout: 5000 });
     for (const t of TOPICS) assert.equal(await page.locator(`.help-page [id="help-${t.id}"]`).count(), 1, t.id);
     assert.ok((await page.locator('.help-page kbd').count()) > 10, 'shortcuts are listed');
     assert.ok(await page.locator('.help-page kbd', { hasText: 'F1' }).count(), 'F1 is in its own list');
