@@ -23,6 +23,7 @@
  * @property {import('./lyrics-tools/api.js').LyricsToolsBridge} [lyricstools]  B15: save, .lrc import, synced check, clipboard
  * @property {import('./engine/native/voices.js').OutputBridge} [output]  B20: native output (stack-out)
  * @property {import('./looks/index.js').LooksBridge} [looks]  B26: community themes folder, .wsz skins
+ * @property {{licence: (id: string) => Promise<{text: string, file: string, packaged: boolean} | null>, folder: () => Promise<string>}} [about]  B24: licence texts and the install folder
  */
 
 /**
@@ -53,6 +54,7 @@
  * @property {() => void} flushed
  * @property {(prefs: Record<string, unknown>, labels: Record<string, string>) => void} prefs
  * @property {(what: 'minimize' | 'maximize' | 'close') => void} window
+ * @property {(on: boolean) => void} [playing]  B24: for the taskbar's play/pause button
  */
 
 /** @type {Bridge} */

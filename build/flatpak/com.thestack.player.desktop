@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=The Stack
+Comment=An offline music player
+Exec=the-stack %U
+Icon=com.thestack.player
+Terminal=false
+Categories=AudioVideo;Audio;Player;
+StartupWMClass=the-stack
+MimeType=inode/directory;audio/mpeg;audio/flac;audio/x-wav;audio/ogg;audio/x-opus+ogg;audio/mp4;audio/x-aiff;audio/x-wavpack;audio/x-ape;audio/x-dsf;audio/x-matroska;audio/x-mpegurl;application/x-lrc;application/x-stacktheme;

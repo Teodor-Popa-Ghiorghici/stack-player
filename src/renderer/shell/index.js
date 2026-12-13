@@ -66,6 +66,8 @@ export async function mountShell(ctx) {
   pushPrefs();
 
   bridge.shell?.onAction((/** @type {string} */ a) => runAction(ctx, a));
+  /* B24: the taskbar thumbnail's play/pause button shows what a press would do */
+  engine.events.on('state', (/** @type {any} */ e) => bridge.shell?.playing?.(e.state === 'playing'));
 
   /** @param {OpenPayload} p */
   const open = async (p) => {

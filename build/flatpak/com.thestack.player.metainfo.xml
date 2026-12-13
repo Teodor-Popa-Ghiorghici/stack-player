@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.thestack.player</id>
+  <name>The Stack</name>
+  <summary>An offline music player for your own files</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>LicenseRef-proprietary</project_license>
+  <developer_name>Teodor Popa-Ghiorghici</developer_name>
+  <description>
+    <p>The Stack plays the music you own: no account, no streaming, no network. Synced lyrics, an equaliser, exclusive and bit-perfect output, and themes, layouts, labels and shortcuts you can change.</p>
+  </description>
+  <launchable type="desktop-id">com.thestack.player.desktop</launchable>
+  <provides><binary>the-stack</binary></provides>
+  <categories><category>AudioVideo</category><category>Audio</category><category>Player</category></categories>
+  <content_rating type="oars-1.1"/>
+  <releases><release version="0.1.0" date="2026-12-12"/></releases>
+</component>

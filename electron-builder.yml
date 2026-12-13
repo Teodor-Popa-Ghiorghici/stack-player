@@ -31,6 +31,10 @@ win:
     # settings in ./data (electron/portable.js)
     - target: portable
       arch: [x64]
+    # B24: the whole app unzipped, for people who do not want an installer; add a file named
+    # "portable" beside The Stack.exe to keep settings in ./data
+    - target: zip
+      arch: [x64]
   # unsigned for now; signing can be added later without moving userData
   # B09: the bundled decoder (vendor/ffmpeg/fetch.mjs, docs/decisions/009)
   extraResources:
@@ -77,6 +81,12 @@ linux:
     - from: native/stack-out/target/release
       to: bin
       filter: [stack-out]
+
+# B24: .lrc and .stacktheme are not known to shared-mime-info; dpkg's mime trigger rebuilds
+# the cache when this file lands (fpm maps source=destination)
+deb:
+  fpm:
+    - build/linux/the-stack-mime.xml=/usr/share/mime/packages/the-stack.xml
 
 portable:
   artifactName: The-Stack-${version}-portable.${ext}

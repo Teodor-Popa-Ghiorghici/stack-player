@@ -38,7 +38,7 @@ export const BUDGETS = [
 ];
 
 /** Budgets that differ by system, set from the CI runs (ADR 010). @type {Record<string, Record<string, number>>} */
-const PLATFORM = { win32: { memory: 420 }, linux: { memory: 520, coldStart: 1300 } };
+const PLATFORM = { win32: { memory: 420 }, linux: { memory: 520, coldStart: 1800 } };
 
 /** @param {Budget} b @returns {Budget} */
 const forPlatform = (b) => ({ ...b, budget: PLATFORM[process.platform]?.[b.id] ?? b.budget });

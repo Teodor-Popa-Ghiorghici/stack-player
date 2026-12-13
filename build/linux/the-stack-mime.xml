@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Two file types shared-mime-info does not know. Installed by the deb (and the Flatpak) so
+     a double-click on a .lrc or .stacktheme opens The Stack. -->
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-lrc">
+    <comment>Synced lyrics</comment>
+    <glob pattern="*.lrc"/>
+  </mime-type>
+  <mime-type type="application/x-stacktheme">
+    <comment>The Stack theme</comment>
+    <glob pattern="*.stacktheme"/>
+  </mime-type>
+</mime-info>

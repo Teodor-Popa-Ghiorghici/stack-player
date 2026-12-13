@@ -1,0 +1,38 @@
+{
+  "cmd": {
+    "open": "Despre The Stack",
+    "close": "Închide pagina Despre"
+  },
+  "title": "Despre The Stack",
+  "tagline": "Un player de muzică offline pentru fișierele tale.",
+  "version": "Versiunea {version}",
+  "system": "{platform}, Electron {electron}, Chromium {chromium}",
+  "maker": "Făcut de Teodor Popa-Ghiorghici.",
+  "offline": "Fără rețea, fără cont, fără telemetrie. Aplicația refuză intenționat orice cerere către exterior.",
+  "libs": {
+    "title": "Programe incluse și licențele lor",
+    "name": "Nume",
+    "version": "Versiune",
+    "licence": "Licență",
+    "where": "Unde se află pe disc",
+    "show": "Arată textul licenței pentru {name}",
+    "hide": "Ascunde textul licenței pentru {name}",
+    "missing": "Textul nu a putut fi citit aici. Se află în fișierul {where}.",
+    "folder": "Folderul de instalare: {folder}"
+  },
+  "component": {
+    "electron": "Cadrul în care rulează aplicația",
+    "chromium": "Motorul web din Electron",
+    "node": "Mediul de scripting din Electron",
+    "ffmpeg": "Decodează fișierele tale muzicale",
+    "alsa": "Vorbește cu dispozitivele de sunet Linux (ieșire exclusivă)",
+    "wasapi": "Vorbește cu dispozitivele de sunet Windows (ieșire exclusivă)",
+    "vt323": "Fontul pixelat de pe față"
+  },
+  "ffmpeg": {
+    "title": "Notificare FFmpeg și oferta codului sursă",
+    "notice": "The Stack decodează muzica cu FFmpeg {version}, construit de noi ca program separat, lângă aplicație, sub licența GNU Lesser General Public License, versiunea 2.1 sau ulterioară. Construcția nu conține părți GPL sau non-libere.",
+    "source": "Sursa exactă este {source}. Rețeta care o construiește, cu toate opțiunile, este {recipe} în {repo}.",
+    "replace": "Poți înlocui programul ffmpeg din folderul de instalare cu propria ta construcție FFmpeg. The Stack o va folosi."
+  }
+}

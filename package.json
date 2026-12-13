@@ -17,7 +17,7 @@
     "verify": "npm run typecheck && npm run check:rules && npm test",
     "typecheck": "tsc -p jsconfig.json",
     "check:rules": "node tools/rules/check-rules.mjs",
-    "test": "node --test \"src/**/*.test.js\" \"tools/**/*.test.mjs\" \"electron/**/*.test.js\"",
+    "test": "node --test \"src/**/*.test.js\" \"tools/**/*.test.mjs\" \"electron/**/*.test.js\" \"build/**/*.test.js\"",
     "e2e": "node --test --test-concurrency=1 \"tests/e2e/*.e2e.mjs\"",
     "observe": "node tools/observe/run.mjs",
     "listen": "node tools/listen/run.mjs",

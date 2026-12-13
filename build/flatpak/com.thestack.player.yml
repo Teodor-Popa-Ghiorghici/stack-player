@@ -1,0 +1,52 @@
+# Flatpak manifest for The Stack (B24). Built from the unpacked Linux app, so run
+# `npm run pack` first, then from the repository root:
+#   flatpak-builder --user --install --force-clean build/flatpak/_build build/flatpak/com.thestack.player.yml
+#   flatpak run com.thestack.player
+# Not built in CI (the runtimes are about 1 GB); the release workflow checks that the ids, the
+# command and the MIME types here match electron-builder.yml (build/flatpak.test.js).
+app-id: com.thestack.player
+runtime: org.freedesktop.Platform
+runtime-version: '24.08'
+sdk: org.freedesktop.Sdk
+base: org.electronjs.Electron2.BaseApp
+base-version: '24.08'
+command: the-stack
+separate-locales: false
+
+finish-args:
+  - --share=ipc
+  - --socket=x11
+  - --socket=pulseaudio
+  - --device=dri
+  # music: read-only; the folder picker is the file portal, which grants more per folder
+  - --filesystem=xdg-music:ro
+  # OS media controls (MPRIS): Chromium names itself org.mpris.MediaPlayer2.chromium.instance<pid>
+  - --own-name=org.mpris.MediaPlayer2.chromium.*
+  # No network: the app is offline by design, so no --share=network. No --device=all either:
+  # exclusive ALSA output needs raw devices, so inside the sandbox it falls back to shared
+  # output and the signal path panel says so.
+
+modules:
+  - name: the-stack
+    buildsystem: simple
+    build-commands:
+      - mkdir -p /app/lib/the-stack /app/bin /app/share/applications /app/share/metainfo /app/share/icons/hicolor/512x512/apps /app/share/mime/packages
+      - cp -r . /app/lib/the-stack/
+      - install -Dm755 the-stack.sh /app/bin/the-stack
+      - install -Dm644 com.thestack.player.desktop /app/share/applications/com.thestack.player.desktop
+      - install -Dm644 com.thestack.player.metainfo.xml /app/share/metainfo/com.thestack.player.metainfo.xml
+      - install -Dm644 icon.png /app/share/icons/hicolor/512x512/apps/com.thestack.player.png
+      - install -Dm644 the-stack-mime.xml /app/share/mime/packages/com.thestack.player.xml
+    sources:
+      - type: dir
+        path: ../../dist/linux-unpacked
+      - type: file
+        path: the-stack.sh
+      - type: file
+        path: com.thestack.player.desktop
+      - type: file
+        path: com.thestack.player.metainfo.xml
+      - type: file
+        path: ../icon.png
+      - type: file
+        path: ../linux/the-stack-mime.xml

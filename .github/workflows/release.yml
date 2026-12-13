@@ -1,0 +1,170 @@
+name: release
+
+# Builds the installers for both systems, installs and uninstalls each one silently with the
+# smoke scenario in between (build/check-deb.sh, build/check-nsis.ps1), writes checksums and
+# creates a DRAFT GitHub release. Nothing is published: Teo reads the draft and presses
+# Publish himself.
+#   git tag v0.1.0 && git push origin v0.1.0         (the tag must equal package.json's version)
+#   or: Actions > release > Run workflow, with the version as the tag
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag, v + the version in package.json (for example v0.1.0)'
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  TAG: ${{ github.event.inputs.tag || github.ref_name }}
+
+jobs:
+  check:
+    name: tag matches the version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          want="v$(node -p "require('./package.json').version")"
+          [ "$TAG" = "$want" ] || { echo "::error::tag $TAG does not match package.json ($want)"; exit 1; }
+
+  decoder:
+    needs: check
+    name: decoder
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        id: cache
+        with:
+          path: |
+            vendor/ffmpeg/linux-x64
+            vendor/ffmpeg/win32-x64
+          key: ffmpeg-${{ hashFiles('vendor/ffmpeg/build.sh', 'vendor/ffmpeg/fetch.mjs') }}
+      - name: Build
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq nasm gcc-mingw-w64-x86-64
+          node vendor/ffmpeg/fetch.mjs --target linux-x64
+          node vendor/ffmpeg/fetch.mjs --target win32-x64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ffmpeg
+          path: vendor/ffmpeg/*-x64/
+          if-no-files-found: error
+
+  build:
+    needs: decoder
+    name: build ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - name: windows
+            os: windows-latest
+          - name: linux
+            os: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: ffmpeg
+          path: vendor/ffmpeg
+      - run: chmod +x vendor/ffmpeg/*/ffmpeg*
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            native/stack-out/target
+          key: stack-out-${{ runner.os }}-${{ hashFiles('native/stack-out/Cargo.lock', 'native/stack-out/Cargo.toml', 'native/stack-out/src/**') }}
+          restore-keys: stack-out-${{ runner.os }}-
+      - name: Native output sidecar (stack-out)
+        run: |
+          if [ "$RUNNER_OS" = "Linux" ]; then sudo apt-get update -qq && sudo apt-get install -y -qq libasound2-dev xvfb; fi
+          cd native/stack-out && cargo build --release --locked
+      - name: Unit tests and rules
+        run: npm run verify
+      - name: Installers
+        run: if [ "$RUNNER_OS" = "Linux" ]; then npm run dist:linux; else npm run dist:win; fi
+      - name: Install, run and uninstall the deb (Linux)
+        if: runner.os == 'Linux'
+        run: bash build/check-deb.sh
+      - name: Install, run and uninstall the NSIS installer (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: build/check-nsis.ps1 -Installer dist/The-Stack-*-win-x64.exe
+      - name: Flatpak files (checked here, built by hand)
+        run: node --test build/flatpak.test.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.name }}
+          path: |
+            dist/The-Stack-*.exe
+            dist/The-Stack-*.zip
+            dist/The-Stack-*.deb
+            dist/The-Stack-*.AppImage
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-${{ matrix.name }}
+          path: artifacts/smoke/
+          if-no-files-found: ignore
+
+  draft:
+    needs: build
+    name: draft release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: release-*
+          path: out
+          merge-multiple: true
+      - name: Checksums
+        run: |
+          mkdir -p files && find out -type f -name 'The-Stack-*' -exec cp {} files/ \;
+          (cd files && sha256sum The-Stack-* > SHA256SUMS.txt && cat SHA256SUMS.txt)
+      - name: Notes
+        run: |
+          cat > notes.md <<'NOTES'
+          Unsigned build of The Stack. Windows shows a "Windows protected your PC" screen the first time:
+          press **More info**, then **Run anyway**. Nothing in the app goes online.
+
+          - **Windows**: `The-Stack-*-win-x64.exe` (installer, per user, no admin needed) or `The-Stack-*-portable.exe` (one file, nothing installed) or the `.zip` (unzip anywhere).
+          - **Linux**: `.deb` (Debian, Ubuntu, Mint) or `.AppImage` (any distribution; `chmod +x` then run).
+          - `SHA256SUMS.txt` lists a checksum for every file: `sha256sum -c SHA256SUMS.txt` (Linux) or `Get-FileHash` (Windows).
+          - FFmpeg (LGPL) is bundled as a separate program; its source and build recipe are named on the About page.
+          NOTES
+      - name: Create or update the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" files/* --clobber
+          else
+            gh release create "$TAG" files/* --draft --title "The Stack ${TAG#v}" --notes-file notes.md --target "$GITHUB_SHA"
+          fi
+          gh release view "$TAG" --json isDraft,url,assets --jq '{isDraft, url, assets: [.assets[].name]}'

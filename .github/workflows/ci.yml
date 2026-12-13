@@ -133,8 +133,28 @@ jobs:
           if-no-files-found: ignore
       # B01: real installers (Windows NSIS + portable, Linux AppImage + deb); the deb is
       # installed and its desktop entry checked
+      # B24: a missed speed budget or a red spec must not hide whether the installers work
       - name: Installers
+        if: ${{ !cancelled() }}
         run: if [ "$RUNNER_OS" = "Linux" ]; then npm run dist:linux; else npm run dist:win; fi
       - name: Install the deb
-        if: runner.os == 'Linux'
+        if: ${{ !cancelled() && runner.os == 'Linux' }}
         run: bash build/check-deb.sh
+      # B24: the NSIS installer is installed silently, the smoke scenario runs on the INSTALLED app,
+      # then it is uninstalled silently and checked gone (build/check-nsis.ps1)
+      - name: Install, run and uninstall the NSIS installer (Windows)
+        if: ${{ !cancelled() && runner.os == 'Windows' }}
+        shell: pwsh
+        run: build/check-nsis.ps1 -Installer dist/The-Stack-*-win-x64.exe
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: installers-${{ matrix.name }}
+          path: |
+            dist/*.exe
+            dist/*.zip
+            dist/*.deb
+            dist/*.AppImage
+            artifacts/smoke/
+          retention-days: 14
+          if-no-files-found: ignore

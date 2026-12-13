@@ -1,0 +1,18 @@
+/* About and Help pages (B24). Colours from the overlay variables the themes set. */
+.page-box { width: min(820px, 94vw); }
+.page-body { padding: 12px 18px 18px; font-size: 14px; line-height: 1.5; }
+.page-body h3 { margin: 18px 0 6px; font-size: 15px; }
+.page-body p { margin: 6px 0; }
+.page-body .dim { color: var(--ovl-dim); }
+.page-body .big { font-size: 22px; font-weight: 700; margin: 0; }
+.page-body table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.page-body th, .page-body td { text-align: left; padding: 4px 8px 4px 0; border-bottom: 1px solid var(--ovl-hi); vertical-align: top; }
+.page-body th { color: var(--ovl-dim); font-weight: 600; }
+.page-body code, .page-body kbd { font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+.page-body kbd { border: 1px solid var(--ovl-hi); border-radius: 3px; padding: 0 5px; margin-right: 4px; white-space: nowrap; }
+.page-body pre { max-height: 240px; overflow: auto; white-space: pre-wrap; font-size: 12px; border: 1px solid var(--ovl-hi); border-radius: 4px; padding: 8px; margin: 6px 0; }
+.page-body nav ul { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 0; margin: 8px 0; }
+.page-body a, .page-body .ovl-btn { color: var(--ovl-warn); }
+.page-body a:focus-visible, .page-body .ovl-btn:focus-visible, .page-box:focus-visible { outline: 2px solid var(--ovl-warn); outline-offset: 2px; }
+.page-box:focus { outline: none; }
+.help-page h4 { margin: 12px 0 2px; text-transform: capitalize; color: var(--ovl-dim); }
