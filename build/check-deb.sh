@@ -24,10 +24,10 @@ for m in audio/flac audio/mpeg audio/x-mpegurl application/x-lrc inode/directory
   grep -q "^MimeType=.*$m;" "$desktop" || { echo "MimeType lacks $m"; cat "$desktop"; exit 1; }
 done
 ls /usr/share/icons/hicolor/*/apps/the-stack.png >/dev/null || { echo "icon missing"; exit 1; }
-# the two types shared-mime-info does not know: the package's file must have reached its database
-touch /tmp/check.lrc /tmp/check.stacktheme
-[ "$(xdg-mime query filetype /tmp/check.lrc)" = "application/x-lrc" ] || { echo ".lrc is not registered"; exit 1; }
-[ "$(xdg-mime query filetype /tmp/check.stacktheme)" = "application/x-stacktheme" ] || { echo ".stacktheme is not registered"; exit 1; }
+# the two types shared-mime-info does not know: the package's file must have reached the MIME
+# database (globs2 is what the trigger rebuilds; xdg-mime on a bare runner guesses from content)
+grep -q ':application/x-lrc:\*\.lrc' /usr/share/mime/globs2 || { echo ".lrc is not in the MIME database"; exit 1; }
+grep -q ':application/x-stacktheme:\*\.stacktheme' /usr/share/mime/globs2 || { echo ".stacktheme is not in the MIME database"; exit 1; }
 echo "deb installed and registered: $deb"
 
 # the real Chromium sandbox where the user can use it (a root shell in a container cannot)
@@ -41,4 +41,5 @@ trap - EXIT
 test ! -e "/opt/The Stack/the-stack" || { echo "binary left behind"; exit 1; }
 test ! -e "$desktop" || { echo "desktop file left behind"; exit 1; }
 test ! -e /usr/share/mime/packages/the-stack.xml || { echo "MIME file left behind"; exit 1; }
+! grep -q "x-stacktheme" /usr/share/mime/globs2 || { echo "MIME database still lists .stacktheme"; exit 1; }
 echo "deb removed cleanly"
